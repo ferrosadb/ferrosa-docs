@@ -11,7 +11,7 @@
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact Ferrosa AI</title>
+  <title>Contact Us - Ferrosa AI</title>
   <meta name="description" content="Ready to take control of your agents? We'd love to hear from you.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
@@ -59,6 +59,8 @@
       <a href="database/">Database</a>
       <a href="forge/">Forge</a>
       <a href="productdocs/database/getting-started.html">Docs</a>
+      <div class="nav-group"><a class="nav-group-label" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">About</a>
+        <div class="nav-menu"><a href="about.html">About Us</a><a href="contact.html">Contact Us</a></div></div>
     </div>
     <div class="nav-actions">
       <button class="nav-icon theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch between light and dark theme" title="Switch theme">
@@ -71,6 +73,15 @@
     </div>
   </div>
 </nav>
+<script>
+// Open a menu group on tap or click, for touch screens.
+document.querySelectorAll('.nav-group-label').forEach(function (l) {
+  l.addEventListener('click', function () {
+    var g = l.parentElement, open = g.classList.toggle('open');
+    l.setAttribute('aria-expanded', String(open));
+  });
+});
+</script>
 
 <main id="main">
 

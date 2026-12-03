@@ -1795,3 +1795,26 @@ body:not(.product-page):not(.legacy-doc) footer {
    Memory "How it works" is the only page that ends this way today.
    ────────────────────────────────────────────────────────────── */
 .problem:has(+ footer) { margin-bottom: calc(var(--module) * 1.5); }
+
+/* Sign-up strip at the top of the home page. */
+.signup-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem;
+  padding: 0.55rem var(--gutter); border-bottom: 1px solid var(--divider); font-size: 0.875rem; }
+.signup-strip-label { color: var(--muted); }
+.signup-strip .signup { display: flex; gap: 0.5rem; margin: 0; max-width: none; }
+.signup-strip .signup input { height: 32px; padding: 0 0.7rem; font-size: 0.85rem; width: 220px; }
+.signup-strip .signup-status { flex-basis: 100%; text-align: center; margin: 0; font-size: 0.8rem; }
+
+/* Drop-down groups in the top menu. */
+.nav-group { position: relative; display: inline-flex; align-items: center; }
+.nav-group > .nav-group-label { cursor: pointer; }
+.nav-group > .nav-group-label::after { content: " \25BE"; font-size: 0.75em; opacity: 0.7; }
+.nav-menu { display: none; position: absolute; top: 100%; left: -0.9rem; z-index: 60;
+  flex-direction: column; min-width: 200px; padding: 0.4rem 0;
+  background: var(--scrim-solid); border: 1px solid var(--divider); border-radius: 8px; }
+.nav-menu a { padding: 0.5rem 0.9rem; white-space: nowrap; }
+.nav-group:hover .nav-menu, .nav-group:focus-within .nav-menu, .nav-group.open .nav-menu { display: flex; }
+@media (max-width: 720px) {
+  .nav-group { display: block; }
+  .nav-group > .nav-group-label::after { content: ""; }
+  .nav-menu { position: static; display: flex; border: 0; background: none; padding: 0 0 0 1rem; }
+}

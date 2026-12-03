@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>try { var t = localStorage.getItem('ferrosa-ds-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  <title>App support — Ferrosa AI</title>
+  <title>App support - Ferrosa AI</title>
   <meta name="description" content="Contact Ferrosa AI support for help with the iPhone app, connections, voice notes, your account, and privacy requests.">
   <link rel="canonical" href="https://www.ferrosa.ai/support/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -23,6 +23,8 @@
       <a href="../productdocs/database/getting-started.html">Docs</a>
       <a href="../support/">Support</a>
       <a href="../privacy/">Privacy</a>
+      <div class="nav-group"><a class="nav-group-label" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">About</a>
+        <div class="nav-menu"><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a></div></div>
     </div>
     <div class="nav-actions">
       <button class="nav-icon theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch between light and dark theme" title="Switch theme">
@@ -35,6 +37,15 @@
     </div>
   </div>
 </nav>
+<script>
+// Open a menu group on tap or click, for touch screens.
+document.querySelectorAll('.nav-group-label').forEach(function (l) {
+  l.addEventListener('click', function () {
+    var g = l.parentElement, open = g.classList.toggle('open');
+    l.setAttribute('aria-expanded', String(open));
+  });
+});
+</script>
 <main id="main" class="app-info">
   <header class="info-header"><p class="eyebrow">Ferrosa AI for iPhone</p>
     <h1>How can we help?</h1>

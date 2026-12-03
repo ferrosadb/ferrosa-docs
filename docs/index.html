@@ -139,20 +139,24 @@
   <section class="section" id="google">
     <div class="section-hd">
       <h2><em>What we use Google APIs for.</em></h2>
-      <p>One optional Forge feature, and nothing else.</p>
+      <p>One optional Forge integration, and nothing else.</p>
     </div>
 
     <div class="prose-note" style="margin-top:0;border-top:0;padding-top:0">
-        <p>Ferrosa Forge includes a spreadsheet sync. When an operator turns it on, it mirrors the open
-        rows of <b>one Google Sheet they choose</b> into a task board, and writes back only the columns
-        they mark writable &mdash; status, fix version, resolution notes. It is a way to keep a team&rsquo;s
-        bug list and the agents working on it looking at the same data.</p>
+        <p>Ferrosa Forge includes a Google integration with two parts. Spreadsheet sync mirrors the open
+        rows of <b>one Google Sheet the operator chooses</b> into a task board, and writes back only the
+        columns they mark writable &mdash; status, fix version, resolution notes. Drive access lets an
+        agent read and write <b>files a person selects</b>. Both are a way to keep a team&rsquo;s bug list,
+        its documents, and the agents working on them looking at the same data.</p>
 
-        <p>It requests the single scope <code>https://www.googleapis.com/auth/spreadsheets</code>. No Drive,
-        Gmail, Calendar or contacts scope is requested, and the software does not scan or enumerate an
-        operator&rsquo;s other spreadsheets. Google OAuth credentials stay on the operator&rsquo;s own machine;
-        we do not receive them. We do not sell Google user data, use it for advertising, or use it to
-        train models.</p>
+        <p>It requests two scopes: <code>https://www.googleapis.com/auth/spreadsheets</code> and
+        <code>https://www.googleapis.com/auth/drive.file</code>. The second is deliberately the narrow
+        one &mdash; it reaches only the files a person opens with our software or that it creates, and
+        <b>not the rest of their Drive</b>. We do not request full Drive access, and no Gmail, Calendar or
+        contacts scope is requested. Our software does not scan or enumerate an operator&rsquo;s files, and
+        Drive content is not retained by us after the operation completes. Google OAuth credentials stay
+        on the operator&rsquo;s own machine; we do not receive them. We do not sell Google user data, use it
+        for advertising, or use it to train models.</p>
 
         <p>Ferrosa&rsquo;s use and transfer to any other app of information received from Google APIs adheres to
         the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google
@@ -160,8 +164,8 @@
         <a href="privacy/#google">privacy policy</a> describes the data in full.</p>
 
         <p><b>The Services do not generate images or video.</b> They are memory, database and developer
-        tooling. Using them &mdash; or any Google API connection they make &mdash; to create, request or
-        distribute AI-generated non-consensual intimate imagery is prohibited. See
+        tooling. Using them &mdash; or any Google API connection they make, Sheets or Drive &mdash; to create,
+        request or distribute AI-generated non-consensual intimate imagery is prohibited. See
         <a href="privacy/#acceptable-use">acceptable use</a>.</p>
     </div>
   </section>

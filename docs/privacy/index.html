@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>try { var t = localStorage.getItem('ferrosa-ds-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  <title>Privacy policy — Ferrosa AI</title>
+  <title>Privacy policy - Ferrosa AI</title>
   <meta name="description" content="How Ferrosa AI handles account information, diagnostics, notes, Google user data from the Sheets and Drive integrations, and your privacy choices.">
   <link rel="canonical" href="https://www.ferrosa.ai/privacy/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -23,6 +23,8 @@
       <a href="../productdocs/database/getting-started.html">Docs</a>
       <a href="../support/">Support</a>
       <a href="../privacy/">Privacy</a>
+      <div class="nav-group"><a class="nav-group-label" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">About</a>
+        <div class="nav-menu"><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a></div></div>
     </div>
     <div class="nav-actions">
       <button class="nav-icon theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch between light and dark theme" title="Switch theme">
@@ -35,6 +37,15 @@
     </div>
   </div>
 </nav>
+<script>
+// Open a menu group on tap or click, for touch screens.
+document.querySelectorAll('.nav-group-label').forEach(function (l) {
+  l.addEventListener('click', function () {
+    var g = l.parentElement, open = g.classList.toggle('open');
+    l.setAttribute('aria-expanded', String(open));
+  });
+});
+</script>
 <main id="main" class="app-info">
   <header class="info-header"><p class="eyebrow">Ferrosa AI</p><h1>Privacy policy</h1>
     <p class="info-date">Last updated: <time datetime="2026-12-03">December 3, 2026</time></p>

@@ -38,6 +38,8 @@
       <a href="../database/">Database</a>
       <a href="../forge/">Forge</a>
       <a href="../productdocs/database/getting-started.html">Docs</a>
+      <div class="nav-group"><a class="nav-group-label" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">About</a>
+        <div class="nav-menu"><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a></div></div>
     </div>
     <div class="nav-actions">
       <button class="nav-icon theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch between light and dark theme" title="Switch theme">
@@ -50,6 +52,15 @@
     </div>
   </div>
 </nav>
+<script>
+// Open a menu group on tap or click, for touch screens.
+document.querySelectorAll('.nav-group-label').forEach(function (l) {
+  l.addEventListener('click', function () {
+    var g = l.parentElement, open = g.classList.toggle('open');
+    l.setAttribute('aria-expanded', String(open));
+  });
+});
+</script>
 <div class="subnav" aria-label="Ferrosa Memory sections">
   <div class="subnav-inner">
     <a href="./">Overview</a>

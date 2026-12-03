@@ -11,20 +11,20 @@
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ferrosa AI — Open infrastructure for AI agents</title>
-  <meta name="description" content="Ferrosa AI builds open infrastructure for AI agents. Ferrosa Memory, Ferrosa Database and Ferrosa Forge are Apache-2.0 and self-hosted, so the memory layer, the data layer and the model each stay a choice you can reverse.">
+  <title>Ferrosa AI - Sovereign Infrastructure for AI Agents</title>
+  <meta name="description" content="Agent data has gravity. Own where it lands. Ferrosa AI enables an organization to say yes to AI agents on its own terms.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ferrosa AI">
   <meta property="og:url" content="https://www.ferrosa.ai/">
-  <meta property="og:title" content="Ferrosa AI — Open infrastructure for AI agents">
-  <meta property="og:description" content="Ferrosa AI builds open infrastructure for AI agents. Ferrosa Memory, Ferrosa Database and Ferrosa Forge are Apache-2.0 and self-hosted, so the memory layer, the data layer and the model each stay a choice you can reverse.">
+  <meta property="og:title" content="Ferrosa AI - Sovereign Infrastructure for AI Agents">
+  <meta property="og:description" content="Agent data has gravity. Own where it lands. Ferrosa AI enables an organization to say yes to AI agents on its own terms.">
   <meta property="og:image" content="https://www.ferrosa.ai/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Ferrosa AI">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Ferrosa AI — Open infrastructure for AI agents">
-  <meta name="twitter:description" content="Ferrosa AI builds open infrastructure for AI agents. Ferrosa Memory, Ferrosa Database and Ferrosa Forge are Apache-2.0 and self-hosted, so the memory layer, the data layer and the model each stay a choice you can reverse.">
+  <meta name="twitter:title" content="Ferrosa AI - Sovereign Infrastructure for AI Agents">
+  <meta name="twitter:description" content="Agent data has gravity. Own where it lands. Ferrosa AI enables an organization to say yes to AI agents on its own terms.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
   <link rel="stylesheet" href="site.css">
@@ -39,6 +39,8 @@
       <a href="database/">Database</a>
       <a href="forge/">Forge</a>
       <a href="productdocs/database/getting-started.html">Docs</a>
+      <div class="nav-group"><a class="nav-group-label" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">About</a>
+        <div class="nav-menu"><a href="about.html">About Us</a><a href="contact.html">Contact Us</a></div></div>
     </div>
     <div class="nav-actions">
       <button class="nav-icon theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch between light and dark theme" title="Switch theme">
@@ -51,15 +53,33 @@
     </div>
   </div>
 </nav>
+<script>
+// Open a menu group on tap or click, for touch screens.
+document.querySelectorAll('.nav-group-label').forEach(function (l) {
+  l.addEventListener('click', function () {
+    var g = l.parentElement, open = g.classList.toggle('open');
+    l.setAttribute('aria-expanded', String(open));
+  });
+});
+</script>
 
 <main id="main">
+  <div class="signup-strip" id="signup">
+    <span class="signup-strip-label">Sign up for updates and early access.</span>
+    <form class="signup" id="signup-form" novalidate>
+        <input type="email" name="email" required autocomplete="email"
+               placeholder="you@company.com" aria-label="Email address">
+        <button type="submit" class="btn btn-secondary">Sign up</button>
+      </form>
+      <p class="signup-status" id="signup-status" role="status" aria-live="polite" hidden></p>
+  </div>
 
   <section class="hero" aria-labelledby="hero-title" style="min-height:0">
       <div class="hero-ground" aria-hidden="true"></div>
 
     <div class="hero-body">
       <div class="hero-copy">
-        <p class="eyebrow">Open infrastructure for AI agents</p>
+        <p class="eyebrow">Sovereign Infrastructure for AI Agents</p>
         <h1 id="hero-title">Agent data has gravity. <em>Own where it lands.</em></h1>
         <p class="lede">Every session leaves behind facts, plans, decisions, and the trajectory
         that produced them. When that history accumulates inside a model provider, it stops being
@@ -87,14 +107,63 @@
     </div>
   </section>
 
-  <section class="section" id="products">
+  <section class="section" id="platform">
     <div class="section-hd">
-      <h2><em>Products</em></h2>
-      <p>Each one is a layer you would otherwise rent from a provider, runs on your own machines,
-      and works with drivers you already use.</p>
+      <h2><em>Your self-hosted control plane</em> for AI agents.</h2>
+      <p>Run agents across machines you own. Memory and Database give those machines durable state. The Coordinator makes them reachable. The app allows you to supervise what happens next, from a phone, a tablet or a Mac.</p>
+    </div>
+
+    <div class="card-grid">
+      <article class="card">
+        <div class="card-hd"><b>ASSEMBLE WHAT YOU NEED</b>
+          <span>Each module adds one capability, and you choose which to run. A small install
+          is small: two modules are load-bearing and the rest are additions, from isolation
+          through to bringing your own model.</span></div>
+        <div class="card-body"><pre><span class="c">// the shape of it</span>
+<span class="k">surface</span>   <span class="v">phone &middot; tablet &middot; Mac</span>
+<span class="k">control</span>   <span class="v">Ferrosa Coordinator</span>
+<span class="k">state</span>     <span class="v">Memory + Database</span>
+<span class="k">optional</span>  <span class="v">harness &middot; inference &middot; terminal</span></pre></div>
+        <div class="card-limit"><b>Modular by design.</b> Leave out a module and you lose its
+        capability, not the platform.</div>
+      </article>
+
+      <article class="card">
+        <div class="card-hd"><b>SUPERVISE FROM ANYWHERE</b>
+          <span>Agent work keeps running when you step away. What is running, what needs you
+          and what to approve are answers the app gives without a terminal open, and the
+          record of each decision outlives the session.</span></div>
+        <div class="card-body"><pre><span class="c">// what travels with you</span>
+<span class="k">fleet</span>     <span class="v">every machine you enrolled</span>
+<span class="k">decisions</span> <span class="v">typed approvals, not prose</span>
+<span class="k">memory</span>    <span class="v">durable, with provenance</span>
+<span class="k">authority</span> <span class="v">granted and revocable</span></pre></div>
+        <div class="card-limit"><b>Your machines.</b> Work runs on hosts you enrolled, not in
+        a cloud Ferrosa operates.</div>
+      </article>
+    </div>
+  </section>
+
+<section class="section" id="products">
+    <div class="section-hd">
+      <h2><em>Own the layers</em> of the trust chain.</h2>
+      <p>Each one is a layer you would otherwise rent from a provider, runs on your own machines, and works with drivers you already use.</p>
     </div>
 
     <div class="card-grid cols-3">
+
+      <article class="card">
+        <div class="card-hd"><b>FERROSA FORGE</b>
+          <span>A CLI and MCP server that wraps common developer operations and returns compact
+          structured output, so a coding agent reads machine-readable results instead of raw logs.</span></div>
+        <div class="card-body"><pre><span class="c">$ frg run cargo test</span>
+<span class="v">{</span>
+  <span class="k">"failed"</span><span class="v">: 2,</span>
+  <span class="k">"errors"</span><span class="v">: [{</span>
+    <span class="k">"file"</span><span class="v">: "src/engine.rs",</span>
+    <span class="k">"line"</span><span class="v">: 412 }]</span>
+<span class="v">}</span></pre></div>
+      </article>
 
       <article class="card">
         <div class="card-hd"><b>FERROSA MEMORY</b>
@@ -120,54 +189,12 @@
 <span class="k">client</span>           <span class="v">CQL native protocol</span></pre></div>
       </article>
 
-      <article class="card">
-        <div class="card-hd"><b>FERROSA FORGE</b>
-          <span>A CLI and MCP server that wraps common developer operations and returns compact
-          structured output, so a coding agent reads machine-readable results instead of raw logs.</span></div>
-        <div class="card-body"><pre><span class="c">$ frg run cargo test</span>
-<span class="v">{</span>
-  <span class="k">"failed"</span><span class="v">: 2,</span>
-  <span class="k">"errors"</span><span class="v">: [{</span>
-    <span class="k">"file"</span><span class="v">: "src/engine.rs",</span>
-    <span class="k">"line"</span><span class="v">: 412 }]</span>
-<span class="v">}</span></pre></div>
-      </article>
-
     </div>
   </section>
 
-  <section class="section" id="inspect">
-    <div class="section-hd">
-      <h2><em>See it running.</em></h2>
-      <p>What your agents remember, and where it lives.</p>
-    </div>
-    <div class="card-grid">
-      <a class="card" href="assets/screenshots/ferrosa-memory-viz.png">
-        <img src="assets/screenshots/ferrosa-memory-viz.png" alt="Ferrosa Memory graph visualization" style="display:block;width:100%;height:auto;border-bottom:1px solid var(--hairline)">
-        <div class="card-limit"><b>Memory visualization.</b> Follow entities, facts and relationships
-        instead of scanning opaque chunks.</div>
-      </a>
-      <a class="card" href="assets/screenshots/ferrosa-operations-console.png">
-        <img src="assets/screenshots/ferrosa-operations-console.png" alt="Ferrosa operations console" style="display:block;width:100%;height:auto;border-bottom:1px solid var(--hairline)">
-        <div class="card-limit"><b>Operations surface.</b> Keep the database substrate visible when
-        memory moves to a cluster.</div>
-      </a>
-    </div>
-  </section>
 
-  <section class="section section-signup" id="signup">
-    <div class="signup-band">
-      <div class="section-hd">
-        <h2>Sign up for <em>updates and early access.</em></h2>
-      </div>
-      <form class="signup" id="signup-form" novalidate>
-        <input type="email" name="email" required autocomplete="email"
-               placeholder="you@company.com" aria-label="Email address">
-        <button type="submit" class="btn btn-secondary">Sign up</button>
-      </form>
-      <p class="signup-status" id="signup-status" role="status" aria-live="polite" hidden></p>
-    </div>
-  </section>
+
+
 
 </main>
 

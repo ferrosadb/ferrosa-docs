@@ -1818,3 +1818,10 @@ body:not(.product-page):not(.legacy-doc) footer {
   .nav-group > .nav-group-label::after { content: ""; }
   .nav-menu { position: static; display: flex; border: 0; background: none; padding: 0 0 0 1rem; }
 }
+
+/* product pages use the same page width as the home page (1560px, 80px gutter). Docs pages are untouched. */
+.product-page section,
+.product-page.legacy-doc .forge-content,
+.legacy-doc .page-content { max-width: 1560px; }
+/* the menu bar on product pages lines up with the home page. */
+.product-page nav.site-nav { padding: 0; }

@@ -25,15 +25,9 @@ footer.ff .ff-col a { display: block; padding: 0.3rem 0; color: var(--muted, var
 footer.ff .ff-col a:hover { color: var(--text, var(--text-primary)); }
 footer.ff .ff-bottom {
   grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem 1.5rem; flex-wrap: wrap;
-  position: relative; padding-top: 1.75rem;
+  position: relative;
 }
-/* Full-width line above the copyright row, matching the footer's top line and the page's section dividers. */
-footer.ff .ff-bottom::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; margin-left: -50vw;
-  border-top: 1px solid var(--divider, var(--border)); }
-footer.ff { overflow-x: clip; }
 footer.ff .ff-legal { font-size: 0.85rem; color: var(--muted, var(--text-muted)); }
-footer.ff .ff-badges { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; }
-footer.ff .ff-badges img { height: 44px; width: auto; display: block; }
 
 /* Logo per theme. Pages with one theme (the docs) carry only one logo, so these rules do nothing there. */
 footer.ff .ff-brand .logo-light { display: none; }

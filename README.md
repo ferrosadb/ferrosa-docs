@@ -48,7 +48,7 @@ To add a page:
 3. Add one entry to that product's `pages` array in `docs/productdocs/nav.json`, in
    reading order. The label should match the page's own `<h1>`.
 4. Run `python3 scripts/build-docs-nav.py`. It writes the sidebar and the prev/next
-   links into every page and rebuilds the print view.
+   links into every page.
 5. Run `python3 scripts/check-site.py` and confirm it prints `site check passed`.
 
 Notes:
@@ -56,9 +56,8 @@ Notes:
 - Do not add colour literals to a page. Use the tokens in `docs.css`; they are the
   Ferrosa AI design system (see `docs/design-system.html`).
 - **Everything between the `<!-- docs-sidebar:start/end -->` and
-  `<!-- docs-prevnext:start/end -->` markers is generated, and so is
-  `docs/productdocs/database/print.html`.** Hand-edits there are overwritten on the
-  next run, and CI regenerates and fails on drift. Change `nav.json` instead.
+  `<!-- docs-prevnext:start/end -->` markers is generated.** Hand-edits there are
+  overwritten on the next run, and CI regenerates and fails on drift. Change `nav.json` instead.
 - The generator is idempotent, and it only walks `docs/productdocs/`, so the
   template's markers stay empty for the next page copied from it. It also skips
   any file there whose name starts with `_`.
@@ -137,8 +136,8 @@ Keeping the theme here rather than in `sources/ferrosa/examples/theme/` is
 deliberate: `sync-from-ferrosa.sh` rsyncs that tree with `--delete`, so a theme
 stored there is silently reverted on the next sync.
 
-`scripts/build-docs-nav.py` regenerates the docs sidebar, the prev/next links and
-`docs/productdocs/database/print.html` from `docs/productdocs/nav.json`. CI fails
+`scripts/build-docs-nav.py` regenerates the docs sidebar and the prev/next links
+from `docs/productdocs/nav.json`. CI fails
 the same way if `docs/productdocs/` drifts from `nav.json`.
 
 ## Sync From Product Repos

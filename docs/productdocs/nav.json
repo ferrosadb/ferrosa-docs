@@ -14,7 +14,6 @@
       "href": "database/",
       "status": "live",
       "repo": "ferrosadb/ferrosa",
-      "print": true,
       "pages": [
         { "file": "getting-started.html",   "label": "Getting Started" },
         { "file": "cql-compatibility.html", "label": "CQL Reference" },

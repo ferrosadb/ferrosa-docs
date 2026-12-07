@@ -106,7 +106,7 @@ body {
 .sidebar-toggle span::after  { content: ''; position: absolute; top: 5px; }
 
 .docs-actions { display: inline-flex; align-items: center; gap: 0.6rem; margin-left: auto; }
-.docs-actions a {
+.docs-actions a, .docs-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -119,7 +119,7 @@ body {
   text-decoration: none;
   transition: background 0.2s, border-color 0.2s;
 }
-.docs-actions a:hover { background: var(--bg-card-hover); border-color: var(--text-muted); text-decoration: none; }
+.docs-actions a:hover, .docs-actions button:hover { background: var(--bg-card-hover); border-color: var(--text-muted); text-decoration: none; }
 .docs-actions svg { width: 17px; height: 17px; flex-shrink: 0; }
 
 /* ── Layout ─────────────────────────────────────────────────────────────────
@@ -536,7 +536,7 @@ pre { max-width: 100%; }
   .docs-logo img { width: 96px; height: 29px; }   /* keeps the 140x42 ratio */
   .sidebar-toggle { width: 34px; height: 34px; }
   .docs-actions { gap: 0.4rem; }
-  .docs-actions a { width: 34px; height: 34px; }
+  .docs-actions a, .docs-actions button { width: 34px; height: 34px; }
   .docs-actions svg { width: 15px; height: 15px; }
 }
 
@@ -555,4 +555,78 @@ pre { max-width: 100%; }
   .step-content { border-left: none; margin-left: 0; padding-left: 0; }
   .footer-inner { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 1.25rem; padding: 2rem 1rem; }
   .footer-community, .footer-links { justify-content: center; }
+}
+
+/* ── Light theme on screen ─ ─────────────────────────────────────────
+   Same tokens as the print palette above, which are the design system's light
+   theme. Follows the computer unless the switch in the header stored a choice,
+   exactly as the main pages do (site.css). */
+:root[data-theme="light"] {
+  --bg-primary: #f4f8fd;      /* --ferrosa-bg: the main pages' light background (print stays white) */
+  --bg-secondary: #eef4fb;    /* --ferrosa-surface-inset */
+  --bg-card: #ffffff;         /* --ferrosa-surface */
+  --bg-card-hover: #e7eef7;   /* --ferrosa-surface-2 */
+  --text-primary: #0c1a2b;    /* --ferrosa-text */
+  --text-secondary: #44586f;  /* --ferrosa-text-muted */
+  --text-muted: #61738a;      /* --ferrosa-text-subtle */
+  --accent: #2270d8;          /* --ferrosa-primary */
+  --accent-cool: #0e7ea3;     /* --ferrosa-accent */
+  --accent-green: #1d805c;    /* --ferrosa-success */
+  --accent-warm: #a15c14;     /* --ferrosa-warning */
+  --border: #6a93bf;          /* --ferrosa-border */
+  --code-bg: #eef4fb;         /* --ferrosa-surface-inset */
+  --on-accent: #ffffff;       /* --ferrosa-text-on-primary */
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg-primary: #f4f8fd;      /* --ferrosa-bg: the main pages' light background (print stays white) */
+    --bg-secondary: #eef4fb;    /* --ferrosa-surface-inset */
+    --bg-card: #ffffff;         /* --ferrosa-surface */
+    --bg-card-hover: #e7eef7;   /* --ferrosa-surface-2 */
+    --text-primary: #0c1a2b;    /* --ferrosa-text */
+    --text-secondary: #44586f;  /* --ferrosa-text-muted */
+    --text-muted: #61738a;      /* --ferrosa-text-subtle */
+    --accent: #2270d8;          /* --ferrosa-primary */
+    --accent-cool: #0e7ea3;     /* --ferrosa-accent */
+    --accent-green: #1d805c;    /* --ferrosa-success */
+    --accent-warm: #a15c14;     /* --ferrosa-warning */
+    --border: #6a93bf;          /* --ferrosa-border */
+    --code-bg: #eef4fb;         /* --ferrosa-surface-inset */
+    --on-accent: #ffffff;       /* --ferrosa-text-on-primary */
+  }
+}
+  :root[data-theme="light"] pre .cm, :root[data-theme="light"] .comment { color: var(--text-muted); }
+  :root[data-theme="light"] pre .kw, :root[data-theme="light"] .keyword { color: var(--accent); }
+  :root[data-theme="light"] pre .str, :root[data-theme="light"] .string { color: var(--accent-green); }
+  :root[data-theme="light"] pre .var, :root[data-theme="light"] .uri { color: var(--accent-warm); }
+  :root[data-theme="light"] pre .type { color: var(--accent-cool); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) pre .cm, :root:not([data-theme="dark"]) .comment { color: var(--text-muted); }
+  :root:not([data-theme="dark"]) pre .kw, :root:not([data-theme="dark"]) .keyword { color: var(--accent); }
+  :root:not([data-theme="dark"]) pre .str, :root:not([data-theme="dark"]) .string { color: var(--accent-green); }
+  :root:not([data-theme="dark"]) pre .var, :root:not([data-theme="dark"]) .uri { color: var(--accent-warm); }
+  :root:not([data-theme="dark"]) pre .type { color: var(--accent-cool); }
+}
+
+/* Theme switch in the docs header: same control as the main pages. */
+.docs-actions button { font: inherit; padding: 0; cursor: pointer; }
+.theme-toggle .icon-sun { display: none; }
+.theme-toggle .icon-moon { display: block; }
+:root[data-theme="light"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="light"] .theme-toggle .icon-moon { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .theme-toggle .icon-sun { display: block; }
+  :root:not([data-theme="dark"]) .theme-toggle .icon-moon { display: none; }
+}
+/* Header bar: docs.css paints it with a dark literal; light uses the main site's light --scrim. */
+:root[data-theme="light"] .docs-header { background: rgba(244, 248, 253, 0.92); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .docs-header { background: rgba(244, 248, 253, 0.92); }
+}
+.docs-logo .logo-light { display: none; }
+:root[data-theme="light"] .docs-logo .logo-dark { display: none; }
+:root[data-theme="light"] .docs-logo .logo-light { display: inline; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .docs-logo .logo-dark { display: none; }
+  :root:not([data-theme="dark"]) .docs-logo .logo-light { display: inline; }
 }

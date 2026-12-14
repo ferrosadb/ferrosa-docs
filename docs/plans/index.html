@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="">
+<head>
+  <meta charset="UTF-8">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ferrosa-ds-theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plans - Ferrosa AI</title>
+  <meta name="description" content="Compare Ferrosa AI plans: Open Source to install yourself, Pro on your own machines, and Enterprise in your own cloud or fully self-hosted.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ferrosa AI">
+  <meta property="og:url" content="https://www.ferrosa.ai/plans/">
+  <meta property="og:title" content="Plans - Ferrosa AI">
+  <meta property="og:description" content="Compare Ferrosa AI plans: Open Source to install yourself, Pro on your own machines, and Enterprise in your own cloud or fully self-hosted.">
+  <meta property="og:image" content="https://www.ferrosa.ai/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ferrosa AI">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Plans - Ferrosa AI">
+  <meta name="twitter:description" content="Compare Ferrosa AI plans: Open Source to install yourself, Pro on your own machines, and Enterprise in your own cloud or fully self-hosted.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+  <link rel="stylesheet" href="../site.css">
+
+<link rel="stylesheet" href="../footer.css">
+</head>
+<body class="product-page">
+
+<nav class="site-nav" id="site-nav" aria-label="Primary">
+  <div class="site-nav-inner">
+    <a href="../" aria-label="Ferrosa AI home"><img class="logo-dark" src="../logo.svg" alt="Ferrosa AI" width="140" height="42"><img class="logo-light" src="../logo-light.svg" alt="Ferrosa AI" width="140" height="42"></a>
+    <div class="nav-links" id="nav-links">
+      <a href="../ferrosa-memory/">Memory</a>
+      <a href="../database/">Database</a>
+      <a href="../forge/">Forge</a>
+      <a href="../productdocs/database/getting-started.html">Docs</a>
+      <div class="nav-group"><a class="nav-group-label" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">About</a>
+        <div class="nav-menu"><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a></div></div>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-icon theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch between light and dark theme" title="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+      </button>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+    </div>
+  </div>
+</nav>
+<script>
+// Open a menu group on tap or click, for touch screens.
+document.querySelectorAll('.nav-group-label').forEach(function (l) {
+  l.addEventListener('click', function () {
+    var g = l.parentElement, open = g.classList.toggle('open');
+    l.setAttribute('aria-expanded', String(open));
+  });
+});
+</script>
+
+<main id="main">
+
+  <section class="hero hero-compact" aria-labelledby="hero-title">
+    <div class="hero-ground" aria-hidden="true"></div>
+    <div class="hero-body">
+      <div class="hero-copy">
+        <p class="eyebrow">Plans</p>
+        <h1 id="hero-title">From your own machine <em>to your whole organization.</em></h1>
+        <p class="lede">Install the open-source products yourself, run agents on your own machines with Pro, or bring the whole platform to your organization with Enterprise.</p>
+      </div>
+      <div aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section id="plans-overview" class="plans-overview">
+    <div class="plan-cards three">
+      <article class="plan-card">
+        <h2>Open Source</h2>
+        <p class="plan-card-desc">Get durable memory, storage and token-saving tools on your own machines.</p>
+        <div class="intro"><p class="plan-card-label">What you get</p>
+        <p class="lead-in">Apache 2.0 licensed products you install and run yourself:</p></div>
+        <ul>
+          <li><a class="product" href="../ferrosa-memory/">Ferrosa Memory:</a> Persistent memory for AI agents.</li>
+          <li><a class="product" href="../database/">Ferrosa Database:</a> Tables, graph, vector and full-text search.</li>
+          <li><a class="product" href="../forge/">Ferrosa Forge:</a> Compact tooling for AI coding agents.</li>
+        </ul>
+        <a class="btn btn-primary" href="../productdocs/database/getting-started.html">Install</a>
+      </article>
+      <article class="plan-card">
+        <h2>Pro</h2>
+        <p class="plan-card-desc">Run agents and teams of agents in sandboxes on machines you own, and supervise them from any device.</p>
+        <div class="intro"><p class="plan-card-label">What you get</p>
+        <p class="lead-in">Persistent memory, AI-native database and token-saving tools, plus:</p></div>
+        <ul>
+          <li>Monitor every job, on every machine, from one screen.</li>
+          <li>Build agent cohorts that hand work to each other.</li>
+          <li>Use any model, local or cloud, with your own keys.</li>
+        </ul>
+        <a class="btn btn-primary" href="../request-access/">Start free</a>
+      </article>
+      <article class="plan-card">
+        <h2>Enterprise</h2>
+        <p class="plan-card-desc">Run the full platform in your cloud account under keys you hold, or self-host it on your own infrastructure.</p>
+        <div class="intro"><p class="plan-card-label">What you get</p>
+        <p class="lead-in">Everything in the Pro plan, for your whole organization, plus:</p></div>
+        <ul>
+          <li>Share knowledge, skills and artifacts between people, agents and machines.</li>
+          <li>Control who sees what, with tag-based access and two-person approval.</li>
+          <li>Every request checked and audited through your own company gateway.</li>
+        </ul>
+        <a class="btn btn-primary" href="../contact.html?topic=enterprise">Contact us</a>
+      </article>
+    </div>
+  </section>
+
+<section id="compare">
+  <section class="plans-compare">
+    <h2 class="compare-title" id="compare-title">Compare plans</h2>
+    <div class="matrix-scroll">
+      <table class="comparison-table plans-table plans-table-2 plans-table-3" aria-labelledby="compare-title">
+        <thead>
+          <tr><th><span class="visually-hidden">What you get</span></th><th><span class="plan-chip">Open Source</span></th><th><span class="plan-chip">Pro</span></th><th><span class="plan-chip">Enterprise</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><th colspan="4" scope="colgroup">Memory and knowledge</th></tr>
+          <tr><td>Memory that outlasts sessions, with sources and auditable forgetting</td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Your memory synced across all your machines</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>A rules engine that derives conclusions only from rules a person approved</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Share knowledge, skills and artifacts between people, agents and machines</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Connectors that give agents safe query access to your company's data</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Sealed memory packs to hand curated knowledge to your whole organization</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Curated ontology packages for your domain</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Memory as a service (MaaS), on your own hardware</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><th colspan="4" scope="colgroup">Data</th></tr>
+          <tr><td>Tables, graph (Cypher and SPARQL), vector and full-text search in one database</td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Object storage as the source of truth: a lost node rebuilds from it</td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>CQL compatibility: keep your Cassandra drivers</td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Strict serializable transactions</td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>One binary at every scale: single node, high-availability pair or cluster</td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Database as a service (DbaaS), on your own hardware</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><th colspan="4" scope="colgroup">Run and control agents</th></tr>
+          <tr><td>Token-saving tools for coding agents</td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Supervise agents from your phone or desktop</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Agents and agent teams in sandboxes on machines you own</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Approve secrets and privileged commands before an agent runs them</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Every running job, on every machine, on one screen</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Agent cohorts that hand work to each other</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Any model, local or cloud, with your own keys</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Run code on a schedule on your own machines, and keep everything it produces</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Machines paired by identity, not password</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Direct, peer-to-peer connections</td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Relay for machines behind strict networks</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Pair machines over the local network, fully offline</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><th colspan="4" scope="colgroup">Access and control</th></tr>
+          <tr><td>Tag-based access control for department-level confidentiality</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Two-person approval for sensitive actions</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Company gateway with permission checks and audit</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Sign-in through Google and GitHub, admitted by your domain or invitation</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Manage people's roles, devices and access</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Audited, time-limited administrator access to restricted content</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Signed installers and curated agent images</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><th colspan="4" scope="colgroup">Deployment</th></tr>
+          <tr><td>In your own AWS or GCP account, in the zones you choose</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Fully self-hosted on your own infrastructure</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>Object storage and disks encrypted under keys you hold</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+          <tr><td>No dependency on Ferrosa AI's public services for login, enrollment, permissions or data access</td><td><span class="visually-hidden">Not included</span></td><td><span class="visually-hidden">Not included</span></td><td><span class="cell-verdict v-yes v-tick" aria-label="Included">&#10003;</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+
+</main>
+
+<footer class="ff">
+  <div class="ff-inner">
+    <div class="ff-left">
+      <a class="ff-brand" href="../" aria-label="Ferrosa AI home"><img class="logo-dark" src="../logo.svg" alt="Ferrosa AI" width="140" height="42"><img class="logo-light" src="../logo-light.svg" alt="Ferrosa AI" width="140" height="42"></a>
+      <p class="ff-tagline">Put your AI agents to work on your own terms.</p>
+      <div class="social-links">
+      <a class="social-link" href="https://www.linkedin.com/company/ferrosainc/" target="_blank" rel="noopener noreferrer" aria-label="Ferrosa on LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
+      </a>
+      <a class="social-link" href="https://github.com/ferrosadb" target="_blank" rel="noopener noreferrer" aria-label="Ferrosa on GitHub">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+      <a class="social-link" href="https://discord.gg/he2uw2Vpgy" target="_blank" rel="noopener noreferrer" aria-label="Ferrosa on Discord">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.056c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>
+      </a>
+    </div>
+    </div>
+    <nav class="ff-cols" aria-label="Footer">
+      <div class="ff-col"><h3>Platform</h3><a href="../forge/">Ferrosa Forge</a><a href="../ferrosa-memory/">Ferrosa Memory</a><a href="../database/">Ferrosa Database</a></div>
+      <div class="ff-col"><h3>Resources</h3><a href="../productdocs/">Docs</a><a href="../support/">Support</a><a href="../privacy/">Privacy Policy</a></div>
+      <div class="ff-col"><h3>Company</h3><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a></div>
+    </nav>
+    <div class="ff-bottom">
+      <div class="ff-legal">&copy; 2026 Ferrosa, Inc. All rights reserved.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('nav').forEach((nav) => {
+    const toggle = nav.querySelector('.nav-toggle');
+    if (!toggle) return;
+    toggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    });
+    nav.querySelectorAll('.links a').forEach((link) => {
+      link.addEventListener('click', () => {
+        nav.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Open navigation');
+      });
+    });
+  });
+</script>
+
+<script src="../versions.js"></script>
+<script>
+// Theme toggle. The button only ever writes an EXPLICIT choice; leaving it alone
+// keeps the page following the host computer, which is what the CSS defaults to.
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) { return; }
+  function current() {
+    var set = root.getAttribute('data-theme');
+    if (set === 'light' || set === 'dark') { return set; }
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  function sync() { btn.setAttribute('aria-pressed', String(current() === 'dark')); }
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('ferrosa-ds-theme', next); } catch (e) {}
+    sync();
+  });
+  // Follow the OS live while no explicit choice is stored.
+  try {
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
+      if (!root.getAttribute('data-theme')) { sync(); }
+    });
+  } catch (e) {}
+  sync();
+})();
+</script>
+</body>
+</html>

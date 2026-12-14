@@ -80,7 +80,11 @@
     "ferrosa-memory/how-to-use.html",
     "internal/compare.html",
     "ferrosa-memory/tools.html",
-    "ferrosa-memory/getting-started.html"
+    "ferrosa-memory/getting-started.html",
+    "about.html",
+    "contact.html",
+    "plans/index.html",
+    "request-access/index.html"
   ],
 
   "uniform": [
@@ -101,7 +105,11 @@
         "ferrosa-memory/how-to-use.html",
         "internal/compare.html",
         "ferrosa-memory/tools.html",
-        "ferrosa-memory/getting-started.html"
+        "ferrosa-memory/getting-started.html",
+        "about.html",
+        "contact.html",
+        "plans/index.html",
+        "request-access/index.html"
       ]
     },
     {

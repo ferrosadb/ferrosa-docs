@@ -106,11 +106,11 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
           <div class="full"><label for="cf-email">Work email <span class="req">*</span></label><input id="cf-email" name="email" type="email" autocomplete="email" required></div>
           <div><label for="cf-company">Company <span class="req">*</span></label><input id="cf-company" name="company" autocomplete="organization" required></div>
           <div><label for="cf-title">Job title <span class="req">*</span></label><input id="cf-title" name="jobtitle" autocomplete="organization-title" required></div>
-          <div class="full"><label for="cf-reason">What can we help with? <span class="req">*</span></label>
+          <div class="full"><label for="cf-reason">What would you like to talk about? <span class="req">*</span></label>
             <select id="cf-reason" name="contact_reason" required>
               <option value="" selected disabled>Select one</option>
-              <option value="Product demo">Product demo</option>
-              <option value="Media &amp; press">Media &amp; press</option>
+              <option value="Product demo">Enterprise Platform</option>
+              <option value="Media &amp; press">Media</option>
               <option value="Partnerships">Partnerships</option>
               <option value="Other">Other</option>
             </select></div>
@@ -188,6 +188,8 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
 
   function say(msg) { status.textContent = msg; status.hidden = false; }
   reason.addEventListener('change', function () { msgReq.hidden = reason.value !== 'Other'; });
+  // The Plans page's Enterprise button links here with ?topic=enterprise; pre-select that topic.
+  if (new URLSearchParams(location.search).get('topic') === 'enterprise') { reason.value = 'Product demo'; }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();

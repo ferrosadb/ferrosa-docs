@@ -132,6 +132,31 @@
       "name": "nav",
       "selector": "body > nav, body > header nav",
       "properties": ["position", "height"]
+    },
+    {
+      "name": "menu links",
+      "selector": ".site-nav .nav-links a",
+      "properties": ["fontFamily", "fontSize", "fontWeight", "letterSpacing"]
+    },
+    {
+      "name": "menu spacing",
+      "selector": ".site-nav .nav-links",
+      "properties": ["columnGap"]
+    },
+    {
+      "name": "menu button",
+      "selector": ".site-nav .nav-toggle",
+      "properties": ["width", "height", "borderRadius"]
+    },
+    {
+      "name": "logo, header and footer",
+      "selector": ".site-nav img, footer.ff .ff-brand img",
+      "properties": ["height"]
+    },
+    {
+      "name": "header and footer width",
+      "selector": ".site-nav-inner, footer.ff .ff-inner",
+      "properties": ["maxWidth", "paddingLeft", "paddingRight"]
     }
   ]
 }

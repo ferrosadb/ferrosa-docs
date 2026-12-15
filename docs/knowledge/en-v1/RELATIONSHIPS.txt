@@ -1,0 +1,13 @@
+English relationship weights for Ferrosa Memory
+Derived by Ferrosa from Universal Dependencies English Web Treebank r2.16.
+Source and contributors: https://github.com/UniversalDependencies/UD_English-EWT/tree/r2.16
+Universal Dependencies English Web Treebank annotations © 2013-2021
+by The Board of Trustees of The Leland Stanford Junior University.
+All Rights Reserved.
+
+Ferrosa trained averaged perceptron models to identify predicates and
+arguments. This download contains the resulting weights. The training
+sentences are not included. The source annotations, database rights and
+these adapted weights are distributed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+Source license: https://github.com/UniversalDependencies/UD_English-EWT/blob/r2.16/LICENSE.txt

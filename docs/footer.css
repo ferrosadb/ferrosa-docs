@@ -6,7 +6,7 @@ footer.ff {
 }
 footer.ff .ff-inner {
   display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 2.5rem 3rem;
-  max-width: none; margin: 0; padding: 3.5rem var(--gutter, 24px) 2rem;
+  max-width: 1560px; margin: 0 auto; padding: 3.5rem var(--gutter, 24px) 2rem;
 }
 footer.ff .ff-left { display: flex; flex-direction: column; gap: 1.25rem; align-items: flex-start; }
 footer.ff .ff-brand { display: inline-block; line-height: 0; }

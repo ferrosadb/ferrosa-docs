@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.20">
-<title>Load and query sensor readings with PostgreSQL</title>
+<title>Nine SQL Examples with PostgreSQL</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 <!-- theme/docinfo.html -->
 <link rel="stylesheet" href="./examples.css">
@@ -39,14 +39,21 @@
   </div>
 </header>
 <div id="header">
-<h1>Load and query sensor readings with PostgreSQL</h1>
+<h1>Nine SQL Examples with PostgreSQL</h1>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
 <ul class="sectlevel1">
 <li><a href="#_connect">Connect</a></li>
 <li><a href="#_stream_the_csv_file">Stream the CSV file</a></li>
-<li><a href="#_correct_a_reading">Correct a reading</a></li>
-<li><a href="#_check_rollback">Check rollback</a></li>
+<li><a href="#aggregate">1. Count samples and find the peak</a></li>
+<li><a href="#filter">2. Filter a range</a></li>
+<li><a href="#top">3. Find the two highest readings</a></li>
+<li><a href="#band">4. Label readings with CASE</a></li>
+<li><a href="#groups">5. Filter groups with HAVING</a></li>
+<li><a href="#average">6. Find readings above the average</a></li>
+<li><a href="#join">7. Join readings to stations</a></li>
+<li><a href="#upsert">8. Correct a reading with ON CONFLICT</a></li>
+<li><a href="#rollback">9. Check rollback</a></li>
 </ul>
 </div>
 </div>
@@ -54,7 +61,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Load three readings from a CSV file, correct one value and check what survives a rollback.</p>
+<p>Load three sensor readings, then run these examples in order. The first seven read the same data. The last two change it.</p>
 </div>
 </div>
 </div>
@@ -110,8 +117,7 @@ psql -X -v ON_ERROR_STOP=1 -f schema.sql</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 -c "$(cat copy.sql)" &lt; readings.csv
-psql -X -v ON_ERROR_STOP=1 -f query.sql</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 -c "$(cat copy.sql)" &lt; readings.csv</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -119,8 +125,25 @@ psql -X -v ON_ERROR_STOP=1 -f query.sql</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">COPY readings (id, sensor, value) FROM STDIN WITH (FORMAT csv);
-SELECT sensor, count(*) AS samples, max(value) AS peak
+<pre class="highlight"><code class="language-sql" data-lang="sql">COPY readings (id, sensor, value) FROM STDIN WITH (FORMAT csv);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="aggregate">1. Count samples and find the peak</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Group readings by sensor. Each sensor contributes one result row.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 -f query.sql</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT sensor, count(*) AS samples, max(value) AS peak
 FROM readings
 WHERE value IS NOT NULL
 GROUP BY sensor
@@ -141,7 +164,136 @@ ORDER BY sensor;</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_correct_a_reading">Correct a reading</h2>
+<h2 id="filter">2. Filter a range</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Both ends of <code>BETWEEN</code> are inclusive. Readings 1 and 2 match because their values are 10 and 14.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 -f filter.sql</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT id, sensor
+FROM readings
+WHERE value BETWEEN 10 AND 14
+ORDER BY id;</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="top">3. Find the two highest readings</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Sort by value first. The ID breaks ties. The two highest values are 14 and 10, both from the east sensor.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 -f top.sql</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT sensor, value
+FROM readings
+ORDER BY value DESC, id
+LIMIT 2;</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="band">4. Label readings with CASE</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use a threshold of 14 to flag a high reading. Only reading 2 qualifies.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 -f band.sql</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT id, CASE WHEN value &gt;= 14 THEN 'high' ELSE 'normal' END AS band
+FROM readings
+ORDER BY id;</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="groups">5. Filter groups with HAVING</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>WHERE</code> filters input rows. <code>HAVING</code> filters groups after counting. Only the east sensor has more than one sample.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 -f groups.sql</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT sensor, count(*) AS samples
+FROM readings
+GROUP BY sensor
+HAVING count(*) &gt; 1
+ORDER BY sensor;</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="average">6. Find readings above the average</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The subquery computes the average across all three readings. Only reading 2 exceeds it.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 -f average.sql</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT id, value
+FROM readings
+WHERE value &gt; (SELECT avg(value) FROM readings)
+ORDER BY id;</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="join">7. Join readings to stations</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Look up each sensor in a second table. Readings 1 and 2 come from Boston. Reading 3 comes from Reno.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 -f join.sql</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE stations (sensor text PRIMARY KEY, city text);
+INSERT INTO stations (sensor, city) VALUES ('east', 'Boston'), ('west', 'Reno');
+
+SELECT r.id, s.city
+FROM readings AS r
+JOIN stations AS s ON r.sensor = s.sensor
+ORDER BY r.id;</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="upsert">8. Correct a reading with ON CONFLICT</h2>
 <div class="sectionbody">
 <div class="listingblock">
 <div class="content">
@@ -161,7 +313,7 @@ RETURNING id, value;</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_check_rollback">Check rollback</h2>
+<h2 id="rollback">9. Check rollback</h2>
 <div class="sectionbody">
 <div class="listingblock">
 <div class="content">

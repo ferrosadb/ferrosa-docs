@@ -129,9 +129,10 @@
           </li>
           <li><a href="../../database/examples/"><span class="n">07</span>Tutorials &amp; Examples <span class="ext">&#8599;</span></a>
             <ul class="docs-nav-sections">
-              <li><a href="../../database/examples/postgres.html">PostgreSQL: Load and Query Sensor Readings</a></li>
               <li><a href="../../database/examples/cluster-setup.html">3-Node Cluster Setup</a></li>
               <li><a href="../../database/examples/cluster-scaling.html">Cluster Scaling: Development to Production</a></li>
+              <li><a href="../../database/examples/postgres.html">Nine SQL Examples</a></li>
+              <li><a href="../../database/examples/sql-cql-search.html">One Reading Across SQL, CQL and Search</a></li>
               <li><a href="../../database/examples/search.html">Elasticsearch API Setup</a></li>
               <li><a href="../../database/examples/search-recipes.html">Recipe Search</a></li>
               <li><a href="../../database/examples/search-transactions.html">Account History</a></li>
@@ -244,7 +245,7 @@
 <div class="container">
 
 <h1>PostgreSQL <span>Wire Protocol</span></h1>
-  <p class="subtitle">Use <code>psql</code> or a PostgreSQL driver to query Ferrosa tables. SQL and CQL share the same storage. A row you insert through one protocol is available through the other.</p>
+  <p class="subtitle">Use <code>psql</code> or a PostgreSQL driver to query Ferrosa tables. SQL and CQL share the same storage. A row you insert through one protocol is available through the other. See how to <a href="../../database/examples/sql-cql-search.html">read a SQL row through CQL and index it for Search</a>.</p>
 
   <div class="note">
     <strong>Developer preview.</strong> Ferrosa supports a subset of PostgreSQL. Test the SQL your application sends, including migrations and driver startup queries.
@@ -283,7 +284,7 @@
 <span class="kw">RETURNING</span> id, value;</pre>
 
   <h2 id="copy">Load a CSV file</h2>
-  <p>For a local file, run <code>\copy</code> in <code>psql</code>. The client reads the file and streams rows to Ferrosa over <code>COPY FROM STDIN</code>. Use a file without a header and choose IDs that are absent from the table. The <a href="../../database/examples/postgres.html">CSV tutorial</a> starts with an empty table and includes sample data.</p>
+  <p>For a local file, run <code>\copy</code> in <code>psql</code>. The client reads the file and streams rows to Ferrosa over <code>COPY FROM STDIN</code>. Use a file without a header and choose IDs that are absent from the table. The <a href="../../database/examples/postgres.html">nine SQL examples</a> include a sample CSV file and expected results.</p>
   <pre>\copy readings (id, sensor, value) FROM 'readings.csv' WITH (FORMAT csv)</pre>
 
   <h2 id="transactions">Transactions</h2>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.20">
+<title>One Reading Across SQL, CQL and Search</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<!-- theme/docinfo.html -->
+<link rel="stylesheet" href="./examples.css">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- Resolve the theme before first paint. Key shared with brand.html. -->
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("ferrosa-ds-theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body class="article toc2 toc-left">
+<!-- theme/docinfo-header.html -->
+<header class="docs-header">
+  <div class="docs-header-inner">
+    <a class="docs-logo" href="../../" aria-label="Ferrosa AI home">
+      <img class="logo-dark" src="../../logo.svg" alt="Ferrosa AI" width="140" height="42">
+      <img class="logo-light" src="../../logo-light.svg" alt="Ferrosa AI" width="140" height="42">
+    </a>
+    <div class="docs-actions">
+      <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+      </button>
+      <a href="https://github.com/ferrosadb/ferrosa" target="_blank" rel="noopener noreferrer" aria-label="Ferrosa on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a href="https://discord.gg/he2uw2Vpgy" target="_blank" rel="noopener noreferrer" aria-label="Join Ferrosa on Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.056c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div id="header">
+<h1>One Reading Across SQL, CQL and Search</h1>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_before_you_begin">Before you begin</a></li>
+<li><a href="#_1_insert_through_postgresql">1. Insert through PostgreSQL</a></li>
+<li><a href="#_2_read_through_cql">2. Read through CQL</a></li>
+<li><a href="#_3_index_the_same_reading">3. Index the same reading</a></li>
+<li><a href="#_4_find_the_station_through_elasticsearch_http">4. Find the station through Elasticsearch HTTP</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>A weather station reports 23 degrees. Write that reading once through PostgreSQL and look it up by key through CQL. Then send a document to Search and find it by station name.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+SQL and CQL share the table. The Elasticsearch HTTP API reads a separate index. If the row changes, index the updated document again using the same ID.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_before_you_begin">Before you begin</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use a fresh local node with PostgreSQL, CQL and graph HTTP enabled. Set <code>FERROSA_SEARCH_ENABLED=true</code> before starting the node.
+Run the commands from <a href="https://github.com/ferrosadb/ferrosa/tree/main/examples/sql-cql-search">examples/sql-cql-search</a>.
+Configure <code>psql</code> and <code>cqlsh</code> for the same node and use a role that can create and read tables and insert rows in <code>public</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">export PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=ferrosa
+base=http://127.0.0.1:7474</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With authentication enabled, add <code>-u "$SEARCH_USER"</code> to each curl command and enter the password when prompted. Search requires a superuser. Use HTTPS outside loopback.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_1_insert_through_postgresql">1. Insert through PostgreSQL</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE weather (id integer PRIMARY KEY, station text, temperature integer);
+INSERT INTO weather (id, station, temperature) VALUES (4, 'north', 23);</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 -f insert.sql</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_2_read_through_cql">2. Read through CQL</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The SQL primary key identifies the row in the <code>public</code> keyspace.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT id, station, temperature FROM public.weather WHERE id = 4;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">cqlsh 127.0.0.1 9042 -f read.cql</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre> id | station | temperature
+----+---------+-------------
+  4 |   north |          23</pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_3_index_the_same_reading">3. Index the same reading</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Create an index with a keyword field for exact station names.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-json" data-lang="json">{"mappings":{"properties":{"id":{"type":"integer"},"station":{"type":"keyword"},"temperature":{"type":"integer"}}}}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -fsS -X PUT "$base/weather-demo" --json @mapping.json</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Export the row as CSV. The Python helper reads its column names and converts the two integers back to JSON numbers.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT id, station, temperature FROM weather WHERE id = 4;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-python" data-lang="python">import csv
+import json
+import sys
+
+row, = csv.DictReader(sys.stdin)
+row["id"] = int(row["id"])
+row["temperature"] = int(row["temperature"])
+json.dump(row, sys.stdout)</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">psql -X -v ON_ERROR_STOP=1 --csv -f export.sql |
+  python3 document.py |
+  curl -fsS -X PUT "$base/weather-demo/_doc/4" --json @-</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_4_find_the_station_through_elasticsearch_http">4. Find the station through Elasticsearch HTTP</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-json" data-lang="json">{"query":{"term":{"station":"north"}}}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -fsS "$base/weather-demo/_search" --json @search.json</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Expect one hit with ID <code>4</code>. Its <code>_source</code> contains the same values that CQL returned.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-json" data-lang="json">{"id":4,"station":"north","temperature":23}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Run <code>bash smoke-test.sh</code> on a fresh node to check all four steps. For authenticated Search, set <code>SEARCH_USER</code> and <code>SEARCH_PASSWORD</code> first.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<!-- theme/docinfo-footer.html -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div>&copy; 2026 Ferrosa, Inc. All rights reserved.</div>
+    <nav class="site-footer-links" aria-label="Site">
+      <a href="../../">Suite Home</a>
+      <a href="../../productdocs/database/getting-started.html">Database Docs</a>
+      <a href="./">All Examples</a>
+      <a href="../../ferrosa-memory/">Memory</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// Theme toggle. The button only ever writes an explicit choice; leaving it
+// alone keeps the page following the OS, which is what the CSS defaults to.
+// Key is shared with brand.html and design-system.html.
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById("theme-toggle");
+  if (!toggle) { return; }
+
+  function currentTheme() {
+    var set = root.getAttribute("data-theme");
+    if (set === "light" || set === "dark") { return set; }
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  function sync() {
+    toggle.setAttribute("aria-pressed", String(currentTheme() === "dark"));
+  }
+
+  toggle.addEventListener("click", function () {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("ferrosa-ds-theme", next); } catch (e) {}
+    sync();
+  });
+
+  sync();
+})();
+
+// Add a "Copy" button to every code listing.
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.listingblock .content').forEach(function (content) {
+    var pre = content.querySelector('pre');
+    if (!pre) { return; }
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-btn';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', 'Copy code to clipboard');
+    button.addEventListener('click', function () {
+      var text = pre.innerText;
+      var done = function () {
+        button.textContent = 'Copied';
+        setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+        document.body.removeChild(area);
+        done();
+      }
+    });
+    content.appendChild(button);
+  });
+});
+</script>
+</body>
+</html>

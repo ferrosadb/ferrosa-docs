@@ -221,3 +221,20 @@ also serves the install and update endpoints (`/LATEST`, `/install.sh`,
 `/install-memory.sh`, `/setup.sh`, `/setup-memory.sh`), which are compiled into
 already-installed clients. Those clients fetch with `curl -fsSL` and follow the
 redirect, so the old domain must keep resolving and redirecting indefinitely.
+
+### Search tutorials
+
+Ferrosa CI runs the curl requests in `examples/search` on a disposable
+authenticated node and compares them with the Elasticsearch 8.19.0 recordings.
+Keep the source revision in the **Fetch the Search guides tested by Ferrosa CI**
+step in sync with those guides. The site check compares the synced AsciiDoc
+with that revision and the rendered shell listings with the tested commands,
+including the final newline in each bulk body.
+
+After refreshing the guides from a tested Ferrosa checkout, run
+
+```sh
+scripts/generate-example-docs.sh
+python3 scripts/check-search-examples.py ../ferrosa/examples/search
+scripts/check-site.py
+```

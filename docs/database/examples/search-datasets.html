@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.20">
+<title>Explore public datasets</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<!-- theme/docinfo.html -->
+<link rel="stylesheet" href="./examples.css">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<!-- Resolve the theme before first paint. Key shared with brand.html. -->
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("ferrosa-ds-theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body class="article">
+<!-- theme/docinfo-header.html -->
+<header class="docs-header">
+  <div class="docs-header-inner">
+    <a class="docs-logo" href="../../" aria-label="Ferrosa AI home">
+      <img class="logo-dark" src="../../logo.svg" alt="Ferrosa AI" width="140" height="42">
+      <img class="logo-light" src="../../logo-light.svg" alt="Ferrosa AI" width="140" height="42">
+    </a>
+    <div class="docs-actions">
+      <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+      </button>
+      <a href="https://github.com/ferrosadb/ferrosa" target="_blank" rel="noopener noreferrer" aria-label="Ferrosa on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a href="https://discord.gg/he2uw2Vpgy" target="_blank" rel="noopener noreferrer" aria-label="Join Ferrosa on Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.056c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div id="header">
+<h1>Explore public datasets</h1>
+<div id="toc" class="toc">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_average_the_reported_rates">Average the reported rates</a></li>
+<li><a href="#_count_projects_by_subject">Count projects by subject</a></li>
+<li><a href="#_filter_earthquakes_by_depth">Filter earthquakes by depth</a></li>
+<li><a href="#_find_goals_and_shots_by_zone">Find goals and shots by zone</a></li>
+<li><a href="#_rank_inspections_in_queens">Rank inspections in Queens</a></li>
+<li><a href="#_count_people_injured_in_crashes">Count people injured in crashes</a></li>
+<li><a href="#_select_points_inside_a_viewport">Select points inside a viewport</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Each section uses a few invented rows. Choose one question and run its mapping, bulk import and searches in order.</p>
+</div>
+<div class="paragraph">
+<p><a href="search.html">Set up Search</a> first. Use the same terminal so $base stays set. curl prompts for the local administrator password.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_average_the_reported_rates">Average the reported rates</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Two states report exercise rates. A third has a missing value. Compare the number of matched documents with the number of values in the statistics.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X PUT "$base/nmbrs-example-cdc" \
+  --json '{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "state": {
+        "type": "keyword"
+      },
+      "indicator": {
+        "type": "keyword"
+      },
+      "rate": {
+        "type": "double"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-cdc/_bulk?refresh=true" \
+  -H 'Content-Type: application/x-ndjson' --data-binary '{"index":{"_id":"1"}}
+{"state":"OR","indicator":"exercise","rate":21.5}
+{"index":{"_id":"2"}}
+{"state":"WA","indicator":"exercise","rate":24.5}
+{"index":{"_id":"3"}}
+{"state":"OR","indicator":"nutrition","rate":18}
+{"index":{"_id":"4"}}
+{"state":"CA","indicator":"exercise","rate":null}
+'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. 4 documents created. Check that errors is false.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-cdc/_search" \
+  --json '{
+  "size": 0,
+  "query": {
+    "term": {
+      "indicator": "exercise"
+    }
+  },
+  "aggs": {
+    "rates": {
+      "stats": {
+        "field": "rate"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. <strong>rates</strong> — count 2, min 21.5, max 24.5, avg 23.0, sum 46.0.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-cdc/_search" \
+  --json '{"query": {"bool": {"must_not": [{"exists": {"field": "rate"}}]}}}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. IDs 4. Total matches 1.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_count_projects_by_subject">Count projects by subject</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>One project lists art twice. A terms bucket counts that document once. Sum the cost of funded projects separately.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X PUT "$base/nmbrs-example-donorschoose" \
+  --json '{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "subjects": {
+        "type": "keyword"
+      },
+      "funded": {
+        "type": "boolean"
+      },
+      "cost": {
+        "type": "integer"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-donorschoose/_bulk?refresh=true" \
+  -H 'Content-Type: application/x-ndjson' --data-binary '{"index":{"_id":"1"}}
+{"subjects":["math","art","art"],"funded":true,"cost":110}
+{"index":{"_id":"2"}}
+{"subjects":["art"],"funded":false,"cost":300}
+{"index":{"_id":"3"}}
+{"subjects":["math"],"funded":true,"cost":90}
+'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. 3 documents created. Check that errors is false.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-donorschoose/_search" \
+  --json '{
+  "size": 0,
+  "query": {
+    "match_all": {}
+  },
+  "aggs": {
+    "subjects": {
+      "terms": {
+        "field": "subjects"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. <strong>subjects</strong> — art (2), math (2).</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-donorschoose/_search" \
+  --json '{
+  "size": 0,
+  "query": {
+    "term": {
+      "funded": true
+    }
+  },
+  "aggs": {
+    "cost": {
+      "sum": {
+        "field": "cost"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. <strong>cost</strong> — 200.0.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_filter_earthquakes_by_depth">Filter earthquakes by depth</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Magnitude 5 qualifies. A depth of exactly 50 does not. The second search ranks all three events and returns only the place and magnitude.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X PUT "$base/nmbrs-example-earthquakes" \
+  --json '{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "place": {
+        "type": "text"
+      },
+      "magnitude": {
+        "type": "double"
+      },
+      "depth": {
+        "type": "integer"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-earthquakes/_bulk?refresh=true" \
+  -H 'Content-Type: application/x-ndjson' --data-binary '{"index":{"_id":"1"}}
+{"place":"North ridge","magnitude":4.9,"depth":1}
+{"index":{"_id":"2"}}
+{"place":"South ridge","magnitude":5,"depth":10}
+{"index":{"_id":"3"}}
+{"place":"Sea","magnitude":6,"depth":50}
+'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. 3 documents created. Check that errors is false.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-earthquakes/_search" \
+  --json '{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "magnitude": {
+              "gte": 5
+            }
+          }
+        },
+        {
+          "range": {
+            "depth": {
+              "lt": 50
+            }
+          }
+        }
+      ]
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. IDs 2. Total matches 1.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-earthquakes/_search" \
+  --json '{
+  "query": {
+    "match_all": {}
+  },
+  "sort": [
+    {
+      "magnitude": "desc"
+    }
+  ],
+  "size": 2,
+  "_source": [
+    "place",
+    "magnitude"
+  ]
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. IDs in order 3, 2. Total matches 3.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_find_goals_and_shots_by_zone">Find goals and shots by zone</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Count goals by team, then retrieve the coordinates of events on the negative side of the rink. The shot belongs in the zone results even though it was not a goal.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X PUT "$base/nmbrs-example-nhl" \
+  --json '{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "team": {
+        "type": "keyword"
+      },
+      "event": {
+        "type": "keyword"
+      },
+      "x": {
+        "type": "integer"
+      },
+      "y": {
+        "type": "integer"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-nhl/_bulk?refresh=true" \
+  -H 'Content-Type: application/x-ndjson' --data-binary '{"index":{"_id":"1"}}
+{"team":"home","event":"shot","x":-5,"y":2}
+{"index":{"_id":"2"}}
+{"team":"home","event":"goal","x":10,"y":1}
+{"index":{"_id":"3"}}
+{"team":"away","event":"goal","x":-12,"y":3}
+'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. 3 documents created. Check that errors is false.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-nhl/_search" \
+  --json '{
+  "size": 0,
+  "query": {
+    "term": {
+      "event": "goal"
+    }
+  },
+  "aggs": {
+    "teams": {
+      "terms": {
+        "field": "team"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. <strong>teams</strong> — away (1), home (1).</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-nhl/_search" \
+  --json '{"query": {"range": {"x": {"lt": 0}}}, "_source": ["x", "y"]}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. IDs 1, 3. Total matches 2.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_rank_inspections_in_queens">Rank inspections in Queens</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Filter for grade A before sorting by score. The cuisine count includes every grade in Queens. Request one bucket and check how many documents fall outside it.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X PUT "$base/nmbrs-example-restaurants" \
+  --json '{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "borough": {
+        "type": "keyword"
+      },
+      "cuisine": {
+        "type": "keyword"
+      },
+      "grade": {
+        "type": "keyword"
+      },
+      "score": {
+        "type": "integer"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-restaurants/_bulk?refresh=true" \
+  -H 'Content-Type: application/x-ndjson' --data-binary '{"index":{"_id":"1"}}
+{"borough":"Queens","cuisine":"Thai","grade":"A","score":10}
+{"index":{"_id":"2"}}
+{"borough":"Queens","cuisine":"Thai","grade":"B","score":19}
+{"index":{"_id":"3"}}
+{"borough":"Bronx","cuisine":"Thai","grade":"A","score":12}
+{"index":{"_id":"4"}}
+{"borough":"Queens","cuisine":"Greek","grade":"A","score":9}
+'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. 4 documents created. Check that errors is false.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-restaurants/_search" \
+  --json '{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "term": {
+            "borough": "Queens"
+          }
+        },
+        {
+          "term": {
+            "grade": "A"
+          }
+        }
+      ]
+    }
+  },
+  "sort": [
+    {
+      "score": "asc"
+    }
+  ]
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. IDs in order 4, 1. Total matches 2.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-restaurants/_search" \
+  --json '{
+  "size": 0,
+  "query": {
+    "term": {
+      "borough": "Queens"
+    }
+  },
+  "aggs": {
+    "popular": {
+      "terms": {
+        "field": "cuisine",
+        "size": 1
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. <strong>popular</strong> — Thai (2), other documents (1).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_count_people_injured_in_crashes">Count people injured in crashes</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Two crashes caused injuries. One injured two people. Compare the number of documents with the sum of the injury field.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X PUT "$base/nmbrs-example-traffic" \
+  --json '{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "borough": {
+        "type": "keyword"
+      },
+      "injured": {
+        "type": "integer"
+      },
+      "factor": {
+        "type": "keyword"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-traffic/_bulk?refresh=true" \
+  -H 'Content-Type: application/x-ndjson' --data-binary '{"index":{"_id":"1"}}
+{"borough":"Queens","injured":0,"factor":"visibility"}
+{"index":{"_id":"2"}}
+{"borough":"Queens","injured":1,"factor":"speed"}
+{"index":{"_id":"3"}}
+{"borough":"Bronx","injured":2,"factor":"speed"}
+'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. 3 documents created. Check that errors is false.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-traffic/_search" \
+  --json '{
+  "size": 0,
+  "query": {
+    "range": {
+      "injured": {
+        "gt": 0
+      }
+    }
+  },
+  "aggs": {
+    "factors": {
+      "terms": {
+        "field": "factor"
+      }
+    },
+    "people": {
+      "sum": {
+        "field": "injured"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. <strong>factors</strong> — speed (2). <strong>people</strong> — 3.0.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-traffic/_search" \
+  --json '{"query": {"range": {"injured": {"gt": 2}}}}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. No hits on this page. Total matches 0.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_select_points_inside_a_viewport">Select points inside a viewport</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Apply one numeric range per coordinate. The airport sits on the eastern edge. Change lte to lt to exclude it. Both filters operate on numeric fields.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X PUT "$base/nmbrs-example-maps" \
+  --json '{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "feature": {
+        "type": "keyword"
+      },
+      "latitude": {
+        "type": "double"
+      },
+      "longitude": {
+        "type": "double"
+      },
+      "region": {
+        "type": "keyword"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-maps/_bulk?refresh=true" \
+  -H 'Content-Type: application/x-ndjson' --data-binary '{"index":{"_id":"1"}}
+{"feature":"airport","latitude":42.36,"longitude":-71.0,"region":"east"}
+{"index":{"_id":"2"}}
+{"feature":"lightning","latitude":42.42,"longitude":-71.1,"region":"east"}
+{"index":{"_id":"3"}}
+{"feature":"flight","latitude":44.81,"longitude":-68.82,"region":"north"}
+'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. 3 documents created. Check that errors is false.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-maps/_search" \
+  --json '{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "latitude": {
+              "gte": 42,
+              "lt": 43
+            }
+          }
+        },
+        {
+          "range": {
+            "longitude": {
+              "gte": -72,
+              "lte": -71
+            }
+          }
+        }
+      ]
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. IDs 1, 2. Total matches 2.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-maps/_search" \
+  --json '{
+  "size": 0,
+  "query": {
+    "match_all": {}
+  },
+  "aggs": {
+    "regions": {
+      "terms": {
+        "field": "region"
+      }
+    }
+  }
+}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>HTTP 200. <strong>regions</strong> — east (2), north (1).</p>
+</div>
+<div class="paragraph">
+<p><a href="search.html">All Search examples</a> · <a href="search-logs.html">Investigate a minute of logs</a></p>
+</div>
+</div>
+</div>
+</div>
+<!-- theme/docinfo-footer.html -->
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div>&copy; 2026 Ferrosa, Inc. All rights reserved.</div>
+    <nav class="site-footer-links" aria-label="Site">
+      <a href="../../">Suite Home</a>
+      <a href="../../productdocs/database/getting-started.html">Database Docs</a>
+      <a href="./">All Examples</a>
+      <a href="../../ferrosa-memory/">Memory</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// Theme toggle. The button only ever writes an explicit choice; leaving it
+// alone keeps the page following the OS, which is what the CSS defaults to.
+// Key is shared with brand.html and design-system.html.
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById("theme-toggle");
+  if (!toggle) { return; }
+
+  function currentTheme() {
+    var set = root.getAttribute("data-theme");
+    if (set === "light" || set === "dark") { return set; }
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  function sync() {
+    toggle.setAttribute("aria-pressed", String(currentTheme() === "dark"));
+  }
+
+  toggle.addEventListener("click", function () {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("ferrosa-ds-theme", next); } catch (e) {}
+    sync();
+  });
+
+  sync();
+})();
+
+// Add a "Copy" button to every code listing.
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.listingblock .content').forEach(function (content) {
+    var pre = content.querySelector('pre');
+    if (!pre) { return; }
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-btn';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', 'Copy code to clipboard');
+    button.addEventListener('click', function () {
+      var text = pre.innerText;
+      var done = function () {
+        button.textContent = 'Copied';
+        setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+        document.body.removeChild(area);
+        done();
+      }
+    });
+    content.appendChild(button);
+  });
+});
+</script>
+</body>
+</html>

@@ -50,6 +50,20 @@ jobs:
           fi
           echo "Generated HTML is in sync with AsciiDoc sources."
 
+      # Ferrosa runs these requests against a fresh authenticated node.
+      # Only fetch the AsciiDoc. No engine build or credentials are required.
+      - name: Fetch the Search guides tested by Ferrosa CI
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ferrosadb/ferrosa
+          ref: 9a6889fc091df33c7679769bdf05ba300e935c45
+          path: tested-ferrosa
+          sparse-checkout: examples/search
+          persist-credentials: false
+
+      - name: Verify the 124 rendered Search requests
+        run: python3 scripts/check-search-examples.py tested-ferrosa/examples/search
+
       # The docs sidebar, prev/next links and print view are generated into the
       # pages from docs/productdocs/nav.json. Same contract as the Asciidoctor
       # check above: regenerate, then fail if the committed HTML has drifted.

@@ -6,7 +6,7 @@
 :docinfo: shared
 :nofooter:
 
-Choose a workload and run the queries against Ferrosa. For the Docker tutorials, start with link:cluster-setup.html[3-Node Cluster Setup]. For SQL, connect directly to a PostgreSQL listener.
+Use one local node for the Elasticsearch HTTP API examples. For SQL, connect to a PostgreSQL listener. For distributed workloads, start with link:cluster-setup.html[3-Node Cluster Setup].
 
 == Getting Started
 
@@ -19,6 +19,30 @@ Install Docker and launch a production-like Ferrosa cluster in 5 minutes.
 
 link:cluster-scaling.html[*Cluster Scaling: Development to Production*] _New!_::
 Add two nodes and verify the same event table through each connection.
+
+[[_search_over_http]]
+== Elasticsearch HTTP API
+
+link:search.html[*Elasticsearch API Setup*] _New!_::
+Enable Search on a local node and connect with curl.
+
+link:search-recipes.html[*Recipe Search*] _New!_::
+Match ingredients, filter by cooking time and page through recipes.
+
+link:search-transactions.html[*Account History*] _New!_::
+Sort payments by date and subtract refunds from contributions.
+
+link:search-datasets.html[*Public Datasets*] _New!_::
+Calculate averages, rank inspections and filter earthquakes by depth.
+
+link:search-logs.html[*Log Analysis*] _New!_::
+Compare time windows to find a host that stopped reporting.
+
+link:search-audit.html[*Audit Events*] _New!_::
+Trace failed sign-ins and identify new processes.
+
+link:search-dashboards.html[*Dashboard Queries*] _New!_::
+Group survey topics, drink orders and tagged messages into buckets.
 
 == Data-Intensive Workloads
 

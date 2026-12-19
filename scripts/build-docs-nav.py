@@ -54,6 +54,7 @@ class Page:
         self.label = entry["label"]
         self.number = number
         self.external = bool(entry.get("external"))
+        self.tutorial_index = bool(entry.get("tutorial_index"))
         self.raw = entry["file"]
         self.is_dir = self.raw.endswith("/")
         self.path = Path(os.path.normpath(product.dir / self.raw))
@@ -169,12 +170,26 @@ def page_sections(path: Path) -> list[tuple[str, str]]:
 def section_index(products: list[Product]) -> dict[Path, list[tuple[str, str]]]:
     """Every chapter's sections, collected up front so the sidebar is identical
     whichever page is being written."""
-    return {
+    sections = {
         chapter.path: page_sections(chapter.path)
         for product in products
         for chapter in product.chapters
         if chapter.path.exists()
     }
+    # The examples index already defines the order and titles of every
+    # tutorial. Use its definition list, excluding links in descriptions.
+    for product in products:
+        for page in product.pages:
+            if page.tutorial_index:
+                index = (page.path / "index.html").read_text(encoding="utf-8")
+                links = re.findall(
+                    r'<dt class="hdlist1"><a href="([^"]+\.html)"><strong>(.*?)</strong>',
+                    index,
+                )
+                if not links:
+                    raise ValueError(f"No tutorials in {page.path}")
+                sections[page.path] = links
+    return sections
 
 
 def sidebar_html(
@@ -222,8 +237,8 @@ def sidebar_html(
                 f"{product.label}{soon}</a>"
             )
 
-        # (href, number, label, external, path-or-None)
-        entries: list[tuple[str, str, str, bool, Path | None]] = []
+        # (href, number, label, external, path)
+        entries: list[tuple[str, str, str, bool, Path]] = []
         for page in product.pages:
             entries.append(
                 (
@@ -231,7 +246,7 @@ def sidebar_html(
                     f"{page.number:02d}",
                     page.label,
                     page.external,
-                    None if page.external else page.path,
+                    page.path,
                 )
             )
         # Print is not a chapter — it lives in the header actions, top right,
@@ -251,16 +266,16 @@ def sidebar_html(
                 # it is the one you are on. Sections on other chapters are
                 # in-page anchors on those pages, so they carry the filename;
                 # the current chapter's are bare fragments.
-                page_secs = sections.get(path, []) if path else []
+                page_secs = sections.get(path, [])
                 if not page_secs:
                     lines.append(open_li + "</li>")
                     continue
-                prefix = "" if current_page else target
+                prefix = target if external else ("#" if current_page else target + "#")
                 lines.append(open_li)
                 lines.append('            <ul class="docs-nav-sections">')
                 for anchor, text in page_secs:
                     lines.append(
-                        f'              <li><a href="{prefix}#{anchor}">{text}</a></li>'
+                        f'              <li><a href="{prefix}{anchor}">{text}</a></li>'
                     )
                 lines.append("            </ul>")
                 lines.append("          </li>")

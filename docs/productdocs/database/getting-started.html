@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ferrosa Database - Getting Started</title>
-  <meta name="description" content="Install Ferrosa Database and run a single-node instance in minutes, then connect your existing CQL drivers and start querying.">
+  <meta name="description" content="Run Ferrosa locally, connect a CQL driver and use the Elasticsearch HTTP API to index, search and aggregate documents.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ferrosa AI">
   <meta property="og:url" content="https://www.ferrosa.ai/productdocs/database/getting-started.html">
   <meta property="og:title" content="Ferrosa Database - Getting Started">
-  <meta property="og:description" content="Install Ferrosa Database and run a single-node instance in minutes, then connect your existing CQL drivers and start querying.">
+  <meta property="og:description" content="Run Ferrosa locally, connect a CQL driver and use the Elasticsearch HTTP API to index, search and aggregate documents.">
   <meta property="og:image" content="https://www.ferrosa.ai/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Ferrosa AI">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ferrosa Database - Getting Started">
-  <meta name="twitter:description" content="Install Ferrosa Database and run a single-node instance in minutes, then connect your existing CQL drivers and start querying.">
+  <meta name="twitter:description" content="Run Ferrosa locally, connect a CQL driver and use the Elasticsearch HTTP API to index, search and aggregate documents.">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="stylesheet" href="../../productdocs/docs.css">
   <style>
@@ -66,6 +66,7 @@
             <ul class="docs-nav-sections">
               <li><a href="#install">Installation</a></li>
               <li><a href="#run">Run Ferrosa</a></li>
+              <li><a href="#search">Elasticsearch HTTP API</a></li>
               <li><a href="#connect">Connect a CQL Driver</a></li>
               <li><a href="#config">Configuration Reference</a></li>
               <li><a href="#cli">CLI Tools</a></li>
@@ -130,7 +131,39 @@
               <li><a href="vector-indexes.html#example">Runnable example</a></li>
             </ul>
           </li>
-          <li><a href="../../database/examples/"><span class="n">07</span>Tutorials &amp; Examples <span class="ext">&#8599;</span></a></li>
+          <li><a href="../../database/examples/"><span class="n">07</span>Tutorials &amp; Examples <span class="ext">&#8599;</span></a>
+            <ul class="docs-nav-sections">
+              <li><a href="../../database/examples/postgres.html">PostgreSQL: Load and Query Sensor Readings</a></li>
+              <li><a href="../../database/examples/cluster-setup.html">3-Node Cluster Setup</a></li>
+              <li><a href="../../database/examples/cluster-scaling.html">Cluster Scaling: Development to Production</a></li>
+              <li><a href="../../database/examples/search.html">Elasticsearch API Setup</a></li>
+              <li><a href="../../database/examples/search-recipes.html">Recipe Search</a></li>
+              <li><a href="../../database/examples/search-transactions.html">Account History</a></li>
+              <li><a href="../../database/examples/search-datasets.html">Public Datasets</a></li>
+              <li><a href="../../database/examples/search-logs.html">Log Analysis</a></li>
+              <li><a href="../../database/examples/search-audit.html">Audit Events</a></li>
+              <li><a href="../../database/examples/search-dashboards.html">Dashboard Queries</a></li>
+              <li><a href="../../database/examples/iot-sensor-data.html">IoT Sensor Data</a></li>
+              <li><a href="../../database/examples/time-series-analytics.html">Real-Time Analytics</a></li>
+              <li><a href="../../database/examples/timeseries-rrd.html">RRD Time-Series Aggregation</a></li>
+              <li><a href="../../database/examples/advanced-aggregation.html">Advanced Aggregation</a></li>
+              <li><a href="../../database/examples/ecommerce.html">E-Commerce</a></li>
+              <li><a href="../../database/examples/messaging-chat.html">Messaging &amp; Chat</a></li>
+              <li><a href="../../database/examples/fraud-detection.html">Fraud Detection</a></li>
+              <li><a href="../../database/examples/cybersecurity.html">Cybersecurity Monitoring</a></li>
+              <li><a href="../../database/examples/healthcare.html">Healthcare Records</a></li>
+              <li><a href="../../database/examples/content-personalization.html">Content Personalization</a></li>
+              <li><a href="../../database/examples/telecom.html">Telecommunications</a></li>
+              <li><a href="../../database/examples/gaming-leaderboards.html">Gaming Leaderboards</a></li>
+              <li><a href="../../database/examples/vector-indexes.html">Vector Indexes: HNSW and HVQ</a></li>
+              <li><a href="../../database/examples/arrow-flight.html">Arrow Flight Query Endpoint</a></li>
+              <li><a href="../../database/examples/scholarly-search.html">Multi-Model Scholarly Search</a></li>
+              <li><a href="../../database/examples/threat-hunting.html">Multi-Model Threat Hunting</a></li>
+              <li><a href="../../database/examples/graph-joins.html">Graph Joins &amp; Traversals</a></li>
+              <li><a href="../../database/examples/knowledge-graph.html">Research Knowledge Graph</a></li>
+              <li><a href="../../database/examples/cql-comprehensive.html">CQL Comprehensive Compatibility</a></li>
+            </ul>
+          </li>
           <li><a href="clustering.html"><span class="n">08</span>3-Node Cluster Setup</a>
             <ul class="docs-nav-sections">
               <li><a href="clustering.html#prerequisites">Prerequisites</a></li>
@@ -215,7 +248,7 @@
 <div class="container">
 
 <h1>Getting <span>Started</span></h1>
-  <p class="subtitle">Install Ferrosa and run a single-node instance in minutes. Everything you need to connect existing CQL drivers and start querying.</p>
+  <p class="subtitle">Start a local node. <a href="#connect">Connect a CQL driver</a> or <a href="#search">index and search documents over HTTP</a>.</p>
 
   <div class="note">
     <strong>Developer Preview:</strong> Ferrosa is in active development. APIs, packaging, and configuration may change between releases. Evaluate with representative workloads before production use.
@@ -251,7 +284,7 @@
   <h2 id="run">Run Ferrosa</h2>
 
   <h3>Minimal startup</h3>
-  <pre><span class="cm"># Start with defaults — all user-facing endpoints come up:</span>
+  <pre><span class="cm"># Search is off by default.</span>
 <span class="cm"># CQL :9042 · Postgres :5432 · graph HTTP :7474 + Bolt :7687 · SPARQL :8080 · console :9090</span>
 <span class="kw">ferrosa</span></pre>
 
@@ -260,8 +293,8 @@
   </div>
 
   <h3>Disable endpoints you don't need (reduce attack surface)</h3>
-  <pre><span class="cm"># Everything is on by default; opt out explicitly.</span>
-<span class="kw">FERROSA_GRAPH_ENABLED</span>=false <span class="kw">FERROSA_SPARQL_ENABLED</span>=false ferrosa</pre>
+  <pre><span class="cm"># Disabling graph HTTP also requires Search to be off.</span>
+<span class="kw">FERROSA_SEARCH_ENABLED</span>=false <span class="kw">FERROSA_GRAPH_ENABLED</span>=false <span class="kw">FERROSA_SPARQL_ENABLED</span>=false ferrosa</pre>
 
   <h3>Custom ports and auth disabled (development)</h3>
   <pre><span class="kw">FERROSA_CQL_BIND</span>=127.0.0.1:9042 \
@@ -290,13 +323,71 @@ ferrosa</pre>
       <tr><td>CQL Server</td><td><code>9042</code></td><td>CQL native protocol (v4)</td></tr>
       <tr><td>Postgres</td><td><code>5432</code></td><td>PostgreSQL v3 wire protocol (SCRAM-SHA-256)</td></tr>
       <tr><td>Web Console</td><td><code>9090</code></td><td>HTTP (REST API + static UI + WebSocket)</td></tr>
-      <tr><td>Graph HTTP</td><td><code>7474</code></td><td>HTTP/JSON (Cypher queries)</td></tr>
+      <tr><td>Graph HTTP</td><td><code>7474</code></td><td>Cypher queries and the optional <a href="#search">Elasticsearch HTTP API</a></td></tr>
       <tr><td>Graph Bolt</td><td><code>7687</code></td><td>Bolt v5 (Neo4j drivers)</td></tr>
       <tr><td>SPARQL</td><td><code>8080</code></td><td>SPARQL 1.1 protocol over HTTP</td></tr>
       <tr><td>Prometheus Metrics</td><td><code>9090/metrics</code></td><td>HTTP (text exposition)</td></tr>
       <tr><td>Internode (cluster)</td><td><code>17000</code></td><td>Custom binary protocol (changed from :7000 in v0.11.0 to avoid macOS ControlCenter conflict)</td></tr>
     </tbody>
   </table>
+
+  <h2 id="search">Elasticsearch HTTP API</h2>
+
+  <p>Ferrosa supports a subset of the Elasticsearch 8 API, including document writes, bulk imports, filters, sorting and aggregations. Search is off by default. It shares the graph HTTP listener on port <code>7474</code>.</p>
+
+  <h3>Enable Search</h3>
+  <p>On a local development node, set these keys in <code>ferrosa.toml</code>, remove any <code>auth_disabled</code> override and restart Ferrosa.</p>
+  <pre>[cql]
+auth_enabled = true
+
+[graph]
+enabled = true
+bind = "127.0.0.1:7474"
+
+[search]
+enabled = true</pre>
+
+  <p>Search requires a superuser when authentication is enabled. Use curl 7.82 or later. Each request prompts for the <code>ferrosa_admin</code> password. Use HTTPS outside loopback.</p>
+
+  <h3>Index two contributions and a refund</h3>
+  <p>Start with a fresh index. Map candidate IDs as keywords for exact matches and amounts as numbers for sums.</p>
+  <pre>base=http://127.0.0.1:7474</pre>
+  <pre><code data-lang="bash">curl -sS -u ferrosa_admin -X PUT "$base/nmbrs-example-usfec" \
+  --json '{
+    "settings": {"number_of_shards": 1, "number_of_replicas": 0},
+    "mappings": {"properties": {
+      "candidate": {"type": "keyword"},
+      "state": {"type": "keyword"},
+      "amount": {"type": "double"}
+    }}
+  }'</code></pre>
+
+  <p>Keep the newline before the closing quote. Check that the bulk response contains <code>"errors": false</code>.</p>
+  <pre><code data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-usfec/_bulk?refresh=true" \
+  -H 'Content-Type: application/x-ndjson' --data-binary '{"index":{"_id":"1"}}
+{"candidate":"A","state":"CA","amount":100.25}
+{"index":{"_id":"2"}}
+{"candidate":"A","state":"WA","amount":-25.25}
+{"index":{"_id":"3"}}
+{"candidate":"B","state":"CA","amount":200}
+'</code></pre>
+
+  <h3>Calculate the net amount and find the refund</h3>
+  <p>Filter by candidate A. Set <code>size</code> to zero to return the sum without the matching documents.</p>
+  <pre><code data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-usfec/_search" \
+  --json '{
+    "size": 0,
+    "query": {"term": {"candidate": "A"}},
+    "aggs": {"net": {"sum": {"field": "amount"}}}
+  }'</code></pre>
+
+  <p><code>aggregations.net.value</code> is <code>75.0</code>. Find the refund with a range query.</p>
+  <pre><code data-lang="bash">curl -sS -u ferrosa_admin -X POST "$base/nmbrs-example-usfec/_search" \
+  --json '{"query": {"range": {"amount": {"lt": 0}}}}'</code></pre>
+
+  <p>The only hit is document <code>2</code>, a refund of <code>25.25</code>.</p>
+  <p>Try <a href="../../database/examples/search-recipes.html">recipe search</a>, <a href="../../database/examples/search-transactions.html">account history</a>, <a href="../../database/examples/search-datasets.html">public datasets</a>, <a href="../../database/examples/search-logs.html">log analysis</a>, <a href="../../database/examples/search-audit.html">audit events</a> or <a href="../../database/examples/search-dashboards.html">dashboard queries</a>.</p>
+  <p>If a supported request fails, <a href="https://github.com/ferrosadb/ferrosa/issues/new">report the bug</a> or <a href="https://discord.gg/BTpKMp9HRM">tell us on Discord</a>. Include the client version, request and response. Remove credentials and private data.</p>
 
   <!-- ── Connect ── -->
   <h2 id="connect">Connect a CQL Driver</h2>
@@ -425,6 +516,7 @@ session.execute(<span class="str">"""
       <tr><td><code>FERROSA_AUTH_DISABLED</code></td><td><code>false</code></td><td>Development escape hatch that skips the CQL SASL handshake entirely</td></tr>
       <tr><td><code>FERROSA_SUPERUSER_PASSWORD</code></td><td>—</td><td>Optional override for the seeded <code>ferrosa_admin</code> password during bootstrap</td></tr>
       <tr><td><code>FERROSA_GRAPH_ENABLED</code></td><td><code>true</code></td><td>Graph engine (HTTP 7474 + Bolt 7687) — on by default; set <code>false</code> to disable</td></tr>
+      <tr><td><code>FERROSA_SEARCH_ENABLED</code></td><td><code>false</code></td><td>Enable the <a href="#search">Elasticsearch HTTP API</a>. Requires <code>FERROSA_GRAPH_ENABLED=true</code>.</td></tr>
       <tr><td><code>FERROSA_GRAPH_BIND</code></td><td><code>127.0.0.1:7474</code></td><td>Graph HTTP bind address; Bolt uses the same host</td></tr>
       <tr><td><code>FERROSA_BOLT_PORT</code></td><td><code>7687</code></td><td>Bolt listener port</td></tr>
       <tr><td><code>FERROSA_SPARQL_ENABLED</code></td><td><code>true</code></td><td>SPARQL HTTP endpoint (8080) — on by default; set <code>false</code> to disable</td></tr>
@@ -675,7 +767,7 @@ session.execute(<span class="str">"""
     </div>
     <div class="card">
       <h4>ferrosa (binary)</h4>
-      <p>Composes all crates. CQL on :9042, graph on :7474, web console on :9090 (auth + WebSocket).</p>
+      <p>Composes all crates. CQL on :9042, graph and optional Search on :7474, web console on :9090 (auth + WebSocket).</p>
     </div>
   </div>
 
@@ -766,7 +858,11 @@ session.execute(<span class="str">"""
   <div class="card-grid">
     <a href="../../database/examples/index.html" class="card" style="text-decoration: none;">
       <h4 style="color: var(--text-primary);">Examples &amp; Tutorials &rarr;</h4>
-      <p>Step-by-step walkthroughs for IoT, analytics, e-commerce, and 10 more use cases — with runnable CQL scripts.</p>
+      <p>Run CQL scripts and HTTP requests against sample data.</p>
+    </a>
+    <a href="../../database/examples/search.html" class="card" style="text-decoration: none;">
+      <h4 style="color: var(--text-primary);">Search tutorials &rarr;</h4>
+      <p>Run 124 requests checked against Elasticsearch 8.19.0.</p>
     </a>
     <a href="cql-compatibility.html" class="card" style="text-decoration: none;">
       <h4 style="color: var(--text-primary);">CQL Compatibility &rarr;</h4>

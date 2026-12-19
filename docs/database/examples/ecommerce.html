@@ -172,7 +172,8 @@ You query it when a customer clicks on a product to see its detail page.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    product_id  uuid PRIMARY KEY,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS products (
+    product_id  uuid PRIMARY KEY,
     name        text,
     description text,
     category    text,
@@ -210,7 +211,8 @@ If you tried <code>SELECT * FROM products WHERE category = 'electronics'</code>,
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    category   text,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS products_by_category (
+    category   text,
     product_id uuid,
     name       text,
     price      decimal,
@@ -246,7 +248,8 @@ We include <code>product_id</code> in the clustering key to ensure uniqueness (t
     product_id uuid,
     quantity   int,
     added_at   timestamp,
-    PRIMARY KEY (user_id, product_id)</code></pre>
+    PRIMARY KEY (user_id, product_id)
+);</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -269,7 +272,8 @@ Adding, updating, or removing an item is one write.</p>
     total            decimal,
     items            list&lt;frozen&lt;tuple&lt;uuid, text, int, decimal&gt;&gt;&gt;,
     shipping_address text,
-    PRIMARY KEY (user_id, order_id)</code></pre>
+    PRIMARY KEY (user_id, order_id)
+) WITH CLUSTERING ORDER BY (order_id DESC);</code></pre>
 </div>
 </div>
 <div class="paragraph">

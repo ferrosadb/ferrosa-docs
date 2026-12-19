@@ -6,16 +6,19 @@
 :docinfo: shared
 :nofooter:
 
-Use one local node for the Elasticsearch HTTP API examples. For distributed workloads, start with link:cluster-setup.html[3-Node Cluster Setup].
+Use one local node for the Elasticsearch HTTP API examples. For SQL, connect to a PostgreSQL listener. For distributed workloads, start with link:cluster-setup.html[3-Node Cluster Setup].
 
 == Getting Started
+
+link:postgres.html[*PostgreSQL: Load and Query Sensor Readings*]::
+Stream a CSV file, aggregate readings, update a row by primary key and verify a rollback.
 
 link:cluster-setup.html[*3-Node Cluster Setup*]::
 Install Docker and launch a production-like Ferrosa cluster in 5 minutes.
  The directory also includes `docker-compose.mixed-clients.yml` for deployments that need host/public CQL addresses and separate in-network/internal addresses from the same cluster.
 
 link:cluster-scaling.html[*Cluster Scaling: Development to Production*] _New!_::
-Watch Ferrosa scale from a single development node to a 3-node preview cluster while writes and schema changes continue during each transition.
+Add two nodes and verify the same event table through each connection.
 
 [[_search_over_http]]
 == Elasticsearch HTTP API

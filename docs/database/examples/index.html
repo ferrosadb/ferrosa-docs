@@ -45,7 +45,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Use one local node for the Elasticsearch HTTP API examples. For distributed workloads, start with <a href="cluster-setup.html">3-Node Cluster Setup</a>.</p>
+<p>Use one local node for the Elasticsearch HTTP API examples. For SQL, connect to a PostgreSQL listener. For distributed workloads, start with <a href="cluster-setup.html">3-Node Cluster Setup</a>.</p>
 </div>
 </div>
 </div>
@@ -54,6 +54,10 @@
 <div class="sectionbody">
 <div class="dlist">
 <dl>
+<dt class="hdlist1"><a href="postgres.html"><strong>PostgreSQL: Load and Query Sensor Readings</strong></a></dt>
+<dd>
+<p>Stream a CSV file, aggregate readings, update a row by primary key and verify a rollback.</p>
+</dd>
 <dt class="hdlist1"><a href="cluster-setup.html"><strong>3-Node Cluster Setup</strong></a></dt>
 <dd>
 <p>Install Docker and launch a production-like Ferrosa cluster in 5 minutes.
@@ -61,7 +65,7 @@
 </dd>
 <dt class="hdlist1"><a href="cluster-scaling.html"><strong>Cluster Scaling: Development to Production</strong></a> <em>New!</em></dt>
 <dd>
-<p>Watch Ferrosa scale from a single development node to a 3-node preview cluster while writes and schema changes continue during each transition.</p>
+<p>Add two nodes and verify the same event table through each connection.</p>
 </dd>
 </dl>
 </div>

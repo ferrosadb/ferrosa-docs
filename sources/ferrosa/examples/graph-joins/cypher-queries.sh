@@ -1,4 +1,18 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026, Ferrosa, Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 set -euo pipefail
 
 # Cypher graph queries for the social network tutorial.
@@ -10,7 +24,6 @@ BASE_URL="http://${FERROSA_GRAPH_HOST}:${FERROSA_GRAPH_PORT}"
 
 PASS=0
 FAIL=0
-SKIP=0
 
 run_query() {
     local label="$1"
@@ -32,11 +45,6 @@ run_query() {
     if [ "${HTTP_CODE}" -eq 200 ]; then
         echo "PASS (${HTTP_CODE})"
         PASS=$((PASS + 1))
-    elif [ "${HTTP_CODE}" -eq 400 ]; then
-        # 400 = unsupported query syntax (not a server error).
-        # Skip rather than fail — advanced Cypher features are deferred.
-        echo "SKIP (${HTTP_CODE})"
-        SKIP=$((SKIP + 1))
     else
         echo "FAIL (${HTTP_CODE})"
         FAIL=$((FAIL + 1))
@@ -88,7 +96,7 @@ run_query "Posts liked by Alice'\''s friends" \
 
 echo ""
 echo "========================================"
-echo "Results: ${PASS} passed, ${SKIP} skipped, ${FAIL} failed"
+echo "Results: ${PASS} passed, ${FAIL} failed"
 echo "========================================"
 
 if [ "${FAIL}" -gt 0 ]; then

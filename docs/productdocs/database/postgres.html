@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ferrosa Database - PostgreSQL Wire Protocol</title>
-  <meta name="description" content="Connect psql, psycopg2 and other standard PostgreSQL clients to Ferrosa Database over the PostgreSQL wire protocol, with SCRAM-SHA-256 authentication.">
+  <meta name="description" content="Connect with psql, query shared tables, load CSV files and verify transaction behavior in Ferrosa.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ferrosa AI">
   <meta property="og:url" content="https://www.ferrosa.ai/productdocs/database/postgres.html">
   <meta property="og:title" content="Ferrosa Database - PostgreSQL Wire Protocol">
-  <meta property="og:description" content="Connect psql, psycopg2 and other standard PostgreSQL clients to Ferrosa Database over the PostgreSQL wire protocol, with SCRAM-SHA-256 authentication.">
+  <meta property="og:description" content="Connect with psql, query shared tables, load CSV files and verify transaction behavior in Ferrosa.">
   <meta property="og:image" content="https://www.ferrosa.ai/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Ferrosa AI">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ferrosa Database - PostgreSQL Wire Protocol">
-  <meta name="twitter:description" content="Connect psql, psycopg2 and other standard PostgreSQL clients to Ferrosa Database over the PostgreSQL wire protocol, with SCRAM-SHA-256 authentication.">
+  <meta name="twitter:description" content="Connect with psql, query shared tables, load CSV files and verify transaction behavior in Ferrosa.">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="stylesheet" href="../../productdocs/docs.css">
 <link rel="stylesheet" href="../../footer.css">
@@ -90,12 +90,13 @@
           </li>
           <li><a href="postgres.html" aria-current="page"><span class="n">03</span>PostgreSQL Wire Protocol</a>
             <ul class="docs-nav-sections">
-              <li><a href="#protocol">Protocol &amp; connecting</a></li>
-              <li><a href="#select">Queries (SELECT)</a></li>
-              <li><a href="#dml">Writes (INSERT / UPDATE / DELETE)</a></li>
+              <li><a href="#protocol">Connect with psql</a></li>
+              <li><a href="#select">Query a table</a></li>
+              <li><a href="#dml">Insert or update a row</a></li>
+              <li><a href="#copy">Load a CSV file</a></li>
               <li><a href="#transactions">Transactions</a></li>
+              <li><a href="#not-yet">Compatibility limits</a></li>
               <li><a href="#testing">Differential testing</a></li>
-              <li><a href="#not-yet">Not yet supported</a></li>
             </ul>
           </li>
           <li><a href="cypher.html"><span class="n">04</span>Cypher Reference</a>
@@ -128,6 +129,7 @@
           </li>
           <li><a href="../../database/examples/"><span class="n">07</span>Tutorials &amp; Examples <span class="ext">&#8599;</span></a>
             <ul class="docs-nav-sections">
+              <li><a href="../../database/examples/postgres.html">PostgreSQL: Load and Query Sensor Readings</a></li>
               <li><a href="../../database/examples/cluster-setup.html">3-Node Cluster Setup</a></li>
               <li><a href="../../database/examples/cluster-scaling.html">Cluster Scaling: Development to Production</a></li>
               <li><a href="../../database/examples/search.html">Elasticsearch API Setup</a></li>
@@ -242,84 +244,66 @@
 <div class="container">
 
 <h1>PostgreSQL <span>Wire Protocol</span></h1>
-  <p class="subtitle">Alongside CQL, Ferrosa speaks the PostgreSQL frontend/backend protocol (v3) with SCRAM-SHA-256 authentication — so <code>psql</code>, <code>psycopg2</code>, <code>tokio-postgres</code>, and other standard clients can connect to the same data. This page documents what works today, how it is tested, and where it is headed.</p>
+  <p class="subtitle">Use <code>psql</code> or a PostgreSQL driver to query Ferrosa tables. SQL and CQL share the same storage. A row you insert through one protocol is available through the other.</p>
 
   <div class="note">
-    <strong>Developer preview:</strong> the Postgres front-end is newer than the CQL surface and covers a focused subset of SQL. Validate against your workload before relying on it. Its behavior is continuously cross-checked against a real PostgreSQL 16 (see <a href="#testing">Differential testing</a>).
+    <strong>Developer preview.</strong> Ferrosa supports a subset of PostgreSQL. Test the SQL your application sends, including migrations and driver startup queries.
   </div>
 
-  <!-- ── Protocol ── -->
-  <h2 id="protocol">Protocol &amp; connecting</h2>
-  <p>Ferrosa implements the PostgreSQL v3 wire protocol on port <code>5432</code> with SCRAM-SHA-256 authentication. Both the <strong>simple query</strong> protocol and the <strong>extended query</strong> protocol (Parse / Bind / Describe / Execute / Sync) are supported.</p>
-  <pre><span class="cm"># Any standard PostgreSQL client connects:</span>
-psql "host=127.0.0.1 port=5432 user=ferrosa_user dbname=ferrosa"
+  <h2 id="protocol">Connect with psql</h2>
+  <p>The listener defaults to <code>127.0.0.1:5432</code>. Use a Ferrosa login role with permission to create tables and read and write rows in <code>public</code>, the default keyspace.</p>
+  <pre>psql "host=127.0.0.1 port=5432 user=ferrosa_user dbname=ferrosa"</pre>
+  <p>Ferrosa speaks PostgreSQL v3 with SCRAM-SHA-256. Drivers can send SQL directly or prepare statements and bind parameters such as <code>$1</code>. To change the listener address, set <code>FERROSA_POSTGRES_BIND</code>.</p>
 
-<span class="cm"># psycopg2 / tokio-postgres / Postgrex use the same wire + SCRAM auth.</span></pre>
-  <p>The active transaction status (<code>I</code> idle, <code>T</code> in-transaction, <code>E</code> failed) is reported in <code>ReadyForQuery</code> exactly as PostgreSQL does, so drivers track transaction state correctly.</p>
+  <h2 id="select">Query a table</h2>
+  <pre><span class="kw">CREATE TABLE</span> readings (
+  id integer PRIMARY KEY,
+  sensor text,
+  value integer
+);
 
-  <!-- ── SELECT ── -->
-  <h2 id="select">Queries (SELECT)</h2>
-  <p>The query surface is verified row-for-row against PostgreSQL across a fixed corpus:</p>
-  <table>
-    <thead><tr><th>Capability</th><th>Status</th><th>Notes</th></tr></thead>
-    <tbody>
-      <tr><td>Projection &amp; <code>*</code></td><td><span class="check">✓</span></td><td>column lists and star</td></tr>
-      <tr><td>WHERE</td><td><span class="check">✓</span></td><td><code>=</code>, <code>!=</code>, <code>&lt;</code>/<code>&lt;=</code>/<code>&gt;</code>/<code>&gt;=</code>, <code>AND</code>/<code>OR</code>/<code>NOT</code>, parentheses</td></tr>
-      <tr><td>Three-valued logic</td><td><span class="check">✓</span></td><td>comparisons with <code>NULL</code> are UNKNOWN → excluded (Kleene <code>AND</code>/<code>OR</code>/<code>NOT</code>)</td></tr>
-      <tr><td>JOIN</td><td><span class="check">✓</span></td><td>inner equi-join</td></tr>
-      <tr><td>GROUP BY + aggregates</td><td><span class="check">✓</span></td><td><code>COUNT</code>, <code>SUM</code>, <code>MIN</code>, <code>MAX</code>, <code>AVG</code>; empty <code>SUM</code>/<code>MIN</code> → <code>NULL</code></td></tr>
-      <tr><td>HAVING / DISTINCT</td><td><span class="check">✓</span></td><td></td></tr>
-      <tr><td>ORDER BY / LIMIT / OFFSET</td><td><span class="check">✓</span></td><td><code>ASC</code>/<code>DESC</code>, multi-key; text orders by <code>C</code> collation (byte order)</td></tr>
-      <tr><td>Expression selects</td><td><span class="check">✓</span></td><td><code>SELECT 1</code>, <code>version()</code>, <code>current_database()</code> (simple + extended)</td></tr>
-      <tr><td>Scalar types</td><td><span class="check">✓</span></td><td>int, text, bool, float8, numeric, uuid, bytea, inet, timestamp, date, time</td></tr>
-    </tbody>
-  </table>
+<span class="kw">INSERT INTO</span> readings (id, sensor, value)
+<span class="kw">VALUES</span> (1, 'east', 10), (2, 'east', 14), (3, 'west', 9);
 
-  <!-- ── DML ── -->
-  <h2 id="dml">Writes (INSERT / UPDATE / DELETE)</h2>
-  <p>Single-row DML writes through the same storage engine the CQL path uses, sharing one canonical row encoder so a row written over Postgres reads back identically over CQL.</p>
-  <pre><span class="kw">INSERT INTO</span> kv (id, v, n) <span class="kw">VALUES</span> (<span class="var">1</span>, <span class="str">'one'</span>, <span class="var">10</span>);   <span class="cm">-- INSERT 0 1</span>
-<span class="kw">UPDATE</span> kv <span class="kw">SET</span> v = <span class="str">'ONE'</span> <span class="kw">WHERE</span> id = <span class="var">1</span>;            <span class="cm">-- UPDATE 1</span>
-<span class="kw">DELETE FROM</span> kv <span class="kw">WHERE</span> id = <span class="var">1</span>;                     <span class="cm">-- DELETE 1</span></pre>
+<span class="kw">SELECT</span> sensor, count(*) AS samples, max(value) AS peak
+<span class="kw">FROM</span> readings
+<span class="kw">WHERE</span> value IS NOT NULL
+<span class="kw">GROUP BY</span> sensor
+<span class="kw">ORDER BY</span> sensor;</pre>
+  <pre> sensor | samples | peak
+--------+---------+------
+ east   |       2 |   14
+ west   |       1 |    9</pre>
+  <p>Use <code>JOIN</code> to combine tables, <code>WHERE</code> to filter rows and <code>LIMIT</code> with <code>ORDER BY</code> to select a page in a predictable order.</p>
+
+  <h2 id="dml">Insert or update a row</h2>
+  <p>Use the primary key as the conflict target. This statement updates reading 2 and returns its new value. Use <code>DO NOTHING</code> to keep the existing row instead.</p>
+  <pre><span class="kw">INSERT INTO</span> readings (id, sensor, value) <span class="kw">VALUES</span> (2, 'east', 15)
+<span class="kw">ON CONFLICT</span> (id) <span class="kw">DO UPDATE SET</span> value = EXCLUDED.value
+<span class="kw">RETURNING</span> id, value;</pre>
+
+  <h2 id="copy">Load a CSV file</h2>
+  <p>For a local file, run <code>\copy</code> in <code>psql</code>. The client reads the file and streams rows to Ferrosa over <code>COPY FROM STDIN</code>. Use a file without a header and choose IDs that are absent from the table. The <a href="../../database/examples/postgres.html">CSV tutorial</a> starts with an empty table and includes sample data.</p>
+  <pre>\copy readings (id, sensor, value) FROM 'readings.csv' WITH (FORMAT csv)</pre>
+
+  <h2 id="transactions">Transactions</h2>
+  <p>In a cluster, Accord coordinates each autocommit statement across replicas. Inside an explicit transaction, your session can read its pending changes. <code>COMMIT</code> submits the changes together. <code>ROLLBACK</code> discards them.</p>
+  <pre><span class="kw">BEGIN</span>;
+<span class="kw">UPDATE</span> readings <span class="kw">SET</span> value = 20 <span class="kw">WHERE</span> id = 2;
+<span class="kw">SELECT</span> value <span class="kw">FROM</span> readings <span class="kw">WHERE</span> id = 2;  <span class="cm">-- 20</span>
+<span class="kw">ROLLBACK</span>;
+<span class="kw">SELECT</span> value <span class="kw">FROM</span> readings <span class="kw">WHERE</span> id = 2;  <span class="cm">-- 15</span></pre>
+  <p>If a statement fails, check the first error. SQLSTATE <code>25P02</code> means the transaction has already failed. Send <code>ROLLBACK</code> before retrying.</p>
+
+  <h2 id="not-yet">Compatibility limits</h2>
   <ul>
-    <li>Values are converted per the target column type; out-of-range or type-mismatched values are rejected with a SQLSTATE error rather than coerced.</li>
-    <li><code>NULL</code> deletes the cell (it reads back as SQL <code>NULL</code>, not <code>""</code> / <code>0</code>).</li>
-    <li>Following Cassandra-storage semantics, <code>UPDATE</code> of a non-existent key is an upsert. The <code>WHERE</code> clause must specify the full primary key.</li>
-    <li><strong>Parameterized DML over the extended protocol:</strong> <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> accept <code>$N</code> bind parameters, and <code>INSERT … RETURNING</code> returns the written row — so ORMs that prepare statements (e.g. Ecto/Postgrex) drive inserts/updates/deletes the way they expect.</li>
+    <li>Keep schema changes and data loads in separate transactions. A failed write can leave a schema change in place.</li>
+    <li>Use text or CSV for <code>COPY FROM STDIN</code>. Binary input is unsupported.</li>
+    <li>Check queries that depend on locale-specific sorting. Ferrosa orders text by byte value.</li>
   </ul>
 
-  <!-- ── Transactions ── -->
-  <h2 id="transactions">Transactions</h2>
-  <p><code>BEGIN</code> / <code>COMMIT</code> / <code>ROLLBACK</code> are honored at the protocol level: the connection moves through idle → in-transaction → (on error) failed, and a failed transaction rejects further statements with SQLSTATE <code>25P02</code> until <code>ROLLBACK</code>.</p>
-  <div class="note">
-    <strong>Atomic transactions:</strong> multi-statement transactions commit through Accord, Ferrosa's strict-serializable transaction engine. Writes inside <code>BEGIN</code>…<code>COMMIT</code> are buffered and applied <em>atomically</em> at <code>COMMIT</code>; <code>ROLLBACK</code> discards them, so nothing is ever partially applied. Atomic multi-statement <em>write</em> transactions require Accord (cluster mode); a standalone single node fails <code>COMMIT</code> loudly rather than apply non-atomically. Read-your-writes inside an open transaction is not yet supported.
-  </div>
-
-  <!-- ── Testing ── -->
   <h2 id="testing">Differential testing</h2>
-  <p>Every CI build runs a <strong>differential oracle</strong>: the same data and the same SQL are executed against a real PostgreSQL 16 <em>and</em> the Ferrosa front-end, and the result sets must agree. It is the cross-check that catches the front-end silently diverging from PostgreSQL.</p>
-  <div class="extension">
-    <strong>How it stays honest:</strong> three verdicts (Match / Mismatch / Out-of-scope, never a silent pass); a sound value comparator (exact match first, a numeric tolerance only for genuine float-vs-numeric text formatting); a restricted-query oracle proving unsupported SQL fails loud rather than returning wrong rows; a self-contained NULL/3VL known-answer corpus; and a declared <code>COLLATE "C"</code> ordering contract. The corpus covers SELECT, the full INSERT/UPDATE/DELETE lifecycle, and temporal/numeric/inet types.
-  </div>
-  <p>See the <code>postgres-oracle</code> job in <code>.github/workflows/ci.yml</code> and <code>ferrosa-postgres/tests/differential_oracle.rs</code>.</p>
-
-  <!-- ── Not yet ── -->
-  <h2 id="not-yet">Not yet supported</h2>
-  <p>These surface a clean driver error today rather than silently-wrong results, and are tracked on the roadmap:</p>
-  <table>
-    <thead><tr><th>Feature</th><th>Status</th></tr></thead>
-    <tbody>
-      <tr><td><code>ON CONFLICT</code>, <code>UPDATE/DELETE … RETURNING</code>, <code>= ANY($N)</code></td><td><span class="cross">planned</span></td></tr>
-      <tr><td><code>IS [NOT] NULL</code></td><td><span class="cross">planned</span></td></tr>
-      <tr><td>Subqueries, <code>WITH</code>, <code>UNION</code>, window functions</td><td><span class="cross">not supported</span></td></tr>
-      <tr><td>Non-<code>C</code> collations</td><td><span class="cross">v1 is <code>COLLATE "C"</code> only</span></td></tr>
-    </tbody>
-  </table>
-
-  <div class="note">
-    <strong>CQL is the mature surface.</strong> For the broadest compatibility today, see the <a href="cql-compatibility.html">CQL Reference</a>. The Postgres front-end shares the same storage, schema, and transaction engine underneath.
-  </div>
-
+  <p>The <a href="https://github.com/ferrosadb/ferrosa/blob/main/ferrosa-postgres/tests/differential_oracle.rs">SQL comparison suite</a> runs selected queries against Ferrosa and PostgreSQL. It reports unsupported cases separately from matching results.</p>
 
 <!-- docs-prevnext:start -->
 <nav class="docs-prevnext" aria-label="Chapter navigation">

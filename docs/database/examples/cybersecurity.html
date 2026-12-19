@@ -109,9 +109,7 @@ This tutorial assumes you have a running Ferrosa cluster. If you have not set on
 <div class="listingblock">
 <div class="content">
 <pre class="highlight"><code class="language-sql" data-lang="sql">CREATE KEYSPACE IF NOT EXISTS security
-  WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 3};
-
-USE security;</code></pre>
+  WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 3};</code></pre>
 </div>
 </div>
 </div>
@@ -167,7 +165,8 @@ USE security;</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    source_ip   text,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS events_by_source (
+    source_ip   text,
     event_date  date,
     event_time  timestamp,
     event_id    uuid,
@@ -190,7 +189,8 @@ USE security;</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    indicator_type  text,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS threat_intel (
+    indicator_type  text,
     indicator_value text,
     threat_name     text,
     severity        text,
@@ -213,7 +213,8 @@ USE security;</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    incident_id    uuid PRIMARY KEY,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS incidents (
+    incident_id    uuid PRIMARY KEY,
     title          text,
     severity       text,
     status         text,
@@ -334,9 +335,7 @@ INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source
 VALUES ('2026-03-17', '2026-03-17 10:15:07+0000', e2000000-0000-0000-0000-000000000004, '203.0.113.42', '10.0.1.5', 44004, 22, 'TCP', 'auth_failure', 'high', 'SSH-002', 'SSH brute force detected: 4 failures in 6 seconds from 203.0.113.42');
 
 INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source_port, dest_port, protocol, event_type, severity, rule_id, description)
-VALUES ('2026-03-17', '2026-03-17 10:15:08+0000', e2000000-0000-0000-0000-000000000005, '203.0.113.42', '10.0.1.5', 44005, 22, 'TCP', 'auth_failure', 'medium', 'SSH-001', 'Failed SSH login attempt: user deploy');
-
--- ── Port Scan Activity ──</code></pre>
+VALUES ('2026-03-17', '2026-03-17 10:15:08+0000', e2000000-0000-0000-0000-000000000005, '203.0.113.42', '10.0.1.5', 44005, 22, 'TCP', 'auth_failure', 'medium', 'SSH-001', 'Failed SSH login attempt: user deploy');</code></pre>
 </div>
 </div>
 </div>
@@ -344,7 +343,10 @@ VALUES ('2026-03-17', '2026-03-17 10:15:08+0000', e2000000-0000-0000-0000-000000
 <h3 id="_insert_port_scan_activity">Insert port scan activity</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">VALUES ('2026-03-17', '2026-03-17 11:30:00+0000', e3000000-0000-0000-0000-000000000001, '198.51.100.77', '10.0.1.5', 33000, 21, 'TCP', 'port_scan', 'medium', 'SCAN-001', 'SYN scan detected on port 21 (FTP)');
+<pre class="highlight"><code class="language-sql" data-lang="sql">-- ── Port Scan Activity ──
+
+INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source_port, dest_port, protocol, event_type, severity, rule_id, description)
+VALUES ('2026-03-17', '2026-03-17 11:30:00+0000', e3000000-0000-0000-0000-000000000001, '198.51.100.77', '10.0.1.5', 33000, 21, 'TCP', 'port_scan', 'medium', 'SCAN-001', 'SYN scan detected on port 21 (FTP)');
 
 INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source_port, dest_port, protocol, event_type, severity, rule_id, description)
 VALUES ('2026-03-17', '2026-03-17 11:30:01+0000', e3000000-0000-0000-0000-000000000002, '198.51.100.77', '10.0.1.5', 33001, 23, 'TCP', 'port_scan', 'medium', 'SCAN-001', 'SYN scan detected on port 23 (Telnet)');
@@ -353,12 +355,7 @@ INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source
 VALUES ('2026-03-17', '2026-03-17 11:30:02+0000', e3000000-0000-0000-0000-000000000003, '198.51.100.77', '10.0.1.5', 33002, 80, 'TCP', 'port_scan', 'low', 'SCAN-001', 'SYN scan detected on port 80 (HTTP)');
 
 INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source_port, dest_port, protocol, event_type, severity, rule_id, description)
-VALUES ('2026-03-17', '2026-03-17 11:30:03+0000', e3000000-0000-0000-0000-000000000004, '198.51.100.77', '10.0.1.5', 33003, 3389, 'TCP', 'port_scan', 'high', 'SCAN-002', 'SYN scan on port 3389 (RDP) -- high-value target port');
-
--- ── Malware Beacon and Lateral Movement ──
-
-INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source_port, dest_port, protocol, event_type, severity, rule_id, description)
-VALUES ('2026-03-17', '2026-03-17 13:00:00+0000', e4000000-0000-0000-0000-000000000001, '10.0.1.200', '45.33.32.156', 49200, 443, 'TCP', 'c2_beacon', 'critical', 'MAL-001', 'Outbound connection to known C2 server (Cobalt Strike)');</code></pre>
+VALUES ('2026-03-17', '2026-03-17 11:30:03+0000', e3000000-0000-0000-0000-000000000004, '198.51.100.77', '10.0.1.5', 33003, 3389, 'TCP', 'port_scan', 'high', 'SCAN-002', 'SYN scan on port 3389 (RDP) -- high-value target port');</code></pre>
 </div>
 </div>
 </div>
@@ -369,7 +366,12 @@ VALUES ('2026-03-17', '2026-03-17 13:00:00+0000', e4000000-0000-0000-0000-000000
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source_port, dest_port, protocol, event_type, severity, rule_id, description)
+<pre class="highlight"><code class="language-sql" data-lang="sql">-- ── Malware Beacon and Lateral Movement ──
+
+INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source_port, dest_port, protocol, event_type, severity, rule_id, description)
+VALUES ('2026-03-17', '2026-03-17 13:00:00+0000', e4000000-0000-0000-0000-000000000001, '10.0.1.200', '45.33.32.156', 49200, 443, 'TCP', 'c2_beacon', 'critical', 'MAL-001', 'Outbound connection to known C2 server (Cobalt Strike)');
+
+INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source_port, dest_port, protocol, event_type, severity, rule_id, description)
 VALUES ('2026-03-17', '2026-03-17 13:05:00+0000', e4000000-0000-0000-0000-000000000002, '10.0.1.200', '45.33.32.156', 49201, 443, 'TCP', 'c2_beacon', 'critical', 'MAL-001', 'Repeated beacon to C2 server -- 5 minute interval detected');
 
 INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source_port, dest_port, protocol, event_type, severity, rule_id, description)
@@ -382,13 +384,7 @@ INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source
 VALUES ('2026-03-17', '2026-03-17 13:14:00+0000', e4000000-0000-0000-0000-000000000005, '10.0.1.200', '10.0.3.20', 49301, 445, 'TCP', 'lateral_movement', 'critical', 'LAT-001', 'SMB connection from compromised host to database server');
 
 INSERT INTO events (event_date, event_time, event_id, source_ip, dest_ip, source_port, dest_port, protocol, event_type, severity, rule_id, description)
-VALUES ('2026-03-17', '2026-03-17 14:00:00+0000', e4000000-0000-0000-0000-000000000006, '10.0.1.200', '45.33.32.156', 49203, 443, 'TCP', 'data_exfiltration', 'critical', 'EXFIL-001', 'Large outbound data transfer (450MB) to C2 server');
-
--- ── Events by Source (denormalized for IP investigation) ──
-
--- SSH brute force attacker
-INSERT INTO events_by_source (source_ip, event_date, event_time, event_id, event_type, severity, dest_ip, dest_port)
-VALUES ('203.0.113.42', '2026-03-17', '2026-03-17 10:15:01+0000', e2000000-0000-0000-0000-000000000001, 'auth_failure', 'medium', '10.0.1.5', 22);</code></pre>
+VALUES ('2026-03-17', '2026-03-17 14:00:00+0000', e4000000-0000-0000-0000-000000000006, '10.0.1.200', '45.33.32.156', 49203, 443, 'TCP', 'data_exfiltration', 'critical', 'EXFIL-001', 'Large outbound data transfer (450MB) to C2 server');</code></pre>
 </div>
 </div>
 </div>
@@ -399,7 +395,14 @@ VALUES ('203.0.113.42', '2026-03-17', '2026-03-17 10:15:01+0000', e2000000-0000-
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">VALUES ('203.0.113.42', '2026-03-17', '2026-03-17 10:15:03+0000', e2000000-0000-0000-0000-000000000002, 'auth_failure', 'medium', '10.0.1.5', 22);
+<pre class="highlight"><code class="language-sql" data-lang="sql">-- ── Events by Source (denormalized for IP investigation) ──
+
+-- SSH brute force attacker
+INSERT INTO events_by_source (source_ip, event_date, event_time, event_id, event_type, severity, dest_ip, dest_port)
+VALUES ('203.0.113.42', '2026-03-17', '2026-03-17 10:15:01+0000', e2000000-0000-0000-0000-000000000001, 'auth_failure', 'medium', '10.0.1.5', 22);
+
+INSERT INTO events_by_source (source_ip, event_date, event_time, event_id, event_type, severity, dest_ip, dest_port)
+VALUES ('203.0.113.42', '2026-03-17', '2026-03-17 10:15:03+0000', e2000000-0000-0000-0000-000000000002, 'auth_failure', 'medium', '10.0.1.5', 22);
 
 INSERT INTO events_by_source (source_ip, event_date, event_time, event_id, event_type, severity, dest_ip, dest_port)
 VALUES ('203.0.113.42', '2026-03-17', '2026-03-17 10:15:05+0000', e2000000-0000-0000-0000-000000000003, 'auth_failure', 'medium', '10.0.1.5', 22);
@@ -415,14 +418,7 @@ INSERT INTO events_by_source (source_ip, event_date, event_time, event_id, event
 VALUES ('10.0.1.200', '2026-03-17', '2026-03-17 13:12:00+0000', e4000000-0000-0000-0000-000000000004, 'lateral_movement', 'critical', '10.0.2.10', 445);
 
 INSERT INTO events_by_source (source_ip, event_date, event_time, event_id, event_type, severity, dest_ip, dest_port)
-VALUES ('10.0.1.200', '2026-03-17', '2026-03-17 14:00:00+0000', e4000000-0000-0000-0000-000000000006, 'data_exfiltration', 'critical', '45.33.32.156', 443);
-
--- ── Threat Intelligence ──
-
-INSERT INTO threat_intel (indicator_type, indicator_value, threat_name, severity, source, first_seen, last_seen, tags)
-VALUES ('ip', '45.33.32.156', 'Cobalt Strike C2', 'critical', 'AlienVault OTX',
-    '2026-01-15 00:00:00+0000', '2026-03-17 13:00:00+0000',
-    {'cobalt-strike', 'c2', 'apt', 'beacon'});</code></pre>
+VALUES ('10.0.1.200', '2026-03-17', '2026-03-17 14:00:00+0000', e4000000-0000-0000-0000-000000000006, 'data_exfiltration', 'critical', '45.33.32.156', 443);</code></pre>
 </div>
 </div>
 </div>
@@ -430,7 +426,15 @@ VALUES ('ip', '45.33.32.156', 'Cobalt Strike C2', 'critical', 'AlienVault OTX',
 <h3 id="_add_threat_intelligence">Add threat intelligence</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">VALUES ('ip', '203.0.113.42', 'SSH Brute Force Botnet', 'medium', 'AbuseIPDB',
+<pre class="highlight"><code class="language-sql" data-lang="sql">-- ── Threat Intelligence ──
+
+INSERT INTO threat_intel (indicator_type, indicator_value, threat_name, severity, source, first_seen, last_seen, tags)
+VALUES ('ip', '45.33.32.156', 'Cobalt Strike C2', 'critical', 'AlienVault OTX',
+    '2026-01-15 00:00:00+0000', '2026-03-17 13:00:00+0000',
+    {'cobalt-strike', 'c2', 'apt', 'beacon'});
+
+INSERT INTO threat_intel (indicator_type, indicator_value, threat_name, severity, source, first_seen, last_seen, tags)
+VALUES ('ip', '203.0.113.42', 'SSH Brute Force Botnet', 'medium', 'AbuseIPDB',
     '2026-02-20 00:00:00+0000', '2026-03-17 10:15:00+0000',
     {'brute-force', 'ssh', 'botnet'});
 
@@ -442,9 +446,7 @@ VALUES ('ip', '198.51.100.77', 'Reconnaissance Scanner', 'low', 'Shodan',
 INSERT INTO threat_intel (indicator_type, indicator_value, threat_name, severity, source, first_seen, last_seen, tags)
 VALUES ('domain', 'evil-payload.example.net', 'Malware Distribution', 'high', 'VirusTotal',
     '2026-03-01 00:00:00+0000', '2026-03-16 00:00:00+0000',
-    {'malware', 'dropper', 'phishing'});
-
--- ── Incidents ──</code></pre>
+    {'malware', 'dropper', 'phishing'});</code></pre>
 </div>
 </div>
 </div>
@@ -452,7 +454,9 @@ VALUES ('domain', 'evil-payload.example.net', 'Malware Distribution', 'high', 'V
 <h3 id="_create_an_incident">Create an incident</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">INSERT INTO incidents (incident_id, title, severity, status, created_at, updated_at, assigned_to, related_events, notes)
+<pre class="highlight"><code class="language-sql" data-lang="sql">-- ── Incidents ──
+
+INSERT INTO incidents (incident_id, title, severity, status, created_at, updated_at, assigned_to, related_events, notes)
 VALUES (
     f5a10000-0000-0000-0000-000000000001,
     'Active C2 Communication from Workstation 10.0.1.200',
@@ -484,11 +488,11 @@ VALUES (
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- View events in a time window
-SELECT event_time, source_ip, dest_ip, event_type, severity, description
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT event_time, source_ip, dest_ip, event_type, severity, description
 FROM events
 WHERE event_date = '2026-03-17'
-  AND event_time &gt;= '2026-03-17 13:00:00+0000'</code></pre>
+  AND event_time &gt;= '2026-03-17 13:00:00+0000'
+  AND event_time &lt;= '2026-03-17 14:00:00+0000';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -502,9 +506,10 @@ WHERE event_date = '2026-03-17'
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- Investigate the SSH brute force source IP
-SELECT event_time, event_type, severity, dest_ip, dest_port
-FROM events_by_source</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT event_time, event_type, severity, dest_ip, dest_port
+FROM events_by_source
+WHERE source_ip = '203.0.113.42'
+  AND event_date = '2026-03-17';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -518,10 +523,10 @@ FROM events_by_source</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">  AND event_date = '2026-03-17';
-
--- Find high-severity events (pull today's events, filter in application)
-SELECT event_time, source_ip, dest_ip, event_type, severity, description</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT event_time, source_ip, dest_ip, event_type, severity, description
+FROM events
+WHERE event_date = '2026-03-17'
+LIMIT 50;</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -547,10 +552,10 @@ SELECT event_time, source_ip, dest_ip, event_type, severity, description</code><
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">WHERE event_date = '2026-03-17'
-LIMIT 50;
-
--- Check all activity from the compromised host</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT event_time, event_type, severity, dest_ip, dest_port
+FROM events_by_source
+WHERE source_ip = '10.0.1.200'
+  AND event_date = '2026-03-17';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -564,9 +569,10 @@ LIMIT 50;
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">FROM events_by_source
-WHERE source_ip = '10.0.1.200'
-  AND event_date = '2026-03-17';</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT threat_name, severity, source, first_seen, last_seen, tags
+FROM threat_intel
+WHERE indicator_type = 'ip'
+  AND indicator_value = '45.33.32.156';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -580,10 +586,9 @@ WHERE source_ip = '10.0.1.200'
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT threat_name, severity, source, first_seen, last_seen, tags
-FROM threat_intel
-WHERE indicator_type = 'ip'
-  AND indicator_value = '45.33.32.156';</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT title, severity, status, assigned_to, related_events, notes
+FROM incidents
+WHERE incident_id = f5a10000-0000-0000-0000-000000000001;</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -597,10 +602,10 @@ WHERE indicator_type = 'ip'
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- Review the incident
-SELECT title, severity, status, assigned_to, related_events, notes
-FROM incidents
-WHERE incident_id = f5a10000-0000-0000-0000-000000000001;</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT threat_name, severity, tags
+FROM threat_intel
+WHERE indicator_type = 'ip'
+  AND indicator_value = '203.0.113.42';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -614,9 +619,9 @@ WHERE incident_id = f5a10000-0000-0000-0000-000000000001;</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- Look up threat intel for the SSH brute force IP
-SELECT threat_name, severity, tags
-FROM threat_intel</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT indicator_value, threat_name, severity, tags
+FROM threat_intel
+WHERE indicator_type = 'ip';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -627,10 +632,9 @@ FROM threat_intel</code></pre>
 <h3 id="_look_up_domain_based_threats">Look up domain-based threats</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">  AND indicator_value = '203.0.113.42';
-
--- Search all IP-based threat intel
-SELECT indicator_value, threat_name, severity, tags</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT indicator_value, threat_name, severity, source, tags
+FROM threat_intel
+WHERE indicator_type = 'domain';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -644,12 +648,11 @@ SELECT indicator_value, threat_name, severity, tags</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">WHERE indicator_type = 'ip';
-
--- Look up domain-based threats
-SELECT indicator_value, threat_name, severity, source, tags
-FROM threat_intel
-WHERE indicator_type = 'domain';</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">UPDATE incidents
+SET notes = 'Workstation 10.0.1.200 is communicating with known Cobalt Strike C2 at 45.33.32.156 on a 5-minute interval. Lateral movement to app server and DB server observed. 450MB data exfiltration detected. Immediate containment required. CORRELATED: SSH brute force from 203.0.113.42 also targeted 10.0.1.5 -- possible initial access vector.',
+    updated_at = '2026-03-17 15:00:00+0000',
+    status = 'containment'
+WHERE incident_id = f5a10000-0000-0000-0000-000000000001;</code></pre>
 </div>
 </div>
 </div>

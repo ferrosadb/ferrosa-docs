@@ -58,9 +58,10 @@
 <li><a href="#_schema_changes_replicate_too">Schema changes replicate too</a></li>
 </ul>
 </li>
-<li><a href="#act-3">Act 3: Raft Cluster&#8201;&#8212;&#8201;Full Production</a>
+<li><a href="#act-3">Act 3: Form a three-node cluster</a>
 <ul class="sectlevel2">
 <li><a href="#_add_node3">Add node3</a></li>
+<li><a href="#_check_the_existing_partition">Check the existing partition</a></li>
 <li><a href="#_write_through_the_cluster">Write through the cluster</a></li>
 <li><a href="#_ddl_through_raft">DDL through Raft</a></li>
 </ul>
@@ -75,14 +76,20 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Ferrosa is designed to grow from a single development node toward clustered deployments without changing APIs.
-Most databases force you to choose your deployment topology up front&#8201;&#8212;&#8201;a single-node install that you later throw away and replace with a cluster, or a heavyweight multi-node setup that&#8217;s overkill for development.
-Ferrosa aims to reduce that tradeoff: start with one node on your laptop, evaluate pair mode for standby behavior, then test Raft-backed clustering as your operational requirements grow.</p>
+<p>Start with one node, add a standby, then form a three-node Raft group.
+Use the same event table throughout. Verify the existing rows before writing the next batch.</p>
 </div>
-<div class="paragraph">
-<p>This tutorial walks through three stages of that journey: <strong>standalone</strong> (development), <strong>pair mode</strong> (standby evaluation), and <strong>Raft cluster</strong> (multi-node consensus evaluation).
-At each transition, the demo exercises writes and schema changes so you can observe behavior during topology changes.
-The data you inserted on a single node is still there after you&#8217;ve scaled to three&#8201;&#8212;&#8201;no migrations, no re-bootstrapping, no downtime windows.</p>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Use disposable data. During a topology change a node can accept CQL before every node serves the same rows. This example uses one replica per partition.
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
@@ -241,17 +248,8 @@ Think of it like PostgreSQL streaming replication, but it also replicates DDL&#8
 <p>This does two things: it restarts node1 with <code>FERROSA_CLUSTER_MODE=pair</code>, and it launches node2 as the secondary.
 Node2 connects to node1, receives the current schema and data, and begins replicating writes.</p>
 </div>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-Writes continue uninterrupted during this transition. Node1 accepts CQL commands throughout the mode change. If you have a background writer running (like <code>run-demo.sh</code> provides), it will not see any errors.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>Wait for the pair to accept writes on the primary. The demo attempts background writes during the transition and checks for surviving rows at the end. It does not verify every background write.</p>
 </div>
 <div class="paragraph">
 <p>Watch the pair form:</p>
@@ -358,82 +356,43 @@ SELECT * FROM daily_summary WHERE tenant_id = 'globex' AND event_date = '2026-03
 <div class="paragraph">
 <p>You should see the new <code>user_id</code> column and <code>events_by_user</code> index on both nodes.</p>
 </div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-In traditional Cassandra, schema changes propagate via gossip and can temporarily disagree across nodes. In Ferrosa pair mode, DDL is replicated synchronously&#8201;&#8212;&#8201;the secondary&#8217;s schema is always consistent with the primary&#8217;s.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>If the table definitions differ, stop and check replication before proceeding.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="act-3">Act 3: Raft Cluster&#8201;&#8212;&#8201;Full Production</h2>
+<h2 id="act-3">Act 3: Form a three-node cluster</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>When your traffic outgrows a two-node pair, add a third node to form a Raft consensus cluster.
-Three nodes give you:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><strong>Fault tolerance</strong>&#8201;&#8212;&#8201;the cluster continues operating if any single node fails</p>
-</li>
-<li>
-<p><strong>Tunable consistency</strong>&#8201;&#8212;&#8201;choose between <code>ONE</code>, <code>QUORUM</code>, or <code>ALL</code> per query</p>
-</li>
-<li>
-<p><strong>Consensus-backed metadata</strong>&#8201;&#8212;&#8201;schema changes and topology updates go through Raft, guaranteeing agreement</p>
-</li>
-</ul>
+<p>Raft now coordinates schema changes. Adding nodes does not increase the replication factor of the existing keyspace.</p>
 </div>
 <div class="sect2">
 <h3 id="_add_node3">Add node3</h3>
-<div class="paragraph">
-<p>Layer all three compose files to bring up the full cluster:</p>
-</div>
 <div class="listingblock">
 <div class="content">
 <pre class="highlight"><code class="language-bash" data-lang="bash">docker compose -f docker-compose.yml -f docker-compose.pair.yml -f docker-compose.cluster.yml up -d</code></pre>
 </div>
 </div>
+</div>
+<div class="sect2">
+<h3 id="_check_the_existing_partition">Check the existing partition</h3>
 <div class="paragraph">
-<p>This transitions all three nodes to <code>FERROSA_CLUSTER_MODE=cluster</code>.
-Node3 joins, a Raft leader election completes, and the cluster stabilizes.</p>
+<p>Open a fresh connection to each node. Wait until each query returns 8.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">docker compose logs -f node1 node2 node3</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">for port in 9042 9043 9044; do
+  cqlsh 127.0.0.1 "$port" -e "SELECT COUNT(*) FROM app.events WHERE tenant_id = 'acme' AND event_date = '2026-03-18';"
+done</code></pre>
 </div>
-</div>
-<div class="paragraph">
-<p>Watch for these log messages:</p>
-</div>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p>Node3 connects to node1 (the seed)</p>
-</li>
-<li>
-<p>Raft leader election completes&#8201;&#8212;&#8201;one of the three nodes becomes leader</p>
-</li>
-<li>
-<p>All three nodes report "Cluster mode active, 3 nodes in ring"</p>
-</li>
-</ol>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_write_through_the_cluster">Write through the cluster</h3>
 <div class="paragraph">
-<p>Now writes are coordinated through Raft consensus.
-Insert more events&#8201;&#8212;&#8201;these are acknowledged after a quorum (2 of 3 nodes) confirms:</p>
+<p>Add two events for Acme and three for Initech.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -469,7 +428,7 @@ SELECT COUNT(*) FROM events WHERE tenant_id = 'initech' AND event_date = '2026-0
 <div class="sect2">
 <h3 id="_ddl_through_raft">DDL through Raft</h3>
 <div class="paragraph">
-<p>Schema changes now go through Raft consensus, guaranteeing that all nodes agree on the schema before the DDL statement returns:</p>
+<p>Create the tenant directory and check its contents.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -497,17 +456,8 @@ INSERT INTO tenants (tenant_id, name, plan, created_at, contact)
 SELECT * FROM tenants;</code></pre>
 </div>
 </div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-In cluster mode, DDL statements are intended to be linearizable. A <code>CREATE TABLE</code> that succeeds should become visible through the replicated schema path without Cassandra-style schema agreement polling.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>Repeat the partition check on all three ports. Expect 10 rows for <code>acme</code> and 3 for <code>initech</code>.</p>
 </div>
 </div>
 </div>

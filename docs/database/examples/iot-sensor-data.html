@@ -190,7 +190,8 @@ With a 3-node cluster, every node will have a full copy&#8201;&#8212;&#8201;whic
 <h3 id="_create_the_sensor_readings_table">Create the sensor readings table</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    device_id    text,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS sensor_readings (
+    device_id    text,
     reading_time timestamp,
     sensor_type  text,
     value        double,
@@ -266,7 +267,8 @@ While you could query the <code>sensor_readings</code> table for each device ind
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    device_id    text PRIMARY KEY,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS latest_reading (
+    device_id    text PRIMARY KEY,
     reading_time timestamp,
     sensor_type  text,
     value        double,
@@ -579,7 +581,8 @@ Partitions that grow beyond a few hundred megabytes can slow down reads and make
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    device_id    text,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS sensor_readings_bucketed (
+    device_id    text,
     reading_date date,
     reading_time timestamp,
     sensor_type  text,

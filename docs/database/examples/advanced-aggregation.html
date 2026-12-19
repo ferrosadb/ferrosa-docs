@@ -560,7 +560,8 @@ This follows the same shape as calling a scalar function in a relational databas
 <h3 id="_scalar_udf_coalesce">Scalar UDF: <code>coalesce</code></h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">FROM sensor_readings
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT sensor_id, priority, default_priority
+FROM sensor_readings
 WHERE sensor_id = 'sensor-001';</code></pre>
 </div>
 </div>
@@ -593,8 +594,9 @@ Rows with a null <code>priority</code> will show <code>2</code> (the <code>defau
 <h3 id="_aggregate_uda_weighted_avg">Aggregate UDA: <code>weighted_avg</code></h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- Built-in aggregation: temperature range statistics across all sensors.
-SELECT min(temperature), max(temperature), avg(temperature), count(temperature)</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT avg(temperature)
+FROM sensor_readings
+WHERE sensor_id = 'sensor-001';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -620,7 +622,9 @@ The weighted average is very close here because the confidence scores are all in
 <h3 id="_aggregate_uda_histogram">Aggregate UDA: <code>histogram</code></h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql"></code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT min(temperature), max(temperature), avg(temperature), count(temperature)
+FROM sensor_readings
+LIMIT 100;</code></pre>
 </div>
 </div>
 <div class="paragraph">

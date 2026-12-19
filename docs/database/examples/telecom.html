@@ -148,7 +148,8 @@ This tutorial assumes you have a running 3-node Ferrosa cluster. If you have not
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    subscriber_id        text PRIMARY KEY,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS subscribers (
+    subscriber_id        text PRIMARY KEY,
     name                 text,
     plan_type            text,
     monthly_limit_minutes int,
@@ -166,7 +167,8 @@ This tutorial assumes you have a running 3-node Ferrosa cluster. If you have not
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    subscriber_id       text,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS billing_summary (
+    subscriber_id       text,
     billing_month       text,
     total_voice_minutes int,
     total_sms           int,
@@ -184,7 +186,8 @@ This tutorial assumes you have a running 3-node Ferrosa cluster. If you have not
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    cell_tower   text,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS network_events (
+    cell_tower   text,
     event_date   date,
     event_time   timestamp,
     event_type   text,
@@ -216,7 +219,8 @@ VALUES ('SUB-1001', 'Alice Nakamura', 'unlimited', -1, 50, 85.00, '2024-06-15 10
 INSERT INTO subscribers (subscriber_id, name, plan_type, monthly_limit_minutes, monthly_limit_data_gb, balance, activated_at)
 VALUES ('SUB-1002', 'Ben Carlisle', 'prepaid', 500, 10, 22.50, '2025-01-20 14:30:00');
 
-INSERT INTO subscribers (subscriber_id, name, plan_type, monthly_limit_minutes, monthly_limit_data_gb, balance, activated_at)</code></pre>
+INSERT INTO subscribers (subscriber_id, name, plan_type, monthly_limit_minutes, monthly_limit_data_gb, balance, activated_at)
+VALUES ('SUB-1003', 'Carmen Delgado', 'family', 1000, 30, 110.00, '2023-09-01 09:00:00');</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -345,7 +349,10 @@ INSERT INTO network_events (cell_tower, event_date, event_time, event_type, seve
 VALUES ('TWR-CHI-008', '2026-03-17', '2026-03-17 09:18:00', 'recovery', 'info', 'Backup generator online, service restored in 3 minutes');
 
 INSERT INTO network_events (cell_tower, event_date, event_time, event_type, severity, description)
-VALUES ('TWR-MIA-003', '2026-03-17', '2026-03-17 20:00:00', 'capacity', 'warning', 'Streaming traffic surge, bandwidth utilization at 92%');</code></pre>
+VALUES ('TWR-MIA-003', '2026-03-17', '2026-03-17 20:00:00', 'capacity', 'warning', 'Streaming traffic surge, bandwidth utilization at 92%');
+
+INSERT INTO network_events (cell_tower, event_date, event_time, event_type, severity, description)
+VALUES ('TWR-MIA-007', '2026-03-17', '2026-03-17 11:00:00', 'maintenance', 'info', 'Antenna alignment check passed, signal strength nominal');</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -366,10 +373,10 @@ VALUES ('TWR-MIA-003', '2026-03-17', '2026-03-17 20:00:00', 'capacity', 'warning
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- Alice's calls on March 17
-SELECT call_time, call_type, duration_seconds, destination, cost
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT call_time, call_type, duration_seconds, destination, cost
 FROM call_records
-WHERE subscriber_id = 'SUB-1001'</code></pre>
+WHERE subscriber_id = 'SUB-1001'
+  AND call_date = '2026-03-17';</code></pre>
 </div>
 </div>
 </div>
@@ -380,11 +387,12 @@ WHERE subscriber_id = 'SUB-1001'</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- Ben's data usage on March 17
-SELECT call_time, data_bytes, destination
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT call_time, data_bytes, destination
 FROM call_records
 WHERE subscriber_id = 'SUB-1002'
-  AND call_date = '2026-03-17'</code></pre>
+  AND call_date = '2026-03-17'
+  AND call_type = 'data'
+ALLOW FILTERING;</code></pre>
 </div>
 </div>
 </div>
@@ -395,9 +403,9 @@ WHERE subscriber_id = 'SUB-1002'
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">ALLOW FILTERING;
-
--- Carmen's billing history</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT billing_month, total_voice_minutes, total_sms, total_data_mb, total_cost
+FROM billing_summary
+WHERE subscriber_id = 'SUB-1003';</code></pre>
 </div>
 </div>
 </div>
@@ -408,10 +416,10 @@ WHERE subscriber_id = 'SUB-1002'
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">FROM billing_summary
-WHERE subscriber_id = 'SUB-1003';
-
--- All events for Chicago tower on March 17</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT event_time, event_type, severity, description
+FROM network_events
+WHERE cell_tower = 'TWR-CHI-008'
+  AND event_date = '2026-03-17';</code></pre>
 </div>
 </div>
 </div>
@@ -422,9 +430,9 @@ WHERE subscriber_id = 'SUB-1003';
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">FROM network_events
-WHERE cell_tower = 'TWR-CHI-008'
-  AND event_date = '2026-03-17';</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT name, plan_type, balance, monthly_limit_minutes, monthly_limit_data_gb
+FROM subscribers
+WHERE subscriber_id = 'SUB-1002';</code></pre>
 </div>
 </div>
 </div>
@@ -435,12 +443,12 @@ WHERE cell_tower = 'TWR-CHI-008'
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT name, plan_type, balance, monthly_limit_minutes, monthly_limit_data_gb
-FROM subscribers
-WHERE subscriber_id = 'SUB-1002';
-
--- Ben's calls that cost more than $1.00
-SELECT call_time, call_type, destination, duration_seconds, cost</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT call_time, call_type, destination, duration_seconds, cost
+FROM call_records
+WHERE subscriber_id = 'SUB-1002'
+  AND call_date = '2026-03-17'
+  AND cost &gt; 1.00
+ALLOW FILTERING;</code></pre>
 </div>
 </div>
 </div>
@@ -451,9 +459,9 @@ SELECT call_time, call_type, destination, duration_seconds, cost</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">WHERE subscriber_id = 'SUB-1002'
-  AND call_date = '2026-03-17'
-  AND cost &gt; 1.00</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">UPDATE subscribers
+SET balance = 42.50
+WHERE subscriber_id = 'SUB-1002';</code></pre>
 </div>
 </div>
 </div>
@@ -464,10 +472,12 @@ SELECT call_time, call_type, destination, duration_seconds, cost</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- Ben tops up his prepaid balance by $20
-UPDATE subscribers
-SET balance = 42.50
-WHERE subscriber_id = 'SUB-1002';</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT call_time, destination, duration_seconds, cost
+FROM call_records
+WHERE subscriber_id = 'SUB-1003'
+  AND call_date = '2026-03-17'
+  AND call_type = 'voice'
+ALLOW FILTERING;</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -481,11 +491,11 @@ WHERE subscriber_id = 'SUB-1002';</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT call_time, destination, duration_seconds, cost
-FROM call_records
-WHERE subscriber_id = 'SUB-1003'
-  AND call_date = '2026-03-17'
-  AND call_type = 'voice'</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT billing_month, total_voice_minutes, total_sms, total_data_mb, total_cost
+FROM billing_summary
+WHERE subscriber_id = 'SUB-1001'
+  AND billing_month &gt;= '2026-02'
+  AND billing_month &lt;= '2026-03';</code></pre>
 </div>
 </div>
 <div class="paragraph">

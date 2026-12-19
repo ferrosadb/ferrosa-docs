@@ -21,7 +21,7 @@
         { "file": "cypher.html",            "label": "Cypher Reference" },
         { "file": "sparql.html",            "label": "SPARQL 1.1 Reference" },
         { "file": "vector-indexes.html",    "label": "Vector Indexes" },
-        { "file": "../../database/examples/", "label": "Tutorials &amp; Examples", "external": true },
+        { "file": "../../database/examples/", "label": "Tutorials &amp; Examples", "external": true, "tutorial_index": true },
         { "file": "clustering.html",        "label": "3-Node Cluster Setup" },
         { "file": "migration.html",         "label": "Migration Guide" },
         { "file": "releases.html",          "label": "Releases" }

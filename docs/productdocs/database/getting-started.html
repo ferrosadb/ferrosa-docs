@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ferrosa Database - Getting Started</title>
-  <meta name="description" content="Run Ferrosa locally, connect a CQL driver and use the Elasticsearch HTTP API to index, search and aggregate documents.">
+  <meta name="description" content="Run Ferrosa locally, connect a CQL driver and use the Search HTTP API to index, search and aggregate documents.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ferrosa AI">
   <meta property="og:url" content="https://www.ferrosa.ai/productdocs/database/getting-started.html">
   <meta property="og:title" content="Ferrosa Database - Getting Started">
-  <meta property="og:description" content="Run Ferrosa locally, connect a CQL driver and use the Elasticsearch HTTP API to index, search and aggregate documents.">
+  <meta property="og:description" content="Run Ferrosa locally, connect a CQL driver and use the Search HTTP API to index, search and aggregate documents.">
   <meta property="og:image" content="https://www.ferrosa.ai/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Ferrosa AI">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ferrosa Database - Getting Started">
-  <meta name="twitter:description" content="Run Ferrosa locally, connect a CQL driver and use the Elasticsearch HTTP API to index, search and aggregate documents.">
+  <meta name="twitter:description" content="Run Ferrosa locally, connect a CQL driver and use the Search HTTP API to index, search and aggregate documents.">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="stylesheet" href="../../productdocs/docs.css">
   <style>
@@ -66,13 +66,14 @@
             <ul class="docs-nav-sections">
               <li><a href="#install">Installation</a></li>
               <li><a href="#run">Run Ferrosa</a></li>
-              <li><a href="#search">Elasticsearch HTTP API</a></li>
+              <li><a href="#search">Search HTTP API</a></li>
               <li><a href="#connect">Connect a CQL Driver</a></li>
               <li><a href="#config">Configuration Reference</a></li>
               <li><a href="#cli">CLI Tools</a></li>
               <li><a href="#architecture">Architecture Overview</a></li>
               <li><a href="#operational-notes">Operational Notes</a></li>
               <li><a href="#faq">Cluster FAQ</a></li>
+              <li><a href="#trademarks">Trademarks</a></li>
               <li><a href="#next">What's Next</a></li>
             </ul>
           </li>
@@ -87,12 +88,12 @@
               <li><a href="cql-compatibility.html#indexes">Secondary Indexes</a></li>
               <li><a href="cql-compatibility.html#transactions">Transactions (Accord)</a></li>
               <li><a href="cql-compatibility.html#subscribe">SUBSCRIBE Extension</a></li>
-              <li><a href="cql-compatibility.html#graph">Graph (Cypher) Extension</a></li>
+              <li><a href="cql-compatibility.html#graph">Graph Queries</a></li>
               <li><a href="cql-compatibility.html#not-yet">Not Yet Supported</a></li>
               <li><a href="cql-compatibility.html#behavioral-differences">Behavioral Differences</a></li>
             </ul>
           </li>
-          <li><a href="postgres.html"><span class="n">03</span>PostgreSQL Wire Protocol</a>
+          <li><a href="postgres.html"><span class="n">03</span>SQL Reference</a>
             <ul class="docs-nav-sections">
               <li><a href="postgres.html#protocol">Connect with psql</a></li>
               <li><a href="postgres.html#select">Query a table</a></li>
@@ -103,7 +104,7 @@
               <li><a href="postgres.html#testing">Differential testing</a></li>
             </ul>
           </li>
-          <li><a href="cypher.html"><span class="n">04</span>Cypher Reference</a>
+          <li><a href="cypher.html"><span class="n">04</span>Graph Reference</a>
             <ul class="docs-nav-sections">
               <li><a href="cypher.html#overview">Overview</a></li>
               <li><a href="cypher.html#http-api">HTTP API</a></li>
@@ -137,7 +138,7 @@
               <li><a href="../../database/examples/cluster-scaling.html">Cluster Scaling: Development to Production</a></li>
               <li><a href="../../database/examples/postgres.html">Nine SQL Examples</a></li>
               <li><a href="../../database/examples/sql-cql-search.html">One Reading Across SQL, CQL and Search</a></li>
-              <li><a href="../../database/examples/search.html">Elasticsearch API Setup</a></li>
+              <li><a href="../../database/examples/search.html">Search Setup</a></li>
               <li><a href="../../database/examples/search-recipes.html">Recipe Search</a></li>
               <li><a href="../../database/examples/search-transactions.html">Account History</a></li>
               <li><a href="../../database/examples/search-datasets.html">Public Datasets</a></li>
@@ -187,7 +188,7 @@
               <li><a href="migration.html#sstable">SSTable Import</a></li>
               <li><a href="migration.html#dual-read">Dual-Read Verification</a></li>
               <li><a href="migration.html#s3">S3 Storage Setup</a></li>
-              <li><a href="migration.html#differences">Key Differences from Cassandra</a></li>
+              <li><a href="migration.html#differences">Migration Differences</a></li>
               <li><a href="migration.html#lwt-migration">LWT &amp; Transaction Migration</a></li>
               <li><a href="migration.html#rollback">Rollback Plan</a></li>
             </ul>
@@ -286,11 +287,11 @@
 
   <h3>Minimal startup</h3>
   <pre><span class="cm"># Search is off by default.</span>
-<span class="cm"># CQL :9042 · Postgres :5432 · graph HTTP :7474 + Bolt :7687 · SPARQL :8080 · console :9090</span>
+<span class="cm"># CQL :9042 · SQL :5432 · graph HTTP :7474 + Bolt :7687 · SPARQL :8080 · console :9090</span>
 <span class="kw">ferrosa</span></pre>
 
   <div class="note">
-    <strong>Local by default.</strong> In the next developer-preview release, every listener in a fresh single-node install binds to <code>127.0.0.1</code>: CQL, Postgres, Graph HTTP and Bolt, SPARQL, Flight, the web console, and internode RPC. Ferrosa does not expose a database on the network until an operator deliberately changes the relevant bind address and configures the deployment boundary.
+    <strong>Local by default.</strong> In the next developer-preview release, every listener in a fresh single-node install binds to <code>127.0.0.1</code>: CQL, SQL, Graph HTTP and Bolt, SPARQL, Flight, the web console, and internode RPC. Ferrosa does not expose a database on the network until an operator deliberately changes the relevant bind address and configures the deployment boundary.
   </div>
 
   <h3>Disable endpoints you don't need (reduce attack surface)</h3>
@@ -321,20 +322,20 @@ ferrosa</pre>
       <tr><th>Service</th><th>Port</th><th>Protocol</th></tr>
     </thead>
     <tbody>
-      <tr><td>CQL Server</td><td><code>9042</code></td><td>CQL native protocol (v4)</td></tr>
-      <tr><td>Postgres</td><td><code>5432</code></td><td>PostgreSQL v3 wire protocol (SCRAM-SHA-256)</td></tr>
+      <tr><td>CQL</td><td><code>9042</code></td><td>CQL native protocol (v4)</td></tr>
+      <tr><td>SQL</td><td><code>5432</code></td><td>PostgreSQL® wire protocol v3 (SCRAM-SHA-256)</td></tr>
       <tr><td>Web Console</td><td><code>9090</code></td><td>HTTP (REST API + static UI + WebSocket)</td></tr>
-      <tr><td>Graph HTTP</td><td><code>7474</code></td><td>Cypher queries and the optional <a href="#search">Elasticsearch HTTP API</a></td></tr>
-      <tr><td>Graph Bolt</td><td><code>7687</code></td><td>Bolt v5 (Neo4j drivers)</td></tr>
+      <tr><td>Graph over HTTP</td><td><code>7474</code></td><td>Cypher® queries and the optional <a href="#search">Search HTTP API</a></td></tr>
+      <tr><td>Graph over Bolt</td><td><code>7687</code></td><td>Bolt v5 for graph clients, including Neo4j® drivers that negotiate v5</td></tr>
       <tr><td>SPARQL</td><td><code>8080</code></td><td>SPARQL 1.1 protocol over HTTP</td></tr>
       <tr><td>Prometheus Metrics</td><td><code>9090/metrics</code></td><td>HTTP (text exposition)</td></tr>
       <tr><td>Internode (cluster)</td><td><code>17000</code></td><td>Custom binary protocol (changed from :7000 in v0.11.0 to avoid macOS ControlCenter conflict)</td></tr>
     </tbody>
   </table>
 
-  <h2 id="search">Elasticsearch HTTP API</h2>
+  <h2 id="search">Search HTTP API</h2>
 
-  <p>Ferrosa supports a subset of the Elasticsearch 8 API, including document writes, bulk imports, filters, sorting and aggregations. Search is off by default. It shares the graph HTTP listener on port <code>7474</code>.</p>
+  <p>Search implements a subset of the Elasticsearch 8 HTTP API, including document writes, bulk imports, filters, sorting and aggregations. Search is off by default. It shares the graph HTTP listener on port <code>7474</code>.</p>
 
   <h3>Enable Search</h3>
   <p>On a local development node, set these keys in <code>ferrosa.toml</code>, remove any <code>auth_disabled</code> override and restart Ferrosa.</p>
@@ -393,7 +394,7 @@ enabled = true</pre>
   <!-- ── Connect ── -->
   <h2 id="connect">Connect a CQL Driver</h2>
 
-  <p>Ferrosa speaks the CQL native protocol (negotiated at v4) — the same wire protocol as Apache Cassandra. Any standard CQL driver works unchanged.</p>
+  <p>Ferrosa speaks the CQL native protocol (negotiated at v4) — the same wire protocol as Apache Cassandra. Check that your driver negotiates v4 and test the queries it sends.</p>
 
   <h3>Python</h3>
   <pre><span class="kw">from</span> cassandra.cluster <span class="kw">import</span> Cluster
@@ -450,7 +451,7 @@ session.Query(<span class="str">"SELECT name, email FROM demo.users LIMIT 1"</sp
 <span class="kw">cqlsh</span> 127.0.0.1 9042</pre>
 
   <h3>Client bootstrap sequence</h3>
-  <p>There is no extra Ferrosa-only client bootstrap ritual beyond normal Cassandra-compatible CQL behavior. A standard driver connects like this:</p>
+  <p>Connect a CQL driver to a contact point on port 9042.</p>
   <ol>
     <li>Open a TCP connection to one configured contact point.</li>
     <li>Optionally send <code>OPTIONS</code> and read <code>SUPPORTED</code>.</li>
@@ -517,12 +518,12 @@ session.execute(<span class="str">"""
       <tr><td><code>FERROSA_AUTH_DISABLED</code></td><td><code>false</code></td><td>Development escape hatch that skips the CQL SASL handshake entirely</td></tr>
       <tr><td><code>FERROSA_SUPERUSER_PASSWORD</code></td><td>—</td><td>Optional override for the seeded <code>ferrosa_admin</code> password during bootstrap</td></tr>
       <tr><td><code>FERROSA_GRAPH_ENABLED</code></td><td><code>true</code></td><td>Graph engine (HTTP 7474 + Bolt 7687) — on by default; set <code>false</code> to disable</td></tr>
-      <tr><td><code>FERROSA_SEARCH_ENABLED</code></td><td><code>false</code></td><td>Enable the <a href="#search">Elasticsearch HTTP API</a>. Requires <code>FERROSA_GRAPH_ENABLED=true</code>.</td></tr>
+      <tr><td><code>FERROSA_SEARCH_ENABLED</code></td><td><code>false</code></td><td>Enable the <a href="#search">Search HTTP API</a>. Requires <code>FERROSA_GRAPH_ENABLED=true</code>.</td></tr>
       <tr><td><code>FERROSA_GRAPH_BIND</code></td><td><code>127.0.0.1:7474</code></td><td>Graph HTTP bind address; Bolt uses the same host</td></tr>
       <tr><td><code>FERROSA_BOLT_PORT</code></td><td><code>7687</code></td><td>Bolt listener port</td></tr>
       <tr><td><code>FERROSA_SPARQL_ENABLED</code></td><td><code>true</code></td><td>SPARQL HTTP endpoint (8080) — on by default; set <code>false</code> to disable</td></tr>
       <tr><td><code>FERROSA_SPARQL_BIND</code></td><td><code>127.0.0.1:8080</code></td><td>SPARQL HTTP listen address</td></tr>
-      <tr><td><code>FERROSA_POSTGRES_BIND</code></td><td><code>127.0.0.1:5432</code></td><td>Postgres wire-protocol bind address</td></tr>
+      <tr><td><code>FERROSA_POSTGRES_BIND</code></td><td><code>127.0.0.1:5432</code></td><td>SQL listener address</td></tr>
       <tr><td><code>FERROSA_FLIGHT_BIND</code></td><td><code>127.0.0.1:8815</code></td><td>Arrow Flight bind address when built with the <code>flight</code> feature</td></tr>
       <tr><td><code>RUST_LOG</code></td><td><code>info</code></td><td>Tracing filter (e.g. <code>debug</code>, <code>ferrosa_cql=trace</code>)</td></tr>
     </tbody>
@@ -846,7 +847,7 @@ session.execute(<span class="str">"""
   <p>In that setup, host-side drivers reconnect to <code>127.0.0.1:19042</code> after topology discovery, while clients running on the Podman network see <code>10.89.x.x:9042</code>.</p>
 
   <h3>Can split-horizon DNS replace this configuration?</h3>
-  <p>Not by itself. Cassandra-compatible topology tables expose <code>inet</code> columns, so drivers ultimately consume concrete IP addresses after topology discovery. Split DNS helps only if both environments can converge on the same reachable advertised IP, such as a shared VIP or proxy.</p>
+  <p>Not by itself. CQL topology tables expose <code>inet</code> columns, so drivers ultimately consume concrete IP addresses after topology discovery. Split DNS helps only if both environments can converge on the same reachable advertised IP, such as a shared VIP or proxy.</p>
 
   <p>
     For the full architecture spec, see the
@@ -854,6 +855,15 @@ session.execute(<span class="str">"""
   </p>
 
   <!-- ── Next Steps ── -->
+  <h2 id="trademarks">Trademarks</h2>
+  <p>Ferrosa is independent of the projects and companies listed here. References describe protocols, clients and comparison tests. They imply no endorsement.</p>
+  <ul>
+    <li>Apache, Apache Cassandra and Cassandra are trademarks of the Apache Software Foundation.</li>
+    <li>Elasticsearch is a trademark of elasticsearch B.V., registered in the U.S. and in other countries.</li>
+    <li>Neo4j and Cypher are registered trademarks of Neo4j, Inc. or its subsidiaries in the United States and other countries.</li>
+    <li>Postgres and PostgreSQL are registered trademarks of the PostgreSQL Community Association of Canada.</li>
+  </ul>
+
   <h2 id="next">What's Next</h2>
 
   <div class="card-grid">
@@ -871,7 +881,7 @@ session.execute(<span class="str">"""
     </a>
     <a href="migration.html" class="card" style="text-decoration: none;">
       <h4 style="color: var(--text-primary);">Migration Guide &rarr;</h4>
-      <p>Move from Apache Cassandra to Ferrosa without rewriting your application.</p>
+      <p>Check driver, schema and query compatibility before migrating from Apache Cassandra.</p>
     </a>
   </div>
 
@@ -909,7 +919,7 @@ session.execute(<span class="str">"""
       <div class="ff-col"><h3>Company</h3><a href="../../about.html">About Us</a><a href="../../contact.html">Contact Us</a></div>
     </nav>
     <div class="ff-bottom">
-      <div class="ff-legal">&copy; 2026 Ferrosa, Inc. All rights reserved.</div>
+      <div class="ff-legal">&copy; 2026 Ferrosa, Inc. All rights reserved. <a href="getting-started.html#trademarks">Trademarks</a></div>
     </div>
   </div>
 </footer>

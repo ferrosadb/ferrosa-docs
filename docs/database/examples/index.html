@@ -45,7 +45,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Use one local node for the Elasticsearch HTTP API examples. For SQL, connect to a PostgreSQL listener. For distributed workloads, start with <a href="cluster-setup.html">3-Node Cluster Setup</a>.</p>
+<p>Start with <a href="cluster-setup.html">3-Node Cluster Setup</a> for distributed workloads. The SQL and Search guides also run on a single node.</p>
 </div>
 </div>
 </div>
@@ -68,7 +68,7 @@
 </div>
 </div>
 <div class="sect1">
-<h2 id="_postgresql">PostgreSQL</h2>
+<h2 id="_postgresql">SQL</h2>
 <div class="sectionbody">
 <div class="dlist">
 <dl>
@@ -78,18 +78,18 @@
 </dd>
 <dt class="hdlist1"><a href="sql-cql-search.html"><strong>One Reading Across SQL, CQL and Search</strong></a></dt>
 <dd>
-<p>Insert a row through PostgreSQL, read it through CQL and index it for an Elasticsearch HTTP query.</p>
+<p>Insert a row with SQL, read it through CQL, then index and query a document with Search.</p>
 </dd>
 </dl>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_search_over_http">Elasticsearch HTTP API</h2>
+<h2 id="_search_over_http">Search HTTP API</h2>
 <div class="sectionbody">
 <div class="dlist">
 <dl>
-<dt class="hdlist1"><a href="search.html"><strong>Elasticsearch API Setup</strong></a> <em>New!</em></dt>
+<dt class="hdlist1"><a href="search.html"><strong>Search Setup</strong></a> <em>New!</em></dt>
 <dd>
 <p>Enable Search on a local node and connect with curl.</p>
 </dd>
@@ -226,34 +226,34 @@
 <h2 id="_multi_model_search">Multi-Model Search</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The lens that makes Ferrosa <em>not just Cassandra</em>: one dataset queried five ways&#8201;&#8212;&#8201;keyword (LIKE), meaning (vector ANN), fuzzy name (phonetic), trending (RRD), and influence (graph)&#8201;&#8212;&#8201;and the results fused into one ranked list. No five-system stack, no ETL.</p>
+<p>Combine keyword, vector, phonetic, time-series and graph results in one ranked list.</p>
 </div>
 <div class="dlist">
 <dl>
 <dt class="hdlist1"><a href="scholarly-search.html"><strong>Multi-Model Scholarly Search</strong></a> <em>New!</em></dt>
 <dd>
-<p>A paper search engine over one corpus: keyword (LIKE) + vector ANN over real <code>nomic-embed-text-v2-moe</code> embeddings, phonetic author lookup, RRD citation-trend rollups, and a Cypher citation graph&#8201;&#8212;&#8201;composed with reciprocal-rank fusion.</p>
+<p>A paper search engine over one corpus: keyword (LIKE) + vector ANN over real <code>nomic-embed-text-v2-moe</code> embeddings, phonetic author lookup, RRD citation-trend rollups, and a citation graph&#8201;&#8212;&#8201;composed with reciprocal-rank fusion.</p>
 </dd>
 <dt class="hdlist1"><a href="threat-hunting.html"><strong>Multi-Model Threat Hunting</strong></a> <em>New!</em></dt>
 <dd>
-<p>A threat-intel workbench over one indicator corpus: keyword over IOC notes, vector ANN over real behaviour embeddings, phonetic actor-name lookup, RRD activity-spike rollups, and a Cypher attack-infrastructure graph&#8201;&#8212;&#8201;fused into a single triage order.</p>
+<p>A threat-intel workbench over one indicator corpus: keyword over IOC notes, vector ANN over real behaviour embeddings, phonetic actor-name lookup, RRD activity-spike rollups, and an attack-infrastructure graph&#8201;&#8212;&#8201;fused into a single triage order.</p>
 </dd>
 </dl>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_ferrosa_exclusive_graph_cql">Ferrosa-Exclusive: Graph + CQL</h2>
+<h2 id="_ferrosa_exclusive_graph_cql">Graph + CQL</h2>
 <div class="sectionbody">
 <div class="dlist">
 <dl>
 <dt class="hdlist1"><a href="graph-joins.html"><strong>Graph Joins &amp; Traversals</strong></a></dt>
 <dd>
-<p>Relationship queries that traditional Cassandra can&#8217;t do&#8201;&#8212;&#8201;using Ferrosa&#8217;s built-in graph engine.</p>
+<p>Follow relationships between rows and find paths through a graph.</p>
 </dd>
 <dt class="hdlist1"><a href="knowledge-graph.html"><strong>Research Knowledge Graph</strong></a></dt>
 <dd>
-<p>Academic papers, citations, authors, institutions, and funding&#8201;&#8212;&#8201;a full knowledge graph with 42 Cypher queries.</p>
+<p>Academic papers, citations, authors, institutions, and funding&#8201;&#8212;&#8201;a knowledge graph with 42 queries.</p>
 </dd>
 </dl>
 </div>
@@ -280,6 +280,7 @@
     <nav class="site-footer-links" aria-label="Site">
       <a href="../../">Suite Home</a>
       <a href="../../productdocs/database/getting-started.html">Database Docs</a>
+      <a href="../../productdocs/database/getting-started.html#trademarks">Trademarks</a>
       <a href="./">All Examples</a>
       <a href="../../ferrosa-memory/">Memory</a>
     </nav>

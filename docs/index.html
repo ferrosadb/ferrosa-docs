@@ -95,7 +95,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
           <div class="specimen-hd"><b>THE EXITS</b> <span class="rt">where your data actually lives</span></div>
           <dl class="specimen-rec">
             <dt>storage</dt><dd class="val">s3://your-bucket/&hellip;</dd>
-            <dt>query</dt><dd>127.0.0.1:9042 &mdash; any Cassandra CQL driver</dd>
+            <dt>query</dt><dd>127.0.0.1:9042 &mdash; CQL native protocol v4</dd>
             <dt>memory</dt><dd>127.0.0.1:18765/mcp &mdash; any MCP client</dd>
             <dt>license</dt><dd class="val">Apache-2.0 &nbsp;<span class="state state-current">ALL THREE</span></dd>
           </dl>
@@ -179,8 +179,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
 
       <article class="card">
         <div class="card-hd"><b>FERROSA DATABASE</b>
-          <span>A distributed database written in Rust, compatible with the Cassandra CQL client
-          surface, with S3-compatible object storage as the source of truth. Nodes are ephemeral
+          <span>A distributed database written in Rust with SQL, CQL, Graph, Search and SPARQL interfaces. It uses S3-compatible object storage as the source of truth. Nodes are ephemeral
           &mdash; a node reads from object storage rather than streaming a copy from its peers.</span></div>
         <div class="card-body"><pre><span class="c">// storage</span>
 <span class="k">source_of_truth</span>  <span class="v">s3://your-bucket/&hellip;</span>

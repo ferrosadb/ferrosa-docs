@@ -62,7 +62,7 @@
 <li><a href="#_where_cql_hits_a_wall">Where CQL hits a wall</a></li>
 </ul>
 </li>
-<li><a href="#_graph_queries_with_cypher">Graph Queries with Cypher</a>
+<li><a href="#_graph_queries_with_cypher">Graph Queries</a>
 <ul class="sectlevel2">
 <li><a href="#_check_graph_health">Check graph health</a></li>
 <li><a href="#_view_the_graph_schema">View the graph schema</a></li>
@@ -85,7 +85,7 @@
 <li><a href="#_basic_collaborative_filtering">Basic collaborative filtering</a></li>
 <li><a href="#_follow_recommendations">Follow recommendations</a></li>
 <li><a href="#_company_network_discovery">Company network discovery</a></li>
-<li><a href="#_run_all_cypher_queries_as_a_test_suite">Run all Cypher queries as a test suite</a></li>
+<li><a href="#_run_all_cypher_queries_as_a_test_suite">Run the graph query suite</a></li>
 </ul>
 </li>
 <li><a href="#_when_to_use_graph_vs_cql">When to Use Graph vs. CQL</a></li>
@@ -101,9 +101,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Traditional Cassandra warns against join-heavy workloads.
-Ferrosa doesn&#8217;t&#8201;&#8212;&#8201;it has a built-in graph engine with bidirectional traversals and secondary indexes.
-This tutorial shows relationship queries that are impossible in vanilla Cassandra.</p>
+<p>Use Graph to follow relationships in CQL tables. Find friends of friends, trace purchases and detect cycles.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -124,21 +122,7 @@ Your cluster must have <code>FERROSA_GRAPH_ENABLED=true</code> set (which our cl
 <h2 id="_why_graph_cql">Why Graph + CQL?</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Apache Cassandra is a proven choice for time-series data, IoT ingestion, and write-heavy workloads.
-Its partition-key design delivers single-digit-millisecond reads at any scale.
-But there is one thing the Cassandra community has always warned against: <strong>relationship queries</strong>.</p>
-</div>
-<div class="paragraph">
-<p>Need "find friends of friends"?
-"Which customers bought products that this customer also bought"?
-"What is the shortest path between two accounts"?
-In traditional Cassandra, these questions require multiple round trips from your application, client-side joins, and increasingly complex denormalized tables.
-Most teams end up running a second database&#8201;&#8212;&#8201;Neo4j, JanusGraph, or Amazon Neptune&#8201;&#8212;&#8201;just for graph queries.
-That means data duplication, ETL pipelines, and consistency headaches.</p>
-</div>
-<div class="paragraph">
-<p>Ferrosa eliminates that trade-off.
-Your data lives in ordinary CQL tables annotated with <code>graph.*</code> extensions.
+<p>Your data lives in ordinary CQL tables annotated with <code>graph.*</code> extensions.
 An async adjacency index maintains graph structure automatically in the background.
 You get the best of both worlds:</p>
 </div>
@@ -148,7 +132,7 @@ You get the best of both worlds:</p>
 <p><strong>CQL</strong> for fast key-value operations, time-range scans, and high-throughput writes</p>
 </li>
 <li>
-<p><strong>Cypher</strong> (via Ferrosa&#8217;s graph HTTP endpoint) for relationship traversals, pattern matching, and path queries</p>
+<p><strong>Graph</strong> (Cypher® queries over HTTP) for relationship traversals, pattern matching, and path queries</p>
 </li>
 </ul>
 </div>
@@ -198,7 +182,7 @@ The graph data model maps naturally to CQL tables.</p>
 <div class="paragraph">
 <p>Vertex tables use a single UUID primary key.
 Edge tables use a composite primary key of <code>(source_id, target_id)</code>, which lets CQL answer "who does X follow?" efficiently.
-Ferrosa&#8217;s graph engine also maintains a reverse index so "who follows X?" is equally fast&#8201;&#8212;&#8201;something vanilla Cassandra cannot do without a second denormalized table.</p>
+A reverse index lets you look up who follows a given user.</p>
 </div>
 </div>
 </div>
@@ -255,7 +239,7 @@ Pay attention to the <code>WITH extensions</code> clauses&#8201;&#8212;&#8201;th
 <h3 id="_secondary_indexes_for_reverse_lookups">Secondary indexes for reverse lookups</h3>
 <div class="paragraph">
 <p>Create secondary indexes on columns you will filter by.
-Ferrosa&#8217;s secondary indexes are backed by local token-range scans and the graph adjacency index, making them far more efficient than Cassandra&#8217;s legacy secondary indexes.</p>
+Ferrosa uses local token-range scans and the graph adjacency index for these lookups.</p>
 </div>
 <div class="paragraph">
 <p>The full schema (keyspace, graph tables, and indexes):</p>
@@ -655,7 +639,7 @@ Each one would require multiple round trips and application-side join logic:</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_graph_queries_with_cypher">Graph Queries with Cypher</h2>
+<h2 id="_graph_queries_with_cypher">Graph Queries</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Ferrosa exposes a graph HTTP endpoint on port <code>7474</code>.
@@ -709,9 +693,7 @@ This is the query that CQL cannot express in a single statement:</p>
 <div class="sect2">
 <h3 id="_reverse_traversal_who_follows_alice">Reverse traversal: who follows Alice?</h3>
 <div class="paragraph">
-<p>Bidirectional traversal is where the graph engine truly shines.
-In vanilla Cassandra, this requires <code>ALLOW FILTERING</code> (full-table scan).
-In Ferrosa, the graph engine&#8217;s reverse adjacency index makes it a direct indexed lookup:</p>
+<p>Use the reverse adjacency index to find incoming edges.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -805,7 +787,6 @@ This forms a 3-node cycle&#8201;&#8212;&#8201;a classic money laundering pattern
 </div>
 <div class="paragraph">
 <p>One query. Three lines.
-In vanilla Cassandra, detecting this cycle would require a custom application with BFS/DFS logic, multiple CQL queries per hop, and manual cycle detection.
 With Ferrosa&#8217;s graph engine, the database does the traversal for you.</p>
 </div>
 </div>
@@ -872,7 +853,7 @@ This helps with B2B sales, recruiting, or professional networking:</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_run_all_cypher_queries_as_a_test_suite">Run all Cypher queries as a test suite</h3>
+<h3 id="_run_all_cypher_queries_as_a_test_suite">Run the graph query suite</h3>
 <div class="paragraph">
 <p>A bash script is provided that runs all Cypher queries and checks HTTP status codes:</p>
 </div>
@@ -1091,7 +1072,7 @@ Since both read from the same tables, your data is always consistent.</p>
 <p><strong>Queried the same data with Cypher</strong> and saw how friends-of-friends, coworker discovery, and shortest-path queries become single, readable statements.</p>
 </li>
 <li>
-<p><strong>Detected a fraud ring</strong> with a 3-line Cypher query that would have required hundreds of lines of application code against vanilla Cassandra.</p>
+<p><strong>Detected a fraud ring</strong> by matching a cycle.</p>
 </li>
 <li>
 <p><strong>Built a recommendation engine</strong> using collaborative filtering&#8201;&#8212;&#8201;a pattern that typically requires a separate graph database and ETL pipeline.</p>
@@ -1131,6 +1112,7 @@ Since both read from the same tables, your data is always consistent.</p>
     <nav class="site-footer-links" aria-label="Site">
       <a href="../../">Suite Home</a>
       <a href="../../productdocs/database/getting-started.html">Database Docs</a>
+      <a href="../../productdocs/database/getting-started.html#trademarks">Trademarks</a>
       <a href="./">All Examples</a>
       <a href="../../ferrosa-memory/">Memory</a>
     </nav>

@@ -134,7 +134,7 @@ That is 5,000 writes per second, continuously, forever.</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>Ferrosa (and the Cassandra data model it implements) was built for exactly this kind of workload.
+<p>Use a partition per device to group readings for the same sensor.
 Writes are fast because they go to an append-only commit log.
 Data is automatically distributed across the cluster.
 And with a replication factor of 3, the system keeps running even if a node goes down.</p>
@@ -280,7 +280,7 @@ While you could query the <code>sensor_readings</code> table for each device ind
 <div class="paragraph">
 <p>With <code>device_id</code> as the sole primary key, each device gets exactly one row.
 Every time a new reading arrives, your application writes to both <code>sensor_readings</code> (the full history) and <code>latest_reading</code> (overwriting the previous value).
-This is a common pattern in Cassandra-style databases called <strong>denormalization</strong>&#8201;&#8212;&#8201;you trade a little extra write work for dramatically faster reads.</p>
+This is <strong>denormalization</strong>. An extra write lets you read the result directly.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -657,6 +657,7 @@ Here is a recap of the key concepts:</p>
     <nav class="site-footer-links" aria-label="Site">
       <a href="../../">Suite Home</a>
       <a href="../../productdocs/database/getting-started.html">Database Docs</a>
+      <a href="../../productdocs/database/getting-started.html#trademarks">Trademarks</a>
       <a href="./">All Examples</a>
       <a href="../../ferrosa-memory/">Memory</a>
     </nav>

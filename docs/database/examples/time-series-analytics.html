@@ -553,7 +553,7 @@ WHERE symbol = 'MSFT'
 </div>
 <div class="paragraph">
 <p>Each query hits a different partition, so they can run concurrently on different nodes.
-This is one of the strengths of the Cassandra data model&#8201;&#8212;&#8201;queries that touch different partitions scale horizontally by nature.</p>
+Queries on different partitions can run in parallel.</p>
 </div>
 </div>
 <div class="sect2">
@@ -607,7 +607,7 @@ Here is what you practiced:</p>
 <p><strong>Composite partition keys for bounded partitions.</strong> Using <code>(symbol, trade_date)</code> as the partition key keeps each partition to one stock&#8217;s ticks for one day. Partitions stay small and predictable, even as the total dataset grows to billions of rows.</p>
 </li>
 <li>
-<p><strong>Pre-computed aggregations for fast dashboards.</strong> Instead of computing OHLC candles from raw ticks on every query, you maintain a <code>candles_1m</code> table with pre-aggregated data. This is the "write more, read fast" philosophy of the Cassandra data model.</p>
+<p><strong>Pre-computed aggregations for fast dashboards.</strong> Instead of computing OHLC candles from raw ticks on every query, you maintain a <code>candles_1m</code> table with pre-aggregated data.</p>
 </li>
 <li>
 <p><strong>Multiple tables for multiple access patterns.</strong> Raw ticks for detailed history, 1-minute candles for charts, daily summaries for reports&#8201;&#8212;&#8201;three tables serving three different query patterns, all from the same underlying data.</p>
@@ -637,6 +637,7 @@ Here is what you practiced:</p>
     <nav class="site-footer-links" aria-label="Site">
       <a href="../../">Suite Home</a>
       <a href="../../productdocs/database/getting-started.html">Database Docs</a>
+      <a href="../../productdocs/database/getting-started.html#trademarks">Trademarks</a>
       <a href="./">All Examples</a>
       <a href="../../ferrosa-memory/">Memory</a>
     </nav>

@@ -78,7 +78,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
         <p class="product-wordmark"><span class="co">Ferrosa</span> <span class="pr">Database</span></p>
         <p class="eyebrow">Distributed database, Rust, S3-backed</p>
         <h1>Object storage is the <em>source of truth.</em></h1>
-        <p class="lede">A distributed database compatible with the Cassandra CQL client surface, with S3-compatible object storage underneath. Local NVMe serves as a write-behind cache.</p>
+        <p class="lede">Use SQL, CQL, Graph, Search and SPARQL on one distributed database backed by S3-compatible object storage. Local NVMe serves as a write-behind cache.</p>
         <p class="lede">Nodes are ephemeral &mdash; a replacement reads from object storage rather than streaming a copy from its peers.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="../productdocs/database/getting-started.html">Get started</a>
@@ -106,7 +106,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
     <p class="section-label">The Problem</p>
     <h2 class="section-title">Backup and recovery costs<br>deserve their own design</h2>
     <p class="section-subtitle">
-      In many Cassandra-style deployments, snapshots, cross-region replicas, and backup retention can become material cost centers. Exact numbers depend on retention policy, region, cloud provider, request volume, and recovery objectives, so Ferrosa Database presents object storage as a design option to evaluate against your own costs.
+      In replicated clusters, snapshots, cross-region replicas, and backup retention can become material cost centers. Exact numbers depend on retention policy, region, cloud provider, request volume, and recovery objectives, so Ferrosa Database presents object storage as a design option to evaluate against your own costs.
     </p>
 
     <div class="pain-points">
@@ -137,7 +137,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
       <div class="pain-card">
         <div class="pain-icon"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.0 19.8 V9.3 H20.3 V19.5 H3.6"/><path d="M9.2 9.3 V7.2 a1.9 1.9 0 0 1 1.9-1.9 h2.0 a1.9 1.9 0 0 1 1.9 1.9 V9.5"/><path d="M3.5 13.5 H20.5"/><path d="M10.6 12.2 H13.7 V15.0 H10.4"/></svg></div>
         <h3>Ops Expertise Required</h3>
-        <p>Compaction tuning, repair scheduling, bootstrap orchestration, heap sizing — Cassandra demands a dedicated team to keep it healthy.</p>
+        <p>Operating a cluster takes time to tune compaction, schedule repairs and add nodes.</p>
       </div>
     </div>
   </section>
@@ -203,7 +203,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
       <div class="feature-icon graph"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.9 5.1 A2.0 2.0 0 1 1 5.9 5.35"/><path d="M17.9 6.7 A2.0 2.0 0 1 1 16.9 6.95"/><path d="M12.1 16.0 A2.0 2.0 0 1 1 11.1 16.25"/><path d="M8.3 7.4 L15.5 8.2"/><path d="M7.4 8.9 L10.8 15.8"/><path d="M16.6 10.5 L12.6 16.0"/></svg></div>
       <h3>Correct Graph Endpoint Hydration</h3>
       <p>
-        Partial-label Cypher patterns hydrate correctly: <code>-[r:T]-&gt;(n)</code> resolves the unlabeled
+        In Cypher® patterns, <code>-[r:T]-&gt;(n)</code> resolves the unlabeled
         node from the edge&rsquo;s target label, and <code>-[r]-&gt;(n:L)</code> resolves the relationship&rsquo;s real
         properties &mdash; no more null endpoints. Bounded expansions short-circuit with LIMIT push-down.
       </p>
@@ -227,8 +227,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
   <p class="section-label centered">Core Capabilities</p>
   <h2 class="section-title centered">One database for AI-native workloads.</h2>
   <p class="section-subtitle centered">
-    Search, vectors, graph, SPARQL, transactions and CDC, unified on S3.
-    Cypher + Bolt and SPARQL are documented as database query surfaces, but they do not need to crowd the top navigation.
+    Read shared tables with SQL and CQL, traverse relationships with Graph, query RDF with SPARQL and index JSON documents with Search.
   </p>
 
   <div class="features-grid">
@@ -252,7 +251,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
           <thead>
             <tr style="border-bottom: 1px solid var(--border);">
               <th style="text-align: left; padding: 0.5rem; color: var(--text-muted); font-weight: 600;">10 TB Recovery</th>
-              <th style="text-align: right; padding: 0.5rem; color: var(--text-muted); font-weight: 600;">Cassandra</th>
+              <th style="text-align: right; padding: 0.5rem; color: var(--text-muted); font-weight: 600;">Apache Cassandra</th>
               <th style="text-align: right; padding: 0.5rem; color: var(--accent); font-weight: 600;">Ferrosa Database</th>
             </tr>
           </thead>
@@ -382,13 +381,13 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
     <!-- Graph -->
     <div class="feature-card">
       <div class="feature-icon graph"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.9 5.1 A2.0 2.0 0 1 1 5.9 5.35"/><path d="M17.9 6.7 A2.0 2.0 0 1 1 16.9 6.95"/><path d="M12.1 16.0 A2.0 2.0 0 1 1 11.1 16.25"/><path d="M8.3 7.4 L15.5 8.2"/><path d="M7.4 8.9 L10.8 15.8"/><path d="M16.6 10.5 L12.6 16.0"/></svg></div>
-      <h3>Graph Engine: Cypher + SPARQL</h3>
+      <h3>Graph and SPARQL</h3>
       <p>
         Cypher and SPARQL endpoints run against CQL-backed graph/RDF tables in the developer preview.
         Vertices and edges are normal tables with schema extensions.
         Variable-length paths, aggregations, expression evaluation,
         and worst-case optimal joins via leapfrog triejoin for cyclic pattern matching.
-        Bolt v5 wire protocol for Neo4j drivers, HTTP/JSON for Cypher, and
+        Bolt v5 for graph drivers, HTTP/JSON for Cypher, and
         W3C SPARQL Protocol for semantic web and RDF workloads.
       </p>
       <span class="metric">Cypher · SPARQL 1.1 · Bolt v5 · HTTP/JSON · RDF* · property paths</span>
@@ -516,7 +515,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
         </p>
       </div>
       <div class="code-demo" style="margin: 0; border: none;">
-        <pre class="code-block active" style="display: block; font-size: 0.8125rem;"><span class="cm">-- Cassandra-compatible lightweight transactions</span>
+        <pre class="code-block active" style="display: block; font-size: 0.8125rem;"><span class="cm">-- CQL lightweight transactions</span>
 <span class="kw">INSERT INTO</span> accounts (id, balance)
 <span class="kw">VALUES</span> (<span class="str">'acct-1'</span>, <span class="num">1000</span>)
 <span class="kw">IF NOT EXISTS</span>;
@@ -712,7 +711,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
   <div class="code-demo">
     <div class="code-tabs">
       <button class="code-tab active" onclick="showTab('cql')">CQL</button>
-      <button class="code-tab" onclick="showTab('cypher')">Cypher</button>
+      <button class="code-tab" onclick="showTab('cypher')">Graph</button>
       <button class="code-tab" onclick="showTab('sparql')">SPARQL</button>
       <button class="code-tab" onclick="showTab('indexes')">Indexes</button>
       <button class="code-tab" onclick="showTab('python')">Python Driver</button>
@@ -725,7 +724,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
   <span class="str">'replication_factor'</span>: <span class="num">3</span>
 };
 
-<span class="cm">-- Tables work exactly like Cassandra</span>
+<span class="cm">-- Create a partitioned CQL table</span>
 <span class="kw">CREATE TABLE</span> <span class="type">social.users</span> (
   user_id <span class="type">uuid</span> <span class="kw">PRIMARY KEY</span>,
   name <span class="type">text</span>,
@@ -884,7 +883,7 @@ user = session.execute(stmt, [user_id])
         <tr>
           <th></th>
           <th class="ferrosa-col">Ferrosa Database</th>
-          <th>Cassandra</th>
+          <th>Apache Cassandra</th>
           <th>ScyllaDB</th>
           <th>DynamoDB</th>
           <th>Keyspaces</th>
@@ -1255,7 +1254,7 @@ user = session.execute(stmt, [user_id])
         <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0; line-height: 1.6;">Run CQL scripts and HTTP requests for sensor data, analytics, e-commerce and search.</p>
       </a>
       <a href="examples/search.html" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-decoration: none; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-        <h4 style="font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">Elasticsearch HTTP API</h4>
+        <h4 style="font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">Search HTTP API</h4>
         <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0; line-height: 1.6;">Load sample documents, search by phrase, filter transactions and group results with curl.</p>
       </a>
       <a href="../productdocs/database/cql-compatibility.html" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-decoration: none; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
@@ -1263,12 +1262,12 @@ user = session.execute(stmt, [user_id])
         <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0; line-height: 1.6;">CQL compatibility notes with supported statements, types, and known gaps.</p>
       </a>
       <a href="../productdocs/database/postgres.html" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-decoration: none; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-        <h4 style="font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">PostgreSQL Wire</h4>
-        <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0; line-height: 1.6;">Connect with psql/psycopg2 over the Postgres protocol — SELECT, DML, transactions; differential-tested vs real PostgreSQL.</p>
+        <h4 style="font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">SQL Reference</h4>
+        <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0; line-height: 1.6;">Connect with psql or psycopg2. Check supported statements and transaction limits.</p>
       </a>
       <a href="../productdocs/database/migration.html" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-decoration: none; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
         <h4 style="font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">Migration Guide</h4>
-        <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0; line-height: 1.6;">CQL, Cypher, SPARQL, and vector search in one database for all your workloads.</p>
+        <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0; line-height: 1.6;">Try SQL, CQL, Graph, Search, SPARQL and vector queries.</p>
       </a>
     </div>
   </div>
@@ -1310,7 +1309,7 @@ user = session.execute(stmt, [user_id])
       <div class="ff-col"><h3>Company</h3><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a></div>
     </nav>
     <div class="ff-bottom">
-      <div class="ff-legal">&copy; 2026 Ferrosa, Inc. All rights reserved.</div>
+      <div class="ff-legal">&copy; 2026 Ferrosa, Inc. All rights reserved. <a href="../productdocs/database/getting-started.html#trademarks">Trademarks</a></div>
     </div>
   </div>
 </footer>

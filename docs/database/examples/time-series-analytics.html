@@ -156,7 +156,8 @@ It is the source of truth for price history.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    symbol     text,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS ticks (
+    symbol     text,
     trade_date date,
     trade_time timestamp,
     price      decimal,
@@ -253,7 +254,8 @@ Instead, your application computes them as ticks arrive and writes the results t
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    symbol      text,
+<pre class="highlight"><code class="language-sql" data-lang="sql">CREATE TABLE IF NOT EXISTS candles_1m (
+    symbol      text,
     candle_date date,
     candle_time timestamp,
     open_price  decimal,

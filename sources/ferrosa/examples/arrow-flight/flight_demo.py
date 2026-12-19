@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026, Ferrosa, Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Runnable Arrow Flight client for ferrosa — handshake, GetFlightInfo, DoGet.
 
 Run `schema.cql` over CQL first to create flight_demo.sensor_readings.
@@ -41,6 +55,7 @@ def main() -> int:
     ap.add_argument("--password", default="cassandra")
     ap.add_argument("--keyspace", default="flight_demo")
     ap.add_argument("--table", default="sensor_readings")
+    ap.add_argument("--expect-rows", type=int)
     args = ap.parse_args()
 
     client = flight.FlightClient(args.flight)
@@ -62,6 +77,8 @@ def main() -> int:
         for row in table.to_pylist():
             print(f"[flight] row: {row}")
     print(f"[flight] read {total} rows over Arrow Flight")
+    if args.expect_rows is not None and total != args.expect_rows:
+        raise SystemExit(f"expected {args.expect_rows} rows, received {total}")
     return 0
 
 

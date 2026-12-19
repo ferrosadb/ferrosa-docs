@@ -1,4 +1,18 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026, Ferrosa, Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 set -euo pipefail
 # Graph lens for the scholarly-search tutorial: the SAME paper/author/cites
 # tables (created with graph.* extensions) traversed with Cypher over the
@@ -10,7 +24,6 @@ FERROSA_GRAPH_PORT="${FERROSA_GRAPH_PORT:-7474}"
 BASE_URL="http://${FERROSA_GRAPH_HOST}:${FERROSA_GRAPH_PORT}"
 PASS=0
 FAIL=0
-SKIP=0
 run_query() {
     local label="$1"
     local endpoint="$2"
@@ -28,9 +41,6 @@ run_query() {
     if [ "${HTTP_CODE}" -eq 200 ]; then
         echo "PASS (${HTTP_CODE})"
         PASS=$((PASS + 1))
-    elif [ "${HTTP_CODE}" -eq 400 ]; then
-        echo "SKIP (${HTTP_CODE})"
-        SKIP=$((SKIP + 1))
     else
         echo "FAIL (${HTTP_CODE})"
         FAIL=$((FAIL + 1))
@@ -65,11 +75,11 @@ run_query "Co-authors of Wei Zhang" \
 # paper through the citation graph?
 run_query "Path between Scalar Quant (8) and HNSW (5)" \
     "/graph/query" "POST" \
-    '{"query": "MATCH path = shortestPath((a:Paper {paper_id: 8})-[:CITES*]->(b:Paper {paper_id: 5})) RETURN path", "keyspace": "scholar"}'
+    '{"query": "MATCH path = shortestPath((a:Paper {paper_id: 8})-[:CITES*]->(b:Paper {paper_id: 5})) RETURN [n IN nodes(path) | n.title] AS chain", "keyspace": "scholar"}'
 
 echo ""
 echo "========================================"
-echo "Results: ${PASS} passed, ${SKIP} skipped, ${FAIL} failed"
+echo "Results: ${PASS} passed, ${FAIL} failed"
 echo "========================================"
 
 if [ "${FAIL}" -gt 0 ]; then

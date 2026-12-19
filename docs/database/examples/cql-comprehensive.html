@@ -524,8 +524,8 @@ The second insert for the same primary key is a no-op and returns <code>[applied
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- LWT: INSERT IF NOT EXISTS — first succeeds, second is a no-op
--- ============================================================</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">INSERT INTO lwt_test (id, version, data) VALUES (1, 1, 'original') IF NOT EXISTS;
+INSERT INTO lwt_test (id, version, data) VALUES (1, 2, 'duplicate') IF NOT EXISTS;</code></pre>
 </div>
 </div>
 </div>
@@ -611,11 +611,11 @@ SELECT COUNT(*) FROM batch_test;</code></pre>
 <div class="sect2">
 <h3 id="_token_function">Token function</h3>
 <div class="paragraph">
-<p><code>token()</code> exposes the partition token, enabling range scans across the token ring.</p>
+<p><code>token()</code> exposes the partition token, enabling bounded range scans across the token ring.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT * FROM all_types WHERE token(id) &gt; token(3);</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT * FROM all_types WHERE token(id) &gt; token(3) LIMIT 100;</code></pre>
 </div>
 </div>
 </div>
@@ -735,7 +735,9 @@ INSERT INTO udt_test (id, home_address, phones, work_address)
 VALUES (1,
     {street: '123 Main St', city: 'Springfield', state: 'IL', zip: '62704', country: 'US'},
     [{country_code: 1, number: '555-0100', phone_type: 'mobile'},
-     {country_code: 1, number: '555-0200', phone_type: 'work'}],</code></pre>
+     {country_code: 1, number: '555-0200', phone_type: 'work'}],
+    {street: '456 Oak Ave', city: 'Chicago', state: 'IL', zip: '60601', country: 'US'}
+);</code></pre>
 </div>
 </div>
 </div>

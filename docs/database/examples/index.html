@@ -45,19 +45,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Step-by-step tutorials that take you from zero to a running workload on a 3-node Ferrosa cluster. Each guide starts from <code>docker compose up</code> and ends with live queries.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-<strong>Before you begin:</strong> Every tutorial in this collection uses the same 3-node Docker cluster. If you haven&#8217;t set one up yet, start with the <a href="cluster-setup.html">3-Node Cluster Setup</a> guide. It takes about 5 minutes.
-</td>
-</tr>
-</table>
+<p>Choose a workload and run the queries against Ferrosa. For the Docker tutorials, start with <a href="cluster-setup.html">3-Node Cluster Setup</a>. For SQL, connect directly to a PostgreSQL listener.</p>
 </div>
 </div>
 </div>
@@ -66,6 +54,10 @@
 <div class="sectionbody">
 <div class="dlist">
 <dl>
+<dt class="hdlist1"><a href="postgres.html"><strong>PostgreSQL: Load and Query Sensor Readings</strong></a></dt>
+<dd>
+<p>Stream a CSV file, aggregate readings, update a row by primary key and verify a rollback.</p>
+</dd>
 <dt class="hdlist1"><a href="cluster-setup.html"><strong>3-Node Cluster Setup</strong></a></dt>
 <dd>
 <p>Install Docker and launch a production-like Ferrosa cluster in 5 minutes.
@@ -73,7 +65,7 @@
 </dd>
 <dt class="hdlist1"><a href="cluster-scaling.html"><strong>Cluster Scaling: Development to Production</strong></a> <em>New!</em></dt>
 <dd>
-<p>Watch Ferrosa scale from a single development node to a 3-node preview cluster while writes and schema changes continue during each transition.</p>
+<p>Add two nodes and verify the same event table through each connection.</p>
 </dd>
 </dl>
 </div>

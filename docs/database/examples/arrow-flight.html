@@ -221,11 +221,29 @@ SELECT sensor_id, ts, temperature, humidity FROM flight_demo.sensor_readings;</c
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-python" data-lang="python">    ap.add_argument("--flight", default="grpc://127.0.0.1:8815")
+<pre class="highlight"><code class="language-python" data-lang="python">class _Handshake(flight.ClientAuthHandler):
+    """Sends `username\\0password`; captures the token from the response payload."""
+
+    def __init__(self, user: str, password: str):
+        self._creds = user.encode() + b"\x00" + password.encode()
+        self.token = b""
+
+    def authenticate(self, outgoing, incoming):
+        outgoing.write(self._creds)
+        self.token = incoming.read()
+
+    def get_token(self):
+        return self.token
+
+
+def main() -&gt; int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--flight", default="grpc://127.0.0.1:8815")
     ap.add_argument("--user", default="cassandra")
     ap.add_argument("--password", default="cassandra")
     ap.add_argument("--keyspace", default="flight_demo")
     ap.add_argument("--table", default="sensor_readings")
+    ap.add_argument("--expect-rows", type=int)
     args = ap.parse_args()
 
     client = flight.FlightClient(args.flight)
@@ -247,6 +265,8 @@ SELECT sensor_id, ts, temperature, humidity FROM flight_demo.sensor_readings;</c
         for row in table.to_pylist():
             print(f"[flight] row: {row}")
     print(f"[flight] read {total} rows over Arrow Flight")
+    if args.expect_rows is not None and total != args.expect_rows:
+        raise SystemExit(f"expected {args.expect_rows} rows, received {total}")
     return 0
 
 
@@ -264,17 +284,13 @@ if __name__ == "__main__":
 [flight] read 3 rows over Arrow Flight</pre>
 </div>
 </div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Note</div>
-</td>
-<td class="content">
-Wiring <code>flight_demo.py</code> into CI (a job that boots a <code>flight</code>-enabled server and runs it, alongside the existing "Example CQL Scripts" job which already runs <code>schema.cql</code>) is tracked in forge <code>t_0c1f92ee</code>.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>Use a login role with <code>SELECT</code> on <code>flight_demo</code>. On a fresh table, this command checks the row count.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">python flight_demo.py --user "$FLIGHT_USER" --password "$FLIGHT_PASSWORD" --expect-rows 3</code></pre>
+</div>
 </div>
 </div>
 </div>

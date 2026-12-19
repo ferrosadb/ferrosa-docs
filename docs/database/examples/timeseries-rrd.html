@@ -462,10 +462,7 @@ wasm-tools component new \
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- streaming stddev function so it runs without an external WASM artifact.
--- Rust-authored examples live under wasm-rust/stddev and wasm-rust/rms.
-
-USE plant;
+<pre class="highlight"><code class="language-sql" data-lang="sql">USE plant;
 
 -- Inline hex loading form. Replace these tiny placeholder bytes with a
 -- compiled Component Model module that carries the
@@ -484,7 +481,13 @@ CREATE OR REPLACE FUNCTION plant.stddev(value double)
   AS FILE '/secure/udf/stddev.wasm';
 
 -- Admin-only URL loading form. Ferrosa verifies the fetched bytes against the
--- required SHA-256 digest before storing the function metadata.</code></pre>
+-- required SHA-256 digest before storing the function metadata.
+CREATE OR REPLACE FUNCTION plant.stddev(value double)
+  CALLED ON NULL INPUT
+  RETURNS double
+  LANGUAGE wasm
+  AS URL 'https://artifacts.example/ferrosa/stddev.wasm'
+  WITH SHA256 = '3dbe4f6fb3f44dfb11ad93f6c07f81a4b34d217f8dcf7dd06d80670d88e6b7c1';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -492,20 +495,48 @@ CREATE OR REPLACE FUNCTION plant.stddev(value double)
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">  CALLED ON NULL INPUT
-  RETURNS double
-  LANGUAGE wasm
-  AS URL 'https://artifacts.example/ferrosa/stddev.wasm'
-  WITH SHA256 = '3dbe4f6fb3f44dfb11ad93f6c07f81a4b34d217f8dcf7dd06d80670d88e6b7c1';
-
--- RRD table syntax references the UDF through the wasm:keyspace.function_name
+<pre class="highlight"><code class="language-sql" data-lang="sql">-- RRD table syntax references the UDF through the wasm:keyspace.function_name
 -- consolidation function syntax. The RRD worker streams window rows through
 -- init/update/finalize.
 CREATE TABLE vibration_with_wasm_stddev (
     sensor_id uuid,
     ts timestamp,
     vibration_mm_s double,
-    PRIMARY KEY (sensor_id, ts)</code></pre>
+    PRIMARY KEY (sensor_id, ts)
+) WITH CLUSTERING ORDER BY (ts DESC)
+  AND extensions = {
+    'consolidation.interval': '5m',
+    'consolidation.functions': 'min,max,avg,wasm:plant.stddev',
+    'consolidation.target': 'vibration_with_wasm_stddev_5m',
+    'consolidation.columns': 'vibration_mm_s'
+  };
+
+-- Output table vibration_with_wasm_stddev_5m will have columns:
+--   vibration_mm_s_min       double   (built-in min)
+--   vibration_mm_s_max       double   (built-in max)
+--   vibration_mm_s_avg       double   (built-in avg)
+--   vibration_mm_s_stddev    double   (from WASM UDF)
+
+-- The complete Rust examples live in wasm-rust/stddev and wasm-rust/rms.
+-- Sketch of the stddev guest logic exported through the Component Model:
+--
+--   struct Stddev { count: f64, mean: f64, m2: f64 }
+--
+--   export fn init() {
+--       STATE = Stddev { count: 0.0, mean: 0.0, m2: 0.0 };
+--   }
+--
+--   export fn update(value: f64) {
+--       STATE.count += 1.0;
+--       let delta = value - STATE.mean;
+--       STATE.mean += delta / STATE.count;
+--       let delta2 = value - STATE.mean;
+--       STATE.m2 += delta * delta2;
+--   }
+--
+--   export fn finalize() -&gt; f64 {
+--       (STATE.m2 / STATE.count).sqrt()
+--   }</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -589,7 +620,8 @@ Ferrosa handles late-arriving data with automatic re-aggregation:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">  VALUES (2f4d6a9e-6a9a-4f75-a6c4-cd8d210e7e34, '2026-05-20 12:01:30', 4.9, 68.8);</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">INSERT INTO sensor_readings_1s (sensor_id, ts, vibration_mm_s, temperature_c)
+  VALUES (2f4d6a9e-6a9a-4f75-a6c4-cd8d210e7e34, '2026-05-20 12:01:30', 4.9, 68.8);</code></pre>
 </div>
 </div>
 <div class="paragraph">

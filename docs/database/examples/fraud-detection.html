@@ -105,9 +105,7 @@ This tutorial assumes you have a running Ferrosa cluster. If you have not set on
 <div class="listingblock">
 <div class="content">
 <pre class="highlight"><code class="language-sql" data-lang="sql">CREATE KEYSPACE IF NOT EXISTS fraud
-  WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 3};
-
-USE fraud;</code></pre>
+  WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 3};</code></pre>
 </div>
 </div>
 </div>
@@ -137,7 +135,8 @@ USE fraud;</code></pre>
     country           text,
     status            text,
     risk_score        int,
-    PRIMARY KEY (account_id, transaction_time, transaction_id)</code></pre>
+    PRIMARY KEY (account_id, transaction_time, transaction_id)
+) WITH CLUSTERING ORDER BY (transaction_time DESC);</code></pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -168,7 +167,8 @@ USE fraud;</code></pre>
     max_transaction      decimal,
     last_transaction_time timestamp,
     flagged              boolean,
-    risk_level           text</code></pre>
+    risk_level           text
+);</code></pre>
 </div>
 </div>
 </div>
@@ -189,7 +189,8 @@ USE fraud;</code></pre>
     severity       text,
     details        text,
     resolved       boolean,
-    PRIMARY KEY (alert_date, alert_time, alert_id)</code></pre>
+    PRIMARY KEY (alert_date, alert_time, alert_id)
+) WITH CLUSTERING ORDER BY (alert_time DESC);</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -269,7 +270,9 @@ VALUES ('ACCT-2002', 'Marcus Johnson', 'US', 220.00, 3500.00,
 -- New account, limited history
 INSERT INTO account_profile
     (account_id, customer_name, home_country, avg_transaction, max_transaction,
-     last_transaction_time, flagged, risk_level)</code></pre>
+     last_transaction_time, flagged, risk_level)
+VALUES ('ACCT-3003', 'Priya Patel', 'GB', 45.00, 200.00,
+    '2026-03-17 14:00:00+0000', true, 'high');</code></pre>
 </div>
 </div>
 </div>
@@ -280,9 +283,7 @@ INSERT INTO account_profile
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">    '2026-03-17 14:00:00+0000', true, 'high');
-
--- ── Normal Transactions ──
+<pre class="highlight"><code class="language-sql" data-lang="sql">-- ── Normal Transactions ──
 
 -- Sarah's normal spending
 INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)
@@ -304,7 +305,12 @@ VALUES ('ACCT-2002', '2026-03-16 19:30:00+0000', uuid(), 245.00, 'USD', 'Marriot
 INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)
 VALUES ('ACCT-2002', '2026-03-17 07:45:00+0000', uuid(), 28.00, 'USD', 'Starbucks', 'food_beverage', 'Chicago, IL', 'US', 'approved', 1);
 
--- Priya's normal UK spending</code></pre>
+-- Priya's normal UK spending
+INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)
+VALUES ('ACCT-3003', '2026-03-16 10:00:00+0000', uuid(), 12.50, 'GBP', 'Tesco Express', 'grocery', 'London', 'GB', 'approved', 1);
+
+INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)
+VALUES ('ACCT-3003', '2026-03-16 15:20:00+0000', uuid(), 35.00, 'GBP', 'Boots Pharmacy', 'pharmacy', 'London', 'GB', 'approved', 2);</code></pre>
 </div>
 </div>
 </div>
@@ -315,12 +321,7 @@ VALUES ('ACCT-2002', '2026-03-17 07:45:00+0000', uuid(), 28.00, 'USD', 'Starbuck
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">VALUES ('ACCT-3003', '2026-03-16 10:00:00+0000', uuid(), 12.50, 'GBP', 'Tesco Express', 'grocery', 'London', 'GB', 'approved', 1);
-
-INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)
-VALUES ('ACCT-3003', '2026-03-16 15:20:00+0000', uuid(), 35.00, 'GBP', 'Boots Pharmacy', 'pharmacy', 'London', 'GB', 'approved', 2);
-
--- ── Suspicious Transactions ──
+<pre class="highlight"><code class="language-sql" data-lang="sql">-- ── Suspicious Transactions ──
 
 -- Sarah: sudden large purchase, way above her average
 INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)
@@ -338,7 +339,11 @@ VALUES ('ACCT-2002', '2026-03-17 20:15:00+0000', d1a7e100-e39b-11ef-8001-0000000
 INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)
 VALUES ('ACCT-3003', '2026-03-17 11:00:00+0000', d1a7e100-e39b-11ef-8001-000000000013, 850.00, 'USD', 'Best Buy', 'electronics', 'New York, NY', 'US', 'declined', 95);
 
-INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)</code></pre>
+INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)
+VALUES ('ACCT-3003', '2026-03-17 12:30:00+0000', d1a7e100-e39b-11ef-8001-000000000014, 420.00, 'USD', 'Amazon.com', 'online_retail', 'New York, NY', 'US', 'declined', 88);
+
+INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)
+VALUES ('ACCT-3003', '2026-03-17 14:00:00+0000', d1a7e100-e39b-11ef-8001-000000000015, 199.99, 'GBP', 'John Lewis', 'retail', 'London', 'GB', 'approved', 15);</code></pre>
 </div>
 </div>
 </div>
@@ -349,10 +354,7 @@ INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, 
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">INSERT INTO transactions (account_id, transaction_time, transaction_id, amount, currency, merchant, merchant_category, location, country, status, risk_score)
-VALUES ('ACCT-3003', '2026-03-17 14:00:00+0000', d1a7e100-e39b-11ef-8001-000000000015, 199.99, 'GBP', 'John Lewis', 'retail', 'London', 'GB', 'approved', 15);
-
--- ── Alerts ──
+<pre class="highlight"><code class="language-sql" data-lang="sql">-- ── Alerts ──
 
 INSERT INTO alerts (alert_date, alert_time, alert_id, account_id, transaction_id, rule_triggered, severity, details, resolved)
 VALUES ('2026-03-17', '2026-03-17 18:30:05+0000', uuid(),
@@ -376,7 +378,13 @@ INSERT INTO alerts (alert_date, alert_time, alert_id, account_id, transaction_id
 VALUES ('2026-03-17', '2026-03-17 12:30:05+0000', uuid(),
     'ACCT-3003', d1a7e100-e39b-11ef-8001-000000000013,
     'impossible_travel', 'critical',
-    'Card used in US (New York) 1 hour after UK (London) purchase. Travel time: ~8 hours minimum.', false);</code></pre>
+    'Card used in US (New York) 1 hour after UK (London) purchase. Travel time: ~8 hours minimum.', false);
+
+INSERT INTO alerts (alert_date, alert_time, alert_id, account_id, transaction_id, rule_triggered, severity, details, resolved)
+VALUES ('2026-03-17', '2026-03-17 12:30:10+0000', uuid(),
+    'ACCT-3003', d1a7e100-e39b-11ef-8001-000000000014,
+    'velocity_check', 'high',
+    '3 transactions in 3 hours from a new-geography IP range', true);</code></pre>
 </div>
 </div>
 </div>
@@ -392,10 +400,10 @@ VALUES ('2026-03-17', '2026-03-17 12:30:05+0000', uuid(),
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- View recent transactions for an account
-SELECT transaction_time, amount, currency, merchant, country, risk_score, status
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT transaction_time, amount, currency, merchant, country, risk_score, status
 FROM transactions
-WHERE account_id = 'ACCT-1001'</code></pre>
+WHERE account_id = 'ACCT-1001'
+LIMIT 10;</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -409,10 +417,11 @@ WHERE account_id = 'ACCT-1001'</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- Find transactions for an account in a specific date range
-SELECT transaction_time, amount, merchant, country, risk_score
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT transaction_time, amount, merchant, country, risk_score
 FROM transactions
-WHERE account_id = 'ACCT-1001'</code></pre>
+WHERE account_id = 'ACCT-1001'
+  AND transaction_time &gt;= '2026-03-17 00:00:00+0000'
+  AND transaction_time &lt;= '2026-03-17 23:59:59+0000';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -426,10 +435,9 @@ WHERE account_id = 'ACCT-1001'</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">  AND transaction_time &lt;= '2026-03-17 23:59:59+0000';
-
--- Review today's alerts
-SELECT alert_time, account_id, rule_triggered, severity, details, resolved</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT alert_time, account_id, rule_triggered, severity, details, resolved
+FROM alerts
+WHERE alert_date = '2026-03-17';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -443,11 +451,11 @@ SELECT alert_time, account_id, rule_triggered, severity, details, resolved</code
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">WHERE alert_date = '2026-03-17';
-
--- Find unresolved alerts only
-SELECT alert_time, account_id, rule_triggered, severity, details
-FROM alerts</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT alert_time, account_id, rule_triggered, severity, details
+FROM alerts
+WHERE alert_date = '2026-03-17'
+  AND resolved = false
+ALLOW FILTERING;</code></pre>
 </div>
 </div>
 <div class="admonitionblock important">
@@ -470,10 +478,9 @@ FROM alerts</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">  AND resolved = false
-ALLOW FILTERING;
-
--- Check an account's risk profile</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT customer_name, home_country, avg_transaction, max_transaction, flagged, risk_level
+FROM account_profile
+WHERE account_id = 'ACCT-3003';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -487,10 +494,9 @@ ALLOW FILTERING;
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">FROM account_profile
-WHERE account_id = 'ACCT-3003';
-
--- Detect unusual country patterns</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT transaction_time, amount, currency, merchant, country, risk_score
+FROM transactions
+WHERE account_id = 'ACCT-3003';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -504,11 +510,11 @@ WHERE account_id = 'ACCT-3003';
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">FROM transactions
-WHERE account_id = 'ACCT-3003';
-
--- Review transactions in a specific time window
-SELECT transaction_time, amount, merchant, status, risk_score</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT transaction_time, amount, merchant, status, risk_score
+FROM transactions
+WHERE account_id = 'ACCT-1001'
+  AND transaction_time &gt;= '2026-03-17 18:00:00+0000'
+  AND transaction_time &lt;= '2026-03-17 19:00:00+0000';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -522,9 +528,9 @@ SELECT transaction_time, amount, merchant, status, risk_score</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">WHERE account_id = 'ACCT-1001'
-  AND transaction_time &gt;= '2026-03-17 18:00:00+0000'
-  AND transaction_time &lt;= '2026-03-17 19:00:00+0000';</code></pre>
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT avg_transaction, max_transaction
+FROM account_profile
+WHERE account_id = 'ACCT-1001';</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -556,8 +562,8 @@ In practice, you would capture the <code>alert_id</code> from your earlier query
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT avg_transaction, max_transaction
-FROM account_profile
+<pre class="highlight"><code class="language-sql" data-lang="sql">UPDATE account_profile
+SET flagged = true, risk_level = 'high'
 WHERE account_id = 'ACCT-1001';</code></pre>
 </div>
 </div>
@@ -566,9 +572,8 @@ WHERE account_id = 'ACCT-1001';</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-sql" data-lang="sql">-- Update an account's risk level
-UPDATE account_profile
-SET flagged = true, risk_level = 'high'
+<pre class="highlight"><code class="language-sql" data-lang="sql">SELECT customer_name, flagged, risk_level
+FROM account_profile
 WHERE account_id = 'ACCT-1001';</code></pre>
 </div>
 </div>

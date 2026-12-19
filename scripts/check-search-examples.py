@@ -68,6 +68,18 @@ def check(tested):
     names = {p.name for p in tested.glob("*.adoc")}
     if not names or names != {p.name for p in sources.glob("*.adoc")}:
         sys.exit("Search guide inventory differs from the pinned Ferrosa revision")
+    index = (docs / "index.html").read_text()
+    sidebar = (
+        (site / "docs/productdocs/database/getting-started.html")
+        .read_text()
+        .split("<!-- docs-sidebar:end -->")[0]
+    )
+    for name in names:
+        if f'href="../../database/examples/{Path(name).stem}.html"' not in sidebar:
+            sys.exit(f"{name} is missing from the docs sidebar")
+        link = f'<dt class="hdlist1"><a href="{Path(name).stem}.html"><strong>'
+        if index.count(link) != 1:
+            sys.exit(f"{name} needs its own tutorial entry on the examples index")
     check_quickstart(site, tested)
     count = 0
     for name in sorted(names):

@@ -17,8 +17,8 @@
       "pages": [
         { "file": "getting-started.html",   "label": "Getting Started" },
         { "file": "cql-compatibility.html", "label": "CQL Reference" },
-        { "file": "postgres.html",          "label": "PostgreSQL Wire Protocol" },
-        { "file": "cypher.html",            "label": "Cypher Reference" },
+        { "file": "postgres.html",          "label": "SQL Reference" },
+        { "file": "cypher.html",            "label": "Graph Reference" },
         { "file": "sparql.html",            "label": "SPARQL 1.1 Reference" },
         { "file": "vector-indexes.html",    "label": "Vector Indexes" },
         { "file": "../../database/examples/", "label": "Tutorials &amp; Examples", "external": true, "tutorial_index": true },

@@ -9,7 +9,7 @@ restated here.
 
 ## Products
 
-- [Ferrosa Database](database/) — developer-preview database docs, examples, CQL/Cypher/SPARQL notes, and migration guidance for the latest stable release.
+- [Ferrosa Database](database/) — developer-preview database docs, examples, SQL, CQL, Graph, Search and SPARQL references, and migration guidance for the latest stable release.
 - [Ferrosa Memory](ferrosa-memory/) — developer-preview long-context linked memory for agents, including document/chunk retrieval, task-aware query decomposition, feedback-aware reranking, query-intent fusion, and Codex/Claude/Hermes hook onboarding for the latest stable release.
 - [Ferrosa Memory Getting Started](ferrosa-memory/getting-started.html) — run the local stack, connect MCP clients, and try memory examples.
 - [Forge](forge/) — developer tooling CLI (`frg`) and MCP server for code analysis, task boards, and knowledge ingestion.

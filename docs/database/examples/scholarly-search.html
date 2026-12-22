@@ -49,7 +49,7 @@
 <li><a href="#_lens_2meaning_vector_ann_over_real_embeddings">Lens 2&#8201;&#8212;&#8201;Meaning (vector ANN over real embeddings)</a></li>
 <li><a href="#_lens_3fuzzy_author_name_phonetic">Lens 3&#8201;&#8212;&#8201;Fuzzy author name (phonetic)</a></li>
 <li><a href="#_lens_4trending_rrd_consolidation">Lens 4&#8201;&#8212;&#8201;Trending (RRD consolidation)</a></li>
-<li><a href="#_lens_5influence_property_graph_cypher">Lens 5&#8201;&#8212;&#8201;Influence (property graph, Cypher)</a></li>
+<li><a href="#_lens_5influence_property_graph_cypher">Lens 5&#8201;&#8212;&#8201;Influence (Graph)</a></li>
 <li><a href="#fusion">The payoff: fuse the lenses (reciprocal rank fusion)</a></li>
 <li><a href="#_why_this_matters">Why this matters</a></li>
 <li><a href="#embeddings">Regenerating the embeddings</a></li>
@@ -62,9 +62,7 @@
 <div class="paragraph">
 <p>A paper-search engine where <strong>one corpus of papers</strong> is queried five different
 ways&#8201;&#8212;&#8201;keyword, meaning, fuzzy author name, trending, and influence&#8201;&#8212;&#8201;and the
-results are fused into a single ranked list. In Cassandra you would run five
-systems (a search engine, a vector DB, a fuzzy matcher, a time-series store, and
-a graph DB) and ETL between them. In Ferrosa it is one keyspace.</p>
+results are fused into a single ranked list. All five queries use one keyspace.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -127,7 +125,7 @@ can&#8217;t:</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Influence</strong> (graph)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">"the most-cited, central papers"</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>graph.*</code> edges + Cypher</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>graph.*</code> edges and Cypher® queries</p></td>
 </tr>
 </tbody>
 </table>
@@ -214,7 +212,7 @@ SELECT author_id, name, affiliation FROM author
 <div class="paragraph">
 <p><code>SOUNDS LIKE</code> matches on a Double-Metaphone code, so the misspelled <code>Jon Smyth</code>
 finds the stored <code>John Smith</code>. Useful when a name is half-remembered or
-transliterated. Cassandra has no phonetic matching at all.</p>
+transliterated.</p>
 </div>
 </div>
 </div>
@@ -245,7 +243,7 @@ a pure relevance search misses.</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_lens_5influence_property_graph_cypher">Lens 5&#8201;&#8212;&#8201;Influence (property graph, Cypher)</h2>
+<h2 id="_lens_5influence_property_graph_cypher">Lens 5&#8201;&#8212;&#8201;Influence (Graph)</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <code>paper</code>, <code>author</code>, <code>authored</code>, and <code>cites</code> tables were created with
@@ -335,6 +333,7 @@ runnable CQL with the vectors inlined.</p>
     <nav class="site-footer-links" aria-label="Site">
       <a href="../../">Suite Home</a>
       <a href="../../productdocs/database/getting-started.html">Database Docs</a>
+      <a href="../../productdocs/database/getting-started.html#trademarks">Trademarks</a>
       <a href="./">All Examples</a>
       <a href="../../ferrosa-memory/">Memory</a>
     </nav>

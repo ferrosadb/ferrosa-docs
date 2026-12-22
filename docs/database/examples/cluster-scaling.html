@@ -232,7 +232,7 @@ SELECT COUNT(*) FROM events WHERE tenant_id = 'globex' AND event_date = '2026-03
 <div class="paragraph">
 <p>Pair mode adds a hot standby that receives replicated writes in real time.
 If the primary fails, the secondary can serve reads immediately.
-Think of it like PostgreSQL streaming replication, but it also replicates DDL&#8201;&#8212;&#8201;schema changes propagate automatically.</p>
+The pair replicates both data and schema changes.</p>
 </div>
 <div class="sect2">
 <h3 id="_add_node2">Add node2</h3>
@@ -564,6 +564,7 @@ SELECT peer, data_center FROM system.peers;</code></pre>
     <nav class="site-footer-links" aria-label="Site">
       <a href="../../">Suite Home</a>
       <a href="../../productdocs/database/getting-started.html">Database Docs</a>
+      <a href="../../productdocs/database/getting-started.html#trademarks">Trademarks</a>
       <a href="./">All Examples</a>
       <a href="../../ferrosa-memory/">Memory</a>
     </nav>

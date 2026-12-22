@@ -44,10 +44,10 @@
 <div id="toctitle">Table of Contents</div>
 <ul class="sectlevel1">
 <li><a href="#_before_you_begin">Before you begin</a></li>
-<li><a href="#_1_insert_through_postgresql">1. Insert through PostgreSQL</a></li>
+<li><a href="#_1_insert_through_postgresql">1. Insert with SQL</a></li>
 <li><a href="#_2_read_through_cql">2. Read through CQL</a></li>
 <li><a href="#_3_index_the_same_reading">3. Index the same reading</a></li>
-<li><a href="#_4_find_the_station_through_elasticsearch_http">4. Find the station through Elasticsearch HTTP</a></li>
+<li><a href="#_4_find_the_station_through_elasticsearch_http">4. Find the station with Search</a></li>
 </ul>
 </div>
 </div>
@@ -55,7 +55,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>A weather station reports 23 degrees. Write that reading once through PostgreSQL and look it up by key through CQL. Then send a document to Search and find it by station name.</p>
+<p>A weather station reports 23 degrees. Write that reading once with SQL and look it up by key through CQL. Then send a document to Search and find it by station name.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -64,7 +64,7 @@
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-SQL and CQL share the table. The Elasticsearch HTTP API reads a separate index. If the row changes, index the updated document again using the same ID.
+SQL and CQL share the table. Search reads a separate index. If the row changes, index the updated document again using the same ID.
 </td>
 </tr>
 </table>
@@ -75,7 +75,7 @@ SQL and CQL share the table. The Elasticsearch HTTP API reads a separate index. 
 <h2 id="_before_you_begin">Before you begin</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Use a fresh local node with PostgreSQL, CQL and graph HTTP enabled. Set <code>FERROSA_SEARCH_ENABLED=true</code> before starting the node.
+<p>Use a fresh local node with SQL, CQL and graph HTTP enabled. Set <code>FERROSA_SEARCH_ENABLED=true</code> before starting the node.
 Run the commands from <a href="https://github.com/ferrosadb/ferrosa/tree/main/examples/sql-cql-search">examples/sql-cql-search</a>.
 Configure <code>psql</code> and <code>cqlsh</code> for the same node and use a role that can create and read tables and insert rows in <code>public</code>.</p>
 </div>
@@ -91,7 +91,7 @@ base=http://127.0.0.1:7474</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_1_insert_through_postgresql">1. Insert through PostgreSQL</h2>
+<h2 id="_1_insert_through_postgresql">1. Insert with SQL</h2>
 <div class="sectionbody">
 <div class="listingblock">
 <div class="content">
@@ -177,7 +177,7 @@ json.dump(row, sys.stdout)</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_4_find_the_station_through_elasticsearch_http">4. Find the station through Elasticsearch HTTP</h2>
+<h2 id="_4_find_the_station_through_elasticsearch_http">4. Find the station with Search</h2>
 <div class="sectionbody">
 <div class="listingblock">
 <div class="content">
@@ -219,6 +219,7 @@ Run <code>bash smoke-test.sh</code> on a fresh node to check all four steps. For
     <nav class="site-footer-links" aria-label="Site">
       <a href="../../">Suite Home</a>
       <a href="../../productdocs/database/getting-started.html">Database Docs</a>
+      <a href="../../productdocs/database/getting-started.html#trademarks">Trademarks</a>
       <a href="./">All Examples</a>
       <a href="../../ferrosa-memory/">Memory</a>
     </nav>

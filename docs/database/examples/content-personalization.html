@@ -141,7 +141,7 @@ We denormalize the title into this table so we can display the history without j
 <div class="title">Tip</div>
 </td>
 <td class="content">
-In Ferrosa (and Cassandra-style databases), joins are expensive.
+Design each table around the queries it serves to avoid joins.
 By storing the title in the watch history table, we can display "Continue Watching" lists with a single partition read.
 The small storage cost is worth the massive speed gain.
 </td>
@@ -559,6 +559,7 @@ Ferrosa handles millions of users this way because each query touches exactly on
     <nav class="site-footer-links" aria-label="Site">
       <a href="../../">Suite Home</a>
       <a href="../../productdocs/database/getting-started.html">Database Docs</a>
+      <a href="../../productdocs/database/getting-started.html#trademarks">Trademarks</a>
       <a href="./">All Examples</a>
       <a href="../../ferrosa-memory/">Memory</a>
     </nav>

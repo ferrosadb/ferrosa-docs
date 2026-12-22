@@ -54,15 +54,17 @@ mkdir -p "${out_dir}"
 #                       linkcss, and warns when it is not there; it never will be,
 #                       because the theme lives here and the sources are synced.
 render() { # <source.adoc> <output-name.html>
-  asciidoctor \
+  local src="$1" out="$2"
+  shift 2
+  asciidoctor "$@" \
     -a reproducible \
     -a 'source-highlighter!' \
     -a 'stylesheet!' \
     -a docinfo=shared \
     -a "docinfodir=${theme_dir}" \
     -D "${out_dir}" \
-    -o "$2" \
-    "$1"
+    -o "$out" \
+    "$src"
 }
 
 shopt -s nullglob
@@ -77,7 +79,12 @@ fi
 for src in "${sources[@]}"; do
   name="$(basename "${src}" .adoc)"
   echo "Converting ${src#"${repo_root}/"} -> ${out_dir#"${repo_root}/"}/${name}.html"
-  render "${src}" "${name}.html"
+  # Give the pinned Search guide a site title without changing the tested source.
+  if [[ "$name" == search ]]; then
+    render "$src" search.html -a "doctitle=Set Up Search over HTTP"
+  else
+    render "$src" "$name.html"
+  fi
 done
 
 echo "Converting index.adoc -> ${out_dir#"${repo_root}/"}/index.html"

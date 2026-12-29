@@ -102,6 +102,9 @@ jobs:
             diff "$copy" scripts/docs/doc_blocks.sha256
           done
 
+      - name: The walkthrough shows tested commands only
+        run: python3 scripts/docs/doc_blocks.py check sources/suite/tutorials
+
       - name: Test the site scripts
         run: |
           bash tests/test_memory_installers.sh

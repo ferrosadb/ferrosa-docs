@@ -1,0 +1,12 @@
+...
+leg fanout (candidates per source):
+  entity_content_fts       1  weight 1.5
+  task_board               1  weight 2
+
+2 result(s):
+   1. [task    ] 0.438  t_00000001
+      t_00000001 Refuse a discount above 50 percent [complete] — apply_discount accepts any number
+   2. [entity  ] 0.429  f5f8c209-3b4f-4abd-8b99-c435de0d238b
+      A discount is never higher than 50 percent. The finance team decided this.
+
+fmem get <id> prints an item in full.

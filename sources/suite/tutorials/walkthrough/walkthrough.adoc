@@ -1,0 +1,409 @@
+= Set up all of Ferrosa
+:page-id: walkthrough
+
+Ferrosa is three open source programs that work together on your own computer. This page takes you from nothing to a coding agent that remembers what it learned and keeps track of its work. It takes about 20 minutes.
+
+* *Ferrosa Database* stores the data.
+* *Ferrosa Memory* keeps facts and decisions in the database, and finds them again in a later session. Its command is `fmem`.
+* *Ferrosa Forge* gives your agent tools for code and a task board, which is in the same database. Its command is `frg`.
+
+Each program also works without the other two, except that Ferrosa Memory needs the database. To set up only one of them, go to its own page: link:../database/getting-started.html[Ferrosa Database], link:../memory/getting-started.html[Ferrosa Memory] or link:../forge/getting-started.html[Ferrosa Forge].
+
+NOTE: Ferrosa is a developer preview. Commands and settings may change between releases.
+
+== What you need
+
+* A Mac with Apple silicon, or Linux on x86-64 or arm64 with `systemd`.
+* `curl`, `openssl` and Python 3.
+* An agent. This page uses https://code.claude.com/docs/en/setup[Claude Code]. Install it first, and start it once so that it can sign you in. The page says what is different for Codex.
+* Free local ports: 9042, 5432, 7474, 7687, 8080, 8815, 9090 and 17000 for the database, and 8765 for Ferrosa Memory.
+
+Ferrosa itself needs no account and no API key. Run all commands in one terminal, except where the page asks for a second one.
+
+== 1. Install the database
+
+The installer finds the build for your computer, checks its SHA-256 checksum, and puts everything in `~/.ferrosa`. It does not need root. `--service` starts the database now and each time you log in. `--no-password` keeps the default login.
+
+[source,bash]
+----
+include::steps.sh[tag=database]
+----
+
+Wait until the database is ready.
+
+[source,bash]
+----
+include::steps.sh[tag=database-ready]
+----
+
+.You should see
+[.output]
+----
+include::expected/database-ready.txt[]
+----
+
+Every client needs a login. A new database has the user `ferrosa_admin` with the password `ferrosa_admin`. Use it to ask for the status.
+
+[source,bash]
+----
+include::steps.sh[tag=database-status]
+----
+
+.You should see
+[.output]
+----
+include::expected/database-status.txt[]
+----
+
+IMPORTANT: The default password is public. The database accepts connections only from your own computer. If other people use this computer, link:../database/operate.html#_change_the_default_passwords[change the default passwords] after you finish this page, and put the new one in the settings of Ferrosa Memory and Forge.
+
+== 2. Install Ferrosa Memory
+
+This installer also checks the download against its checksum. It puts the programs and their settings in `~/.ferrosa-memory`.
+
+[source,bash]
+----
+include::steps.sh[tag=memory]
+----
+
+Connect Claude Code. For Codex, write `codex` in place of `claude-code`.
+
+[source,bash]
+----
+include::steps.sh[tag=memory-agent]
+----
+
+.You should see
+[.output]
+----
+include::expected/memory-agent.txt[]
+----
+
+If you have used Claude Code before, the line `connected in` also names a copy of your old settings.
+
+Check the whole way from the settings of the agent to the database. The first start creates the tables, so it can take some seconds.
+
+[source,bash]
+----
+include::steps.sh[tag=memory-doctor]
+----
+
+.You should see
+[.output]
+----
+include::expected/memory-doctor.txt[]
+----
+
+A line that says `BROKEN` also says what to do. The lines marked `note` are about optional extras.
+
+== 3. Use the same memory from a terminal
+
+The agent starts a memory server for itself, and nothing else can talk to that one. To search memory with `fmem` as well, run a server that listens on an address of your own computer.
+
+It asks for a user name and a password. This makes a random password and a file with its hash. The line `tenant_id` says that you see the same memory as your agent. After `umask 077`, only you can read the files that you make in this terminal.
+
+[source,bash]
+----
+include::steps.sh[tag=server-login]
+----
+
+Write the settings of the server.
+
+[source,bash]
+----
+include::steps.sh[tag=server-config]
+----
+
+Open a second terminal and start the server there. It keeps running and uses that terminal.
+
+[source,bash,role=long-running,terminal=server]
+----
+include::steps.sh[tag=server-start]
+----
+
+Back in the first terminal, wait until it is ready.
+
+[source,bash]
+----
+include::steps.sh[tag=server-ready]
+----
+
+.You should see
+[.output]
+----
+include::expected/server-ready.txt[]
+----
+
+Tell `fmem` the address and the login of the server.
+
+[source,bash]
+----
+include::steps.sh[tag=server-add]
+----
+
+.You should see
+[.output]
+----
+include::expected/server-add.txt[]
+----
+
+On Linux you can link:../memory/http-and-tenants.html#_6_stop_the_server_or_run_it_as_a_service[run this server as a service] later.
+
+== 4. Install Forge
+
+Forge is one program. Pick the archive for your computer.
+
+[source,bash]
+----
+include::steps.sh[tag=forge-choose]
+----
+
+Download it and check it. The last command must print the name of the archive followed by `OK`. If it does not, stop and download the files again.
+
+[source,bash]
+----
+include::steps.sh[tag=forge-download]
+----
+
+Put `frg` in `~/.local/bin`.
+
+[source,bash]
+----
+include::steps.sh[tag=forge-install]
+----
+
+.You should see
+[.output]
+----
+include::expected/forge-install.txt[]
+----
+
+Connect Claude Code. For Codex, use `codex mcp add forge -- "$HOME/.local/bin/frg" --mcp`.
+
+[source,bash]
+----
+include::steps.sh[tag=forge-agent]
+----
+
+.You should see
+[.output]
+----
+include::expected/forge-agent.txt[]
+----
+
+The line to look for is the one that ends in `Connected`. The task board needs no more settings: Forge looks for the database on this computer and uses its default login.
+
+To find `fmem`, `frg` and `ferrosa-ctl` in new terminals too, add this line to `~/.zshrc` on macOS or `~/.bashrc` on Linux: `export PATH="$HOME/.ferrosa/bin:$HOME/.ferrosa-memory/bin:$HOME/.local/bin:$PATH"`.
+
+== 5. Use them together
+
+A decision goes into memory. The work that follows from it goes on the task board. Store a decision.
+
+[source,bash]
+----
+include::steps.sh[tag=store]
+----
+
+.You should see
+[.output]
+----
+include::expected/store.txt[]
+----
+
+A line `+...+` on this page stands for lines that are left out here. Create a task.
+
+[source,bash]
+----
+include::steps.sh[tag=task]
+----
+
+.You should see
+[.output]
+----
+include::expected/task.txt[]
+----
+
+Search memory. It finds both, because the task board is in the same database.
+
+[source,bash]
+----
+include::steps.sh[tag=find]
+----
+
+.You should see
+[.output]
+----
+include::expected/find.txt[]
+----
+
+Finish the task and write down the result. The first line looks up the id of the task.
+
+[source,bash]
+----
+include::steps.sh[tag=finish]
+----
+
+.You should see
+[.output]
+----
+include::expected/finish.txt[]
+----
+
+=== Do the same in your agent
+
+Restart the agent, because it reads its list of servers only when it starts. Then say, for example:
+
+* _"What did we decide about discounts?"_
+* _"Remember that we release on Tuesdays."_
+* _"Create a Forge task to write a test for the discount limit."_
+* _"Show the Forge task board."_
+
+The agent uses the tools of Ferrosa Memory for the first two and the tools of Forge for the last two. Quit it, start it again, and ask: _"On which day do we release?"_
+
+== 6. Back up
+
+Your data is in two places: the folder `data` of the database, which holds the memories and the task board, and the settings. One of the settings files says which memories are yours, so keep both.
+
+The files change while the database runs. Close your agent, press Ctrl+C in the second terminal to stop the memory server, and stop the database.
+
+.Linux
+[source,bash,role=only,platform=linux,tested-by=suite-walkthrough,stops=server]
+----
+include::steps.sh[tag=stop-linux]
+----
+
+.macOS
+[source,bash,role=only,platform=macos,tested-by=suite-walkthrough,stops=server]
+----
+include::steps.sh[tag=stop-macos]
+----
+
+Copy everything into one file. It contains passwords, so `umask 077` makes it readable only by you.
+
+[source,bash]
+----
+include::steps.sh[tag=backup]
+----
+
+.You should see
+[.output]
+----
+include::expected/backup.txt[]
+----
+
+Keep the file on another disk or computer. link:../memory/operate.html#_restore[Restore] shows how to unpack it.
+
+== 7. Start again and check
+
+After you restart your computer and log in, the database starts by itself. Here you start it by hand.
+
+.Linux
+[source,bash,role=only,platform=linux,tested-by=suite-walkthrough]
+----
+include::steps.sh[tag=start-linux]
+----
+
+.macOS
+[source,bash,role=only,platform=macos,tested-by=suite-walkthrough]
+----
+include::steps.sh[tag=start-macos]
+----
+
+[source,bash]
+----
+include::steps.sh[tag=started]
+----
+
+.You should see
+[.output]
+----
+include::expected/started.txt[]
+----
+
+Start the memory server in the second terminal again.
+
+[source,bash,role=long-running,terminal=server]
+----
+include::steps.sh[tag=server-again]
+----
+
+In the first terminal, see that memory still has the decision and the task.
+
+[source,bash]
+----
+include::steps.sh[tag=check-memory]
+----
+
+.You should see
+[.output]
+----
+include::expected/check-memory.txt[]
+----
+
+This prints the titles in each column of the task board.
+
+[source,bash]
+----
+include::steps.sh[tag=check-task]
+----
+
+.You should see
+[.output]
+----
+include::expected/check-task.txt[]
+----
+
+Everything works. Go to <<_what_next,What next>> and skip the next part, unless this was only a test.
+
+== 8. Remove everything
+
+Remove the two entries from Claude Code. For Codex, use `codex mcp remove ferrosa-memory` and `codex mcp remove forge`.
+
+[source,bash]
+----
+include::steps.sh[tag=remove-agent]
+----
+
+.You should see
+[.output]
+----
+include::expected/remove-agent.txt[]
+----
+
+Press Ctrl+C in the second terminal to stop the memory server. Then remove the service of the database.
+
+.Linux
+[source,bash,role=only,platform=linux,tested-by=suite-walkthrough,stops=server]
+----
+include::steps.sh[tag=remove-service-linux]
+----
+
+.macOS
+[source,bash,role=only,platform=macos,tested-by=suite-walkthrough,stops=server]
+----
+include::steps.sh[tag=remove-service-macos]
+----
+
+Remove the programs. This keeps your data and settings, so you can install everything again later and go on.
+
+[source,bash]
+----
+include::steps.sh[tag=remove-programs]
+----
+
+WARNING: The next command deletes your databases, your memories and the task board for good. Skip it if you want to keep them.
+
+[source,bash]
+----
+include::steps.sh[tag=remove-data]
+----
+
+If you added the `PATH` line to your shell profile, delete it there.
+
+== What next
+
+* link:../memory/using-memory.html[Store, find, connect and forget] shows what an agent can do with memory.
+* link:../forge/everyday-tools.html[Run, search and check code] and link:../forge/task-board.html[track work] with Forge.
+* link:../database/getting-started.html#connect[Create a table], and read it with CQL, SQL, Python and Node.js.
+* Look after your installation: link:../database/operate.html[the database], link:../memory/operate.html[Ferrosa Memory], link:../forge/operate.html[Forge].
+* Something does not work? See the troubleshooting parts of those three pages, or open an issue in the project: https://github.com/ferrosadb/ferrosa/issues[database], https://github.com/ferrosadb/ferrosa-memory/issues[Memory], https://github.com/ferrosadb/forge/issues[Forge].

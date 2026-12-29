@@ -33,6 +33,7 @@ ASCIIDOCTOR_VERSION = "2.0.20"
 
 # folder in sources/ -> folder in docs/productdocs/, name in the page title
 PRODUCTS = {
+    "suite": ("suite", "Ferrosa"),
     "ferrosa": ("database", "Ferrosa Database"),
     "ferrosa-memory": ("memory", "Ferrosa Memory"),
     "forge": ("forge", "Ferrosa Forge"),

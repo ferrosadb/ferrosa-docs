@@ -2,6 +2,15 @@
   "_comment": "Source of truth for the documentation sidebar, prev/next links and print page. Edit this, then run scripts/build-docs-nav.py. CI fails if the generated HTML drifts from this file. A label is a short form of the page's own <h1>.",
   "products": [
     {
+      "slug": "suite",
+      "label": "Set Up Everything",
+      "href": "suite/",
+      "status": "live",
+      "pages": [
+        { "file": "walkthrough.html",       "label": "All of Ferrosa" }
+      ]
+    },
+    {
       "slug": "memory",
       "label": "Ferrosa Memory",
       "href": "memory/",

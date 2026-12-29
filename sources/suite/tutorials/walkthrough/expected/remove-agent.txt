@@ -1,0 +1,4 @@
+Removed MCP server ferrosa-memory from user config
+File modified: /home/you/.claude.json
+Removed MCP server forge from user config
+File modified: /home/you/.claude.json

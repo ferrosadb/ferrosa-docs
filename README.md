@@ -16,6 +16,7 @@ now 301-redirects here, preserving paths.
 ## QA URLs
 
 - Home page: <https://ferrosadb.github.io/ferrosa-docs/>
+- Set up everything: <https://ferrosadb.github.io/ferrosa-docs/productdocs/suite/walkthrough.html>
 - Database docs: <https://ferrosadb.github.io/ferrosa-docs/productdocs/database/getting-started.html>
 - Memory docs: <https://ferrosadb.github.io/ferrosa-docs/productdocs/memory/getting-started.html>
 - Forge docs: <https://ferrosadb.github.io/ferrosa-docs/productdocs/forge/getting-started.html>
@@ -27,6 +28,7 @@ now 301-redirects here, preserving paths.
 docs/                    Published static site and installer scripts
 sources/<product>/tutorials  Tested AsciiDoc tutorials, copied from the product repository
 sources/<product>/SOURCE     The commit they were copied from
+sources/suite/tutorials  The walkthrough through all three products, which this repository owns
 sources/ferrosa/examples  AsciiDoc example sources mirrored from ferrosadb/ferrosa
 templates/               The page around a rendered tutorial, and a start for hand-written pages
 theme/                   Stylesheet and docinfo for the generated examples (this repo owns it)
@@ -55,6 +57,12 @@ There are two kinds of page. A page that tells a reader what to run is a tutoria
    and `python3 scripts/check-site.py`.
 
 The rendered page says in its first line where it comes from. Do not edit it.
+
+The walkthrough in `sources/suite/tutorials/` is the only tutorial that belongs
+to this repository. `suite-walkthrough.yml` runs it every day, and on each change
+to it, on Linux and macOS, with the latest public releases. After an edit, run
+`python3 scripts/docs/doc_blocks.py lock sources/suite/tutorials`.
+`scripts/docs/README.md` describes the format.
 
 ### A hand-written page
 
@@ -99,6 +107,7 @@ Run the docs checks:
 bash scripts/guard-public-names.sh
 scripts/sync-from-repo.sh --check
 python3 scripts/docs/test_doc_blocks.py
+python3 scripts/docs/doc_blocks.py check sources/suite/tutorials
 bash tests/test_guard_public_names.sh
 bash tests/test_memory_installers.sh
 python3 tests/test_check_site.py

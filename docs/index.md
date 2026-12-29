@@ -13,6 +13,10 @@ restated here.
 - [Ferrosa Memory](ferrosa-memory/) — a server that keeps what a coding agent learns and finds it again in the next session.
 - [Forge](forge/) — `frg`, a program that runs builds and tests, searches and checks code, and keeps a task board. Agents use the same functions as MCP tools.
 
+## Set Up Everything
+
+- [Set up all of Ferrosa](productdocs/suite/walkthrough.html) — the database, Ferrosa Memory and Forge, from nothing to an agent that uses them
+
 ## Memory Docs
 
 - [Give your coding agent a memory](productdocs/memory/getting-started.html)

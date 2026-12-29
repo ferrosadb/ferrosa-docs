@@ -1,0 +1,3 @@
+Added remote 'local' (http://127.0.0.1:8765/mcp), id remote:127.0.0.1:8765/mcp.
+Saved the credential for remote:127.0.0.1:8765/mcp (user `me`) to /home/you/.ferrosa/config/remote-credentials/remote_127.0.0.1_8765_mcp.toml (0600); the remote accepted it.
+Default memory server is remote:127.0.0.1:8765/mcp (local).

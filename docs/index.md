@@ -10,9 +10,16 @@ restated here.
 ## Products
 
 - [Ferrosa Database](database/) — developer-preview database docs, examples, SQL, CQL, Graph, Search and SPARQL references, and migration guidance for the latest stable release.
-- [Ferrosa Memory](ferrosa-memory/) — developer-preview long-context linked memory for agents, including document/chunk retrieval, task-aware query decomposition, feedback-aware reranking, query-intent fusion, and Codex/Claude/Hermes hook onboarding for the latest stable release.
-- [Ferrosa Memory Getting Started](ferrosa-memory/getting-started.html) — run the local stack, connect MCP clients, and try memory examples.
+- [Ferrosa Memory](ferrosa-memory/) — a server that keeps what a coding agent learns and finds it again in the next session.
 - [Forge](forge/) — `frg`, a program that runs builds and tests, searches and checks code, and keeps a task board. Agents use the same functions as MCP tools.
+
+## Memory Docs
+
+- [Give your coding agent a memory](productdocs/memory/getting-started.html)
+- [Store, find, connect and forget](productdocs/memory/using-memory.html)
+- [Use memory from a terminal and from several agents](productdocs/memory/http-and-tenants.html)
+- [Configure Ferrosa Memory](productdocs/memory/configuration.html)
+- [Look after your installation](productdocs/memory/operate.html)
 
 ## Forge Docs
 

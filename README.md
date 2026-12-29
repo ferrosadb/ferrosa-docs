@@ -17,9 +17,9 @@ now 301-redirects here, preserving paths.
 
 - Home page: <https://ferrosadb.github.io/ferrosa-docs/>
 - Database docs: <https://ferrosadb.github.io/ferrosa-docs/productdocs/database/getting-started.html>
+- Memory docs: <https://ferrosadb.github.io/ferrosa-docs/productdocs/memory/getting-started.html>
 - Forge docs: <https://ferrosadb.github.io/ferrosa-docs/productdocs/forge/getting-started.html>
 - Database examples: <https://ferrosadb.github.io/ferrosa-docs/database/examples/>
-- Memory: <https://ferrosadb.github.io/ferrosa-docs/ferrosa-memory/>
 
 ## Layout
 
@@ -81,7 +81,7 @@ Notes:
   their name only.
 - The `index.html` in `docs/productdocs/` and in each product's folder is a
   meta-refresh stub onto the first page. They carry no markers and the generator skips them.
-- Pages that moved out of `docs/database/` left redirect stubs behind at their old
+- Pages that moved out of `docs/database/` and `docs/ferrosa-memory/` left redirect stubs behind at their old
   URLs. Those stubs must stay: the generated Asciidoctor examples link to the old
   paths, and that HTML cannot be hand-edited.
 

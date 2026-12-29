@@ -5,8 +5,15 @@
       "slug": "memory",
       "label": "Ferrosa Memory",
       "href": "memory/",
-      "status": "coming-soon",
-      "pages": []
+      "status": "live",
+      "repo": "ferrosadb/ferrosa-memory",
+      "pages": [
+        { "file": "getting-started.html",   "label": "Getting Started" },
+        { "file": "using-memory.html",      "label": "Store, Find &amp; Forget" },
+        { "file": "http-and-tenants.html",  "label": "Terminal &amp; Shared Server" },
+        { "file": "configuration.html",     "label": "Settings &amp; Commands" },
+        { "file": "operate.html",           "label": "Upgrade, Back Up &amp; Fix" }
+      ]
     },
     {
       "slug": "database",

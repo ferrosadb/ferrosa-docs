@@ -200,8 +200,8 @@ Add to your shell profile:
 If you didn't register a service, run manually:
   FERROSA_CONFIG="$CONFIG_DIR/ferrosa.toml" "$BIN_DIR/ferrosa"
 
-For Ferrosa Memory + LLM onboarding, run:
-  curl -fsSL https://www.ferrosa.ai/setup-memory.sh | bash
+To give a coding agent a memory, install Ferrosa Memory:
+  curl -fsSL https://raw.githubusercontent.com/ferrosadb/ferrosa-memory/main/scripts/install.sh | bash
 
-Docs: https://www.ferrosa.ai/database/getting-started.html
+Docs: https://www.ferrosa.ai/productdocs/database/getting-started.html
 EOF

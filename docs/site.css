@@ -1672,6 +1672,9 @@ body:not(.product-page):not(.legacy-doc) footer {
     padding-left: 1rem;
     padding-right: 1rem;
   }
+  /* In a narrow table only code may break inside a word. */
+  .product-page.legacy-doc .forge-content :is(th, td) { overflow-wrap: break-word; }
+  .product-page.legacy-doc .forge-content td code { overflow-wrap: anywhere; }
 }
 
 /* A section's first child does not need its own top margin — the section's

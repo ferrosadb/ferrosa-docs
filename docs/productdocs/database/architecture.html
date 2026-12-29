@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ferrosa Database - Architecture &amp; Advanced Settings</title>
+  <meta name="description" content="How Ferrosa Database stores data, how CQL drivers find its nodes, and the storage, compaction, cluster, index and tracing settings that only some installs need.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ferrosa AI">
+  <meta property="og:url" content="https://www.ferrosa.ai/productdocs/database/architecture.html">
+  <meta property="og:title" content="Ferrosa Database - Architecture &amp; Advanced Settings">
+  <meta property="og:description" content="How Ferrosa Database stores data, how CQL drivers find its nodes, and the storage, compaction, cluster, index and tracing settings that only some installs need.">
+  <meta property="og:image" content="https://www.ferrosa.ai/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ferrosa AI">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ferrosa Database - Architecture &amp; Advanced Settings">
+  <meta name="twitter:description" content="How Ferrosa Database stores data, how CQL drivers find its nodes, and the storage, compaction, cluster, index and tracing settings that only some installs need.">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../productdocs/docs.css">
+  <link rel="stylesheet" href="../../footer.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ferrosa-ds-theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+<header class="docs-header">
+  <div class="docs-header-inner">
+    <button class="sidebar-toggle" type="button" aria-label="Open documentation navigation"
+            aria-expanded="false" aria-controls="docs-nav"><span></span></button>
+    <a class="docs-logo" href="../../" aria-label="Ferrosa AI home"><img class="logo-dark" src="../../logo.svg" alt="Ferrosa AI" width="140" height="42"><img class="logo-light" src="../../logo-light.svg" alt="Ferrosa AI" width="140" height="42"></a>
+    <div class="docs-actions">
+      <!-- docs-print:start --><!-- docs-print:end -->
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch between light and dark theme" title="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="docs-layout">
+
+<!-- docs-sidebar:start -->
+<aside class="docs-sidebar" id="docs-nav">
+  <nav aria-label="Documentation">
+    <ul class="docs-nav">
+      <li class="docs-nav-product">
+        <a class="docs-nav-title is-soon" href="../memory/">Ferrosa Memory <span class="docs-nav-soon">Coming soon</span></a>
+      </li>
+      <li class="docs-nav-product">
+        <span class="docs-nav-title is-current" aria-current="true">Ferrosa Database</span>
+        <ul class="docs-nav-pages">
+          <li><a href="getting-started.html"><span class="n">01</span>Getting Started</a>
+            <ul class="docs-nav-sections">
+              <li><a href="getting-started.html#_what_you_need">What you need</a></li>
+              <li><a href="getting-started.html#install">Install the database</a></li>
+              <li><a href="getting-started.html#_check_that_it_runs">Check that it runs</a></li>
+              <li><a href="getting-started.html#connect">Create a table with CQL</a></li>
+              <li><a href="getting-started.html#_read_the_same_rows_with_sql">Read the same rows with SQL</a></li>
+              <li><a href="getting-started.html#_connect_from_python">Connect from Python</a></li>
+              <li><a href="getting-started.html#_connect_from_node_js">Connect from Node.js</a></li>
+              <li><a href="getting-started.html#config">Know where your files are</a></li>
+              <li><a href="getting-started.html#_restart_stop_and_start">Restart, stop and start</a></li>
+              <li><a href="getting-started.html#next">What next</a></li>
+            </ul>
+          </li>
+          <li><a href="operate.html"><span class="n">02</span>Upgrade, Back Up &amp; Fix</a>
+            <ul class="docs-nav-sections">
+              <li><a href="operate.html#_upgrade">Upgrade</a></li>
+              <li><a href="operate.html#_back_up">Back up</a></li>
+              <li><a href="operate.html#_restore">Restore</a></li>
+              <li><a href="operate.html#_troubleshooting">Troubleshooting</a></li>
+              <li><a href="operate.html#_change_the_default_passwords">Change the default passwords</a></li>
+              <li><a href="operate.html#_uninstall">Uninstall</a></li>
+            </ul>
+          </li>
+          <li><a href="reference.html"><span class="n">03</span>Settings &amp; Commands</a>
+            <ul class="docs-nav-sections">
+              <li><a href="reference.html#_ports">Ports</a></li>
+              <li><a href="reference.html#_change_a_setting">Change a setting</a></li>
+              <li><a href="reference.html#_settings">Settings</a></li>
+              <li><a href="reference.html#_ferrosa_ctl">ferrosa-ctl</a></li>
+              <li><a href="reference.html#_metrics">Metrics</a></li>
+            </ul>
+          </li>
+          <li><a href="cql-compatibility.html"><span class="n">04</span>CQL Reference</a>
+            <ul class="docs-nav-sections">
+              <li><a href="cql-compatibility.html#protocol">Protocol</a></li>
+              <li><a href="cql-compatibility.html#types">Data Types</a></li>
+              <li><a href="cql-compatibility.html#ddl">DDL Statements</a></li>
+              <li><a href="cql-compatibility.html#dml">DML Statements</a></li>
+              <li><a href="cql-compatibility.html#auth-roles">Auth &amp; Roles</a></li>
+              <li><a href="cql-compatibility.html#system">System Keyspaces</a></li>
+              <li><a href="cql-compatibility.html#indexes">Secondary Indexes</a></li>
+              <li><a href="cql-compatibility.html#transactions">Transactions (Accord)</a></li>
+              <li><a href="cql-compatibility.html#subscribe">SUBSCRIBE Extension</a></li>
+              <li><a href="cql-compatibility.html#graph">Graph Queries</a></li>
+              <li><a href="cql-compatibility.html#not-yet">Not Yet Supported</a></li>
+              <li><a href="cql-compatibility.html#behavioral-differences">Behavioral Differences</a></li>
+            </ul>
+          </li>
+          <li><a href="postgres.html"><span class="n">05</span>SQL Reference</a>
+            <ul class="docs-nav-sections">
+              <li><a href="postgres.html#protocol">Connect with psql</a></li>
+              <li><a href="postgres.html#select">Query a table</a></li>
+              <li><a href="postgres.html#dml">Insert or update a row</a></li>
+              <li><a href="postgres.html#copy">Load a CSV file</a></li>
+              <li><a href="postgres.html#transactions">Transactions</a></li>
+              <li><a href="postgres.html#not-yet">Compatibility limits</a></li>
+              <li><a href="postgres.html#testing">Differential testing</a></li>
+            </ul>
+          </li>
+          <li><a href="cypher.html"><span class="n">06</span>Graph Reference</a>
+            <ul class="docs-nav-sections">
+              <li><a href="cypher.html#overview">Overview</a></li>
+              <li><a href="cypher.html#http-api">HTTP API</a></li>
+              <li><a href="cypher.html#schema-setup">Schema Setup</a></li>
+              <li><a href="cypher.html#match">MATCH</a></li>
+              <li><a href="cypher.html#node-patterns">Node Patterns</a></li>
+              <li><a href="cypher.html#relationship-patterns">Relationship Patterns</a></li>
+              <li><a href="cypher.html#where">WHERE Clause</a></li>
+              <li><a href="cypher.html#return">RETURN Clause</a></li>
+              <li><a href="cypher.html#create-set-delete">CREATE, SET, DELETE</a></li>
+              <li><a href="cypher.html#subscribe">SUBSCRIBE</a></li>
+              <li><a href="cypher.html#resource-limits">Resource Limits</a></li>
+              <li><a href="cypher.html#adjacency-index">Adjacency Index</a></li>
+              <li><a href="cypher.html#drivers">Drivers &amp; Integration</a></li>
+              <li><a href="cypher.html#not-yet">Not Yet Supported</a></li>
+            </ul>
+          </li>
+          <li><a href="sparql.html"><span class="n">07</span>SPARQL 1.1 Reference</a></li>
+          <li><a href="vector-indexes.html"><span class="n">08</span>Vector Indexes</a>
+            <ul class="docs-nav-sections">
+              <li><a href="vector-indexes.html#strategies">Index strategies</a></li>
+              <li><a href="vector-indexes.html#quantization">Quantization &amp; staged rerank</a></li>
+              <li><a href="vector-indexes.html#cql">CQL reference</a></li>
+              <li><a href="vector-indexes.html#evaluation">Evaluation: HNSW vs HVQ</a></li>
+              <li><a href="vector-indexes.html#example">Runnable example</a></li>
+            </ul>
+          </li>
+          <li><a href="../../database/examples/"><span class="n">09</span>Tutorials &amp; Examples <span class="ext">&#8599;</span></a>
+            <ul class="docs-nav-sections">
+              <li><a href="../../database/examples/cluster-setup.html">3-Node Cluster Setup</a></li>
+              <li><a href="../../database/examples/cluster-scaling.html">Cluster Scaling: Development to Production</a></li>
+              <li><a href="../../database/examples/postgres.html">Nine SQL Examples</a></li>
+              <li><a href="../../database/examples/sql-cql-search.html">One Reading Across SQL, CQL and Search</a></li>
+              <li><a href="../../database/examples/search.html">Search Setup</a></li>
+              <li><a href="../../database/examples/search-recipes.html">Recipe Search</a></li>
+              <li><a href="../../database/examples/search-transactions.html">Account History</a></li>
+              <li><a href="../../database/examples/search-datasets.html">Public Datasets</a></li>
+              <li><a href="../../database/examples/search-logs.html">Log Analysis</a></li>
+              <li><a href="../../database/examples/search-audit.html">Audit Events</a></li>
+              <li><a href="../../database/examples/search-dashboards.html">Dashboard Queries</a></li>
+              <li><a href="../../database/examples/iot-sensor-data.html">IoT Sensor Data</a></li>
+              <li><a href="../../database/examples/time-series-analytics.html">Real-Time Analytics</a></li>
+              <li><a href="../../database/examples/timeseries-rrd.html">RRD Time-Series Aggregation</a></li>
+              <li><a href="../../database/examples/advanced-aggregation.html">Advanced Aggregation</a></li>
+              <li><a href="../../database/examples/ecommerce.html">E-Commerce</a></li>
+              <li><a href="../../database/examples/messaging-chat.html">Messaging &amp; Chat</a></li>
+              <li><a href="../../database/examples/fraud-detection.html">Fraud Detection</a></li>
+              <li><a href="../../database/examples/cybersecurity.html">Cybersecurity Monitoring</a></li>
+              <li><a href="../../database/examples/healthcare.html">Healthcare Records</a></li>
+              <li><a href="../../database/examples/content-personalization.html">Content Personalization</a></li>
+              <li><a href="../../database/examples/telecom.html">Telecommunications</a></li>
+              <li><a href="../../database/examples/gaming-leaderboards.html">Gaming Leaderboards</a></li>
+              <li><a href="../../database/examples/vector-indexes.html">Vector Indexes: HNSW and HVQ</a></li>
+              <li><a href="../../database/examples/arrow-flight.html">Arrow Flight Query Endpoint</a></li>
+              <li><a href="../../database/examples/scholarly-search.html">Multi-Model Scholarly Search</a></li>
+              <li><a href="../../database/examples/threat-hunting.html">Multi-Model Threat Hunting</a></li>
+              <li><a href="../../database/examples/graph-joins.html">Graph Joins &amp; Traversals</a></li>
+              <li><a href="../../database/examples/knowledge-graph.html">Research Knowledge Graph</a></li>
+              <li><a href="../../database/examples/cql-comprehensive.html">CQL Comprehensive Compatibility</a></li>
+            </ul>
+          </li>
+          <li><a href="clustering.html"><span class="n">10</span>3-Node Cluster Setup</a>
+            <ul class="docs-nav-sections">
+              <li><a href="clustering.html#prerequisites">Prerequisites</a></li>
+              <li><a href="clustering.html#architecture">How 3-node clustering works</a></li>
+              <li><a href="clustering.html#per-node-config">Per-node configuration</a></li>
+              <li><a href="clustering.html#formation">Formation procedure</a></li>
+              <li><a href="clustering.html#verify">Verification</a></li>
+              <li><a href="clustering.html#cold-start">Expected cold-start behavior</a></li>
+              <li><a href="clustering.html#readiness-probe">Readiness probe reference</a></li>
+              <li><a href="clustering.html#docker-compose">Docker Compose quickstart</a></li>
+              <li><a href="clustering.html#troubleshooting">Troubleshooting</a></li>
+              <li><a href="clustering.html#next">Next steps</a></li>
+            </ul>
+          </li>
+          <li><a href="architecture.html" aria-current="page"><span class="n">11</span>Architecture &amp; Advanced</a>
+            <ul class="docs-nav-sections">
+              <li><a href="#parts">What the Database Is Made Of</a></li>
+              <li><a href="#storage">How Data Is Stored</a></li>
+              <li><a href="#compaction">Compaction</a></li>
+              <li><a href="#drivers">How Drivers Find the Nodes</a></li>
+              <li><a href="#cluster">Clusters</a></li>
+              <li><a href="#indexes">Remote Index Builders</a></li>
+              <li><a href="#telemetry">Tracing and Debugging</a></li>
+              <li><a href="#trademarks">Trademarks</a></li>
+            </ul>
+          </li>
+          <li><a href="migration.html"><span class="n">12</span>Migration Guide</a>
+            <ul class="docs-nav-sections">
+              <li><a href="migration.html#overview">Migration Overview</a></li>
+              <li><a href="migration.html#compatibility">What's Compatible</a></li>
+              <li><a href="migration.html#steps">Step-by-Step Migration</a></li>
+              <li><a href="migration.html#sstable">SSTable Import</a></li>
+              <li><a href="migration.html#dual-read">Dual-Read Verification</a></li>
+              <li><a href="migration.html#s3">S3 Storage Setup</a></li>
+              <li><a href="migration.html#differences">Migration Differences</a></li>
+              <li><a href="migration.html#lwt-migration">LWT &amp; Transaction Migration</a></li>
+              <li><a href="migration.html#rollback">Rollback Plan</a></li>
+            </ul>
+          </li>
+          <li><a href="releases.html"><span class="n">13</span>Releases</a></li>
+        </ul>
+      </li>
+      <li class="docs-nav-product">
+        <a class="docs-nav-title" href="../forge/getting-started.html">Ferrosa Forge</a>
+      </li>
+    </ul>
+  </nav>
+</aside>
+<script>
+(function () {
+  var toggle = document.querySelector('.sidebar-toggle');
+  var nav = document.getElementById('docs-nav');
+  if (!toggle || !nav) return;
+  function close() {
+    document.body.classList.remove('nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+  toggle.addEventListener('click', function () {
+    var open = document.body.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', function (e) {
+    if (e.target.closest('a')) close();
+  });
+  document.addEventListener('click', function (e) {
+    if (!document.body.classList.contains('nav-open')) return;
+    if (nav.contains(e.target) || toggle.contains(e.target)) return;
+    close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') close();
+  });
+  // Every chapter is expanded, so the rail is taller than the viewport and the
+  // page you are on can start out scrolled past. Bring it into view inside the
+  // rail only — never scrollIntoView, which would move the page as well.
+  // On DOMContentLoaded, not requestAnimationFrame: this script runs mid-parse,
+  // and at the first frame the rail is not yet scrollable, so the assignment
+  // clamps to 0 and nothing moves.
+  function revealCurrent() {
+    var here = nav.querySelector('[aria-current="page"]');
+    if (!here) return;
+    var top = here.offsetTop - nav.clientHeight / 3;
+    if (top > 0) nav.scrollTop = top;
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', revealCurrent);
+  } else {
+    revealCurrent();
+  }
+})();
+</script>
+<!-- docs-sidebar:end -->
+
+<div class="container">
+
+  <h1>Architecture &amp; <span>Advanced Settings</span></h1>
+  <p class="subtitle">How Ferrosa Database stores data, how drivers find its nodes, and the settings that only some installs need. You need nothing on this page to <a href="getting-started.html">get started</a>.</p>
+
+  <h2 id="parts">What the Database Is Made Of</h2>
+  <p>Ferrosa is one program. These are the parts that its Rust workspace is split into.</p>
+  <table>
+    <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>ferrosa-cql</td><td>Reads the CQL protocol and runs CQL statements</td></tr>
+      <tr><td>ferrosa-postgres</td><td>Reads the PostgreSQL protocol and runs SQL statements</td></tr>
+      <tr><td>ferrosa-graph, ferrosa-sparql</td><td>Answer Cypher and SPARQL queries</td></tr>
+      <tr><td>ferrosa-search</td><td>Answers the search API on the graph HTTP port</td></tr>
+      <tr><td>ferrosa-schema</td><td>Keeps the tables, types, functions, users and permissions</td></tr>
+      <tr><td>ferrosa-storage</td><td>Keeps the commit log, the tables in memory, compaction, uploads and the local cache</td></tr>
+      <tr><td>ferrosa-sstable</td><td>Reads and writes the data files</td></tr>
+      <tr><td>ferrosa-index</td><td>Builds and reads secondary, phonetic and vector indexes</td></tr>
+      <tr><td>ferrosa-udf</td><td>Runs user-defined functions in WebAssembly</td></tr>
+      <tr><td>ferrosa-net, ferrosa-cluster</td><td>Connect the nodes, agree on changes with Raft, and spread the data</td></tr>
+      <tr><td>ferrosa-ctl</td><td>The administration tool</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="storage">How Data Is Stored</h2>
+  <ol>
+    <li>A write goes into the commit log and into a table in memory.</li>
+    <li>A flush writes that table into a data file on the local disk.</li>
+    <li>Compaction merges data files. The result replaces the files it was made from.</li>
+    <li>With an object store, each data file is uploaded. The local disk is then a cache.</li>
+  </ol>
+  <p>The schema is saved with the data, so a restart or an upgrade needs no <code>CREATE</code> statements again.</p>
+
+  <h3>Keep data on one computer</h3>
+  <p>A default install keeps everything in its data folder. You can also give it a local folder that works as an object store, so that snapshots work without S3. Set the key <code>local_path</code> in the section <code>[s3]</code> of <code>ferrosa.toml</code>, or this variable.</p>
+  <pre>FERROSA_LOCAL_STORE_PATH=~/.ferrosa/objectstore</pre>
+
+  <h3>When the object store cannot be reached</h3>
+  <p>Reads and writes go on with the local disk. Uploads are tried again until they work.</p>
+  <div class="warning">
+    <strong>Possible data loss:</strong> what you write during such an outage is only on the local disk until the next upload. If you lose the disk before that, you lose those writes. Watch the upload queue in <code>/metrics</code>.
+  </div>
+
+  <h3>Storage settings</h3>
+  <p>The <a href="reference.html#_files_and_memory">reference</a> lists the settings that most installs need. These are the others.</p>
+  <table>
+    <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>FERROSA_FLUSH_MAX_AGE_SECS</code></td><td><code>30</code></td><td>Writes a table in memory to disk after this time, even if it is small</td></tr>
+      <tr><td><code>FERROSA_WRITE_VERIFY</code></td><td><code>true</code></td><td>Checks each new data file before it is used</td></tr>
+      <tr><td><code>FERROSA_S3_UPLOAD_QUEUE_DEPTH</code></td><td><code>16</code></td><td>Uploads that may wait before writes slow down</td></tr>
+      <tr><td><code>FERROSA_ARCHIVE_POLL_INTERVAL_SECS</code></td><td><code>5</code></td><td>Seconds between checks for commit log files to archive</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Restore</h3>
+  <p><a href="operate.html#_restore">Back up and restore</a> has the steps. The database writes <code>.restore-applied</code> into its data folder after a restore from a snapshot, so a later restart does not repeat it. To restore the same snapshot again, delete that file first.</p>
+
+  <h2 id="compaction">Compaction</h2>
+  <p>The default is size-tiered compaction, which merges files of similar size.</p>
+  <table>
+    <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>FERROSA_COMPACTION_MIN_THRESHOLD</code></td><td><code>4</code></td><td>Data files of similar size that start a compaction</td></tr>
+      <tr><td><code>FERROSA_COMPACTION_MAX_THRESHOLD</code></td><td><code>32</code></td><td>Most data files in one compaction</td></tr>
+      <tr><td><code>FERROSA_COMPACTION_BUCKET_LOW</code></td><td><code>0.5</code></td><td>Smallest size, compared with the average, that still counts as similar</td></tr>
+      <tr><td><code>FERROSA_COMPACTION_BUCKET_HIGH</code></td><td><code>1.5</code></td><td>Largest size, compared with the average, that still counts as similar</td></tr>
+    </tbody>
+  </table>
+  <p>A table can use the unified strategy instead.</p>
+  <pre><span class="kw">CREATE TABLE</span> shop.events (id <span class="kw">uuid PRIMARY KEY</span>, data <span class="kw">text</span>)
+  <span class="kw">WITH</span> compaction = {
+    <span class="str">'class'</span>: <span class="str">'UnifiedCompactionStrategy'</span>,
+    <span class="str">'fan_factor'</span>: <span class="str">'4'</span>
+  };</pre>
+  <table>
+    <thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>fan_factor</code></td><td><code>4</code></td><td>Files on one level that start a compaction. A low number reads faster, a high number writes less. The smallest is 2</td></tr>
+      <tr><td><code>min_sstable_size</code></td><td><code>104857600</code></td><td>Smallest file size, in bytes, that the levels are computed from</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="drivers">How Drivers Find the Nodes</h2>
+  <p>A CQL driver connects to one address that you give it. After the login it reads <code>system.local</code>, <code>system.peers</code> and <code>system.peers_v2</code>, and connects to the addresses that it finds there.</p>
+  <p>If a driver logs in and then waits, the addresses in those tables are wrong for it. Correct them on the server. No driver setting changes them.</p>
+
+  <h3>Clients inside and outside a container network</h3>
+  <p>Each node can give out two addresses. <code>FERROSA_CQL_BROADCAST</code> is the one for clients outside. <code>FERROSA_INTERNODE_BROADCAST</code> is the one for the other nodes, and for clients whose address is in <code>FERROSA_CQL_INTERNAL_CLIENT_CIDRS</code>.</p>
+  <pre>FERROSA_CQL_BIND=0.0.0.0:9042
+FERROSA_CQL_BROADCAST=127.0.0.1:19042
+FERROSA_INTERNODE_BROADCAST=10.89.1.48:17000
+FERROSA_CQL_INTERNAL_CLIENT_CIDRS=10.89.0.0/16</pre>
+  <p>Here a driver on the host uses <code>127.0.0.1:19042</code>, and a client in the container network uses <code>10.89.1.48:9042</code>.</p>
+  <p>A DNS name with two answers does not replace this, because the tables hold IP addresses.</p>
+
+  <h2 id="cluster">Clusters</h2>
+  <div class="note">
+    <strong>Developer preview:</strong> clusters of several nodes are still being tested. Try failures with your own workload before you rely on one.
+  </div>
+  <p><a href="clustering.html">3-Node Cluster Setup</a> shows how to start one. The nodes agree on changes to the cluster with Raft. Each request chooses how many copies must answer.</p>
+  <ul>
+    <li>When one of three nodes is down, requests that need all copies fail. The others go on.</li>
+    <li>A node that was down learns the schema changes that it missed when it comes back.</li>
+    <li>After you lose a node for good, spread the data again with <code>ferrosa-ctl</code>. The <a href="reference.html#_work_with_a_cluster">reference</a> lists its commands.</li>
+  </ul>
+  <h3>Cluster settings</h3>
+  <p>These add to the <a href="reference.html#_clusters">cluster settings in the reference</a>.</p>
+  <table>
+    <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>FERROSA_CQL_BROADCAST</code></td><td>none</td><td>Address that CQL clients are told to use. Without it they get the bind address</td></tr>
+      <tr><td><code>FERROSA_CQL_INTERNAL_CLIENT_CIDRS</code></td><td>none</td><td>Networks whose clients get the internal addresses instead, separated by commas</td></tr>
+      <tr><td><code>FERROSA_INTERNODE_TLS_CERT</code></td><td>none</td><td>Certificate file for connections between nodes</td></tr>
+      <tr><td><code>FERROSA_INTERNODE_TLS_KEY</code></td><td>none</td><td>Private key file for that certificate</td></tr>
+      <tr><td><code>FERROSA_INTERNODE_TLS_CA</code></td><td>none</td><td>Certificate authority that nodes use to check each other</td></tr>
+      <tr><td><code>FERROSA_INTERNODE_REQUIRE_TLS</code></td><td><code>false</code></td><td>Refuses to start if nodes would talk without TLS</td></tr>
+      <tr><td><code>FERROSA_DEFAULT_CL</code></td><td><code>QUORUM</code></td><td>Consistency level for requests that do not name one</td></tr>
+      <tr><td><code>FERROSA_AUTO_JOIN</code></td><td><code>true</code></td><td>Joins the cluster when the node starts</td></tr>
+      <tr><td><code>FERROSA_HINTED_HANDOFF_DIR</code></td><td><code>data/hints</code></td><td>Folder for writes that wait for a node that is down</td></tr>
+      <tr><td><code>FERROSA_HINTED_HANDOFF_MAX_MB</code></td><td><code>1024</code></td><td>Most disk space for those writes, for each node</td></tr>
+      <tr><td><code>FERROSA_NODE_ROLE</code></td><td><code>both</code></td><td><code>data</code>, <code>indexer</code> or <code>both</code></td></tr>
+      <tr><td><code>FERROSA_HEARTBEAT_INTERVAL_MS</code></td><td><code>500</code></td><td>Milliseconds between heartbeats</td></tr>
+      <tr><td><code>FERROSA_HEARTBEAT_TIMEOUT_MS</code></td><td><code>1500</code></td><td>Milliseconds without a heartbeat before a node counts as down</td></tr>
+      <tr><td><code>FERROSA_HANDSHAKE_TIMEOUT_SECS</code></td><td><code>5</code></td><td>Time limit for the handshake between nodes</td></tr>
+      <tr><td><code>FERROSA_MAX_INTERNODE_CONNECTIONS</code></td><td><code>512</code></td><td>Most connections from other nodes</td></tr>
+      <tr><td><code>FERROSA_MAX_FRAME_BODY_SIZE</code></td><td><code>268435456</code></td><td>Largest message between nodes, in bytes</td></tr>
+      <tr><td><code>FERROSA_MAX_STREAMS_PER_LANE</code></td><td><code>128</code></td><td>Most requests at one time on one connection between nodes</td></tr>
+      <tr><td><code>FERROSA_RAFT_HEARTBEAT_MS</code></td><td><code>300</code></td><td>Milliseconds between heartbeats of the Raft leader</td></tr>
+      <tr><td><code>FERROSA_RAFT_ELECTION_MIN_MS</code></td><td><code>3000</code></td><td>Shortest wait before a node starts a Raft election</td></tr>
+      <tr><td><code>FERROSA_RAFT_ELECTION_MAX_MS</code></td><td><code>6000</code></td><td>Longest wait before a node starts a Raft election</td></tr>
+      <tr><td><code>FERROSA_CLOCK_MAX_SKEW_SECS</code></td><td><code>5</code></td><td>Largest clock difference that transactions accept</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="indexes">Remote Index Builders</h2>
+  <p>A node builds its own indexes. A large cluster can give this work to separate builders.</p>
+  <table>
+    <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>FERROSA_INDEX_BACKEND</code></td><td><code>local</code></td><td>Where secondary indexes are built: <code>local</code>, <code>remote</code> or <code>off</code></td></tr>
+      <tr><td><code>FERROSA_INDEX_SIDECAR_ENDPOINTS</code></td><td>none</td><td>Addresses of the remote index builders, separated by commas</td></tr>
+      <tr><td><code>FERROSA_INDEX_SIDECAR_TIMEOUT_MS</code></td><td><code>30000</code></td><td>Time limit for one request to a builder</td></tr>
+      <tr><td><code>FERROSA_INDEX_SIDECAR_MAX_RETRIES</code></td><td><code>2</code></td><td>Retries for each builder</td></tr>
+      <tr><td><code>FERROSA_INDEX_CB_THRESHOLD</code></td><td><code>5</code></td><td>Failures before the database stops asking a builder for a while</td></tr>
+      <tr><td><code>FERROSA_INDEX_CB_RECOVERY_MS</code></td><td><code>60000</code></td><td>Length of that pause</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="telemetry">Tracing and Debugging</h2>
+  <table>
+    <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>FERROSA_TELEMETRY_ENABLED</code></td><td><code>false</code></td><td>Records a sample of the internal tracing spans</td></tr>
+      <tr><td><code>FERROSA_TELEMETRY_SAMPLE_RATE</code></td><td><code>0.01</code></td><td>Part of the spans to record</td></tr>
+      <tr><td><code>FERROSA_DEBUG_AUTH_TOKEN</code></td><td>none</td><td>Token that the debug endpoints ask for. Without it they refuse every request</td></tr>
+      <tr><td><code>FERROSA_DEBUG_IP_WHITELIST</code></td><td>none</td><td>Addresses that may use the debug endpoints. Without it, any address with the token may</td></tr>
+      <tr><td><code>FERROSA_AUTH_WARN</code></td><td><code>false</code></td><td>Logs a refused permission as a warning and allows the request. Use it to test new rights</td></tr>
+    </tbody>
+  </table>
+  <p><code>RUST_LOG</code> sets how much the server logs, for example <code>info</code>, <code>debug</code> or <code>ferrosa_cql=trace</code>.</p>
+
+  <h2 id="trademarks">Trademarks</h2>
+  <p>Ferrosa is independent of the projects and companies listed here. References describe protocols, clients and comparison tests. They imply no endorsement.</p>
+  <ul>
+    <li>Apache, Apache Cassandra and Cassandra are trademarks of the Apache Software Foundation.</li>
+    <li>Elasticsearch is a trademark of elasticsearch B.V., registered in the U.S. and in other countries.</li>
+    <li>Neo4j and Cypher are registered trademarks of Neo4j, Inc. or its subsidiaries in the United States and other countries.</li>
+    <li>Postgres and PostgreSQL are registered trademarks of the PostgreSQL Community Association of Canada.</li>
+  </ul>
+
+<!-- docs-prevnext:start -->
+<nav class="docs-prevnext" aria-label="Chapter navigation">
+  <a class="docs-prev" rel="prev" href="clustering.html"><span class="dir">&#8592; Previous</span><span class="lbl">3-Node Cluster Setup</span></a>
+  <a class="docs-next" rel="next" href="migration.html"><span class="dir">Next &#8594;</span><span class="lbl">Migration Guide</span></a>
+</nav>
+<!-- docs-prevnext:end -->
+
+</div>
+
+</div><!-- /docs-layout -->
+
+<footer class="ff">
+  <div class="ff-inner">
+    <div class="ff-left">
+      <a class="ff-brand" href="../../" aria-label="Ferrosa AI home"><img class="logo-dark" src="../../logo.svg" alt="Ferrosa AI" width="140" height="42"><img class="logo-light" src="../../logo-light.svg" alt="Ferrosa AI" width="140" height="42"></a>
+      <p class="ff-tagline">Put your AI agents to work on your own terms.</p>
+      <div class="social-links">
+      <a class="social-link" href="https://www.linkedin.com/company/ferrosainc/" target="_blank" rel="noopener noreferrer" aria-label="Ferrosa on LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
+      </a>
+      <a class="social-link" href="https://github.com/ferrosadb" target="_blank" rel="noopener noreferrer" aria-label="Ferrosa on GitHub">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+      <a class="social-link" href="https://discord.gg/he2uw2Vpgy" target="_blank" rel="noopener noreferrer" aria-label="Ferrosa on Discord">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.056c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>
+      </a>
+    </div>
+    </div>
+    <nav class="ff-cols" aria-label="Footer">
+      <div class="ff-col"><h3>Platform</h3><a href="../../forge/">Ferrosa Forge</a><a href="../../ferrosa-memory/">Ferrosa Memory</a><a href="../../database/">Ferrosa Database</a></div>
+      <div class="ff-col"><h3>Resources</h3><a href="../../productdocs/">Docs</a><a href="../../support/">Support</a><a href="../../privacy/">Privacy Policy</a></div>
+      <div class="ff-col"><h3>Company</h3><a href="../../about.html">About Us</a><a href="../../contact.html">Contact Us</a></div>
+    </nav>
+    <div class="ff-bottom">
+      <div class="ff-legal">&copy; 2026 Ferrosa, Inc. All rights reserved. <a href="../database/architecture.html#trademarks">Trademarks</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Theme toggle. The button only ever writes an EXPLICIT choice; leaving it alone
+// keeps the page following the host computer, which is what the CSS defaults to.
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) { return; }
+  function current() {
+    var set = root.getAttribute('data-theme');
+    if (set === 'light' || set === 'dark') { return set; }
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  function sync() { btn.setAttribute('aria-pressed', String(current() === 'dark')); }
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('ferrosa-ds-theme', next); } catch (e) {}
+    sync();
+  });
+  // Follow the OS live while no explicit choice is stored.
+  try {
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
+      if (!root.getAttribute('data-theme')) { sync(); }
+    });
+  } catch (e) {}
+  sync();
+})();
+</script>
+</body>
+</html>

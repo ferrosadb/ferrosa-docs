@@ -1,5 +1,5 @@
 {
-  "_comment": "Source of truth for the documentation sidebar, prev/next links and print page. Edit this, then run scripts/build-docs-nav.py. CI fails if the generated HTML drifts from this file. Labels are each page's own <h1>.",
+  "_comment": "Source of truth for the documentation sidebar, prev/next links and print page. Edit this, then run scripts/build-docs-nav.py. CI fails if the generated HTML drifts from this file. A label is a short form of the page's own <h1>.",
   "products": [
     {
       "slug": "memory",
@@ -16,6 +16,8 @@
       "repo": "ferrosadb/ferrosa",
       "pages": [
         { "file": "getting-started.html",   "label": "Getting Started" },
+        { "file": "operate.html",           "label": "Upgrade, Back Up &amp; Fix" },
+        { "file": "reference.html",         "label": "Settings &amp; Commands" },
         { "file": "cql-compatibility.html", "label": "CQL Reference" },
         { "file": "postgres.html",          "label": "SQL Reference" },
         { "file": "cypher.html",            "label": "Graph Reference" },
@@ -23,6 +25,7 @@
         { "file": "vector-indexes.html",    "label": "Vector Indexes" },
         { "file": "../../database/examples/", "label": "Tutorials &amp; Examples", "external": true, "tutorial_index": true },
         { "file": "clustering.html",        "label": "3-Node Cluster Setup" },
+        { "file": "architecture.html",      "label": "Architecture &amp; Advanced" },
         { "file": "migration.html",         "label": "Migration Guide" },
         { "file": "releases.html",          "label": "Releases" }
       ]
@@ -31,8 +34,16 @@
       "slug": "forge",
       "label": "Ferrosa Forge",
       "href": "forge/",
-      "status": "coming-soon",
-      "pages": []
+      "status": "live",
+      "repo": "ferrosadb/forge",
+      "pages": [
+        { "file": "getting-started.html",   "label": "Getting Started" },
+        { "file": "everyday-tools.html",    "label": "Run, Search &amp; Check Code" },
+        { "file": "task-board.html",        "label": "Checklists &amp; Task Board" },
+        { "file": "code-index.html",        "label": "Code Index" },
+        { "file": "operate.html",           "label": "Upgrade, Remove &amp; Fix" },
+        { "file": "reference.html",         "label": "Commands &amp; Tools" }
+      ]
     }
   ]
 }

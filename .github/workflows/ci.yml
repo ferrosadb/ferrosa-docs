@@ -23,6 +23,18 @@ jobs:
       - name: Guard tests
         run: bash tests/test_guard_public_names.sh
 
+  # The tutorials are copies. This fails until the product repository has merged
+  # them, so a page cannot be published before its tested source is.
+  tutorial-sources:
+    name: Tutorials match the product repositories
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare with the recorded commits
+        run: scripts/sync-from-repo.sh --check
+
   docs:
     name: Docs
     runs-on: ubuntu-latest
@@ -64,20 +76,36 @@ jobs:
       - name: Verify the 124 rendered Search requests
         run: python3 scripts/check-search-examples.py tested-ferrosa/examples/search
 
-      # The docs sidebar, prev/next links and print view are generated into the
-      # pages from docs/productdocs/nav.json. Same contract as the Asciidoctor
-      # check above: regenerate, then fail if the committed HTML has drifted.
-      - name: Rebuild docs navigation
-        run: python3 scripts/build-docs-nav.py
-
-      - name: Check docs navigation is in sync
+      # The tutorial pages are rendered from sources/, then the sidebar and the
+      # prev/next links are written into every page from nav.json. Same contract
+      # as above: regenerate, then fail if the committed HTML has drifted.
+      - name: Render the tutorials and the navigation
         run: |
-          if ! git diff --quiet -- docs/productdocs/; then
-            echo "::error::Docs navigation is out of date. Run python3 scripts/build-docs-nav.py and commit docs/productdocs/."
+          python3 scripts/generate-product-docs.py
+          python3 scripts/build-docs-nav.py
+
+      - name: Check the product docs are in sync
+        run: |
+          if [ -n "$(git status --porcelain -- docs/productdocs/)" ]; then
+            echo "::error::The product docs are out of date. Run scripts/generate-product-docs.py and scripts/build-docs-nav.py, and commit docs/productdocs/."
+            git status --short -- docs/productdocs/
             git diff -- docs/productdocs/ | head -120
             exit 1
           fi
-          echo "Docs navigation is in sync with nav.json."
+          echo "The product docs are in sync with sources/ and nav.json."
+
+      # Every product repository tests its pages with the same checker.
+      - name: The checker is the same everywhere
+        run: |
+          python3 scripts/docs/test_doc_blocks.py
+          for copy in sources/*/doc_blocks.sha256; do
+            diff "$copy" scripts/docs/doc_blocks.sha256
+          done
+
+      - name: Test the site scripts
+        run: |
+          bash tests/test_memory_installers.sh
+          python3 tests/test_check_site.py
 
       - name: Parse HTML and check local links
         run: scripts/check-site.py
@@ -114,7 +142,7 @@ jobs:
             exit 1
           }
           (cd docs && python3 -m http.server 8779 >/dev/null 2>&1 &)
-          for i in $(seq 1 20); do
+          for _ in $(seq 1 20); do
             curl -sf -o /dev/null http://127.0.0.1:8779/index.html && break
             sleep 0.5
           done

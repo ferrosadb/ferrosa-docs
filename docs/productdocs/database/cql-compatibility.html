@@ -60,20 +60,38 @@
         <ul class="docs-nav-pages">
           <li><a href="getting-started.html"><span class="n">01</span>Getting Started</a>
             <ul class="docs-nav-sections">
-              <li><a href="getting-started.html#install">Installation</a></li>
-              <li><a href="getting-started.html#run">Run Ferrosa</a></li>
-              <li><a href="getting-started.html#search">Search HTTP API</a></li>
-              <li><a href="getting-started.html#connect">Connect a CQL Driver</a></li>
-              <li><a href="getting-started.html#config">Configuration Reference</a></li>
-              <li><a href="getting-started.html#cli">CLI Tools</a></li>
-              <li><a href="getting-started.html#architecture">Architecture Overview</a></li>
-              <li><a href="getting-started.html#operational-notes">Operational Notes</a></li>
-              <li><a href="getting-started.html#faq">Cluster FAQ</a></li>
-              <li><a href="getting-started.html#trademarks">Trademarks</a></li>
-              <li><a href="getting-started.html#next">What's Next</a></li>
+              <li><a href="getting-started.html#_what_you_need">What you need</a></li>
+              <li><a href="getting-started.html#install">Install the database</a></li>
+              <li><a href="getting-started.html#_check_that_it_runs">Check that it runs</a></li>
+              <li><a href="getting-started.html#connect">Create a table with CQL</a></li>
+              <li><a href="getting-started.html#_read_the_same_rows_with_sql">Read the same rows with SQL</a></li>
+              <li><a href="getting-started.html#_connect_from_python">Connect from Python</a></li>
+              <li><a href="getting-started.html#_connect_from_node_js">Connect from Node.js</a></li>
+              <li><a href="getting-started.html#config">Know where your files are</a></li>
+              <li><a href="getting-started.html#_restart_stop_and_start">Restart, stop and start</a></li>
+              <li><a href="getting-started.html#next">What next</a></li>
             </ul>
           </li>
-          <li><a href="cql-compatibility.html" aria-current="page"><span class="n">02</span>CQL Reference</a>
+          <li><a href="operate.html"><span class="n">02</span>Upgrade, Back Up &amp; Fix</a>
+            <ul class="docs-nav-sections">
+              <li><a href="operate.html#_upgrade">Upgrade</a></li>
+              <li><a href="operate.html#_back_up">Back up</a></li>
+              <li><a href="operate.html#_restore">Restore</a></li>
+              <li><a href="operate.html#_troubleshooting">Troubleshooting</a></li>
+              <li><a href="operate.html#_change_the_default_passwords">Change the default passwords</a></li>
+              <li><a href="operate.html#_uninstall">Uninstall</a></li>
+            </ul>
+          </li>
+          <li><a href="reference.html"><span class="n">03</span>Settings &amp; Commands</a>
+            <ul class="docs-nav-sections">
+              <li><a href="reference.html#_ports">Ports</a></li>
+              <li><a href="reference.html#_change_a_setting">Change a setting</a></li>
+              <li><a href="reference.html#_settings">Settings</a></li>
+              <li><a href="reference.html#_ferrosa_ctl">ferrosa-ctl</a></li>
+              <li><a href="reference.html#_metrics">Metrics</a></li>
+            </ul>
+          </li>
+          <li><a href="cql-compatibility.html" aria-current="page"><span class="n">04</span>CQL Reference</a>
             <ul class="docs-nav-sections">
               <li><a href="#protocol">Protocol</a></li>
               <li><a href="#types">Data Types</a></li>
@@ -89,7 +107,7 @@
               <li><a href="#behavioral-differences">Behavioral Differences</a></li>
             </ul>
           </li>
-          <li><a href="postgres.html"><span class="n">03</span>SQL Reference</a>
+          <li><a href="postgres.html"><span class="n">05</span>SQL Reference</a>
             <ul class="docs-nav-sections">
               <li><a href="postgres.html#protocol">Connect with psql</a></li>
               <li><a href="postgres.html#select">Query a table</a></li>
@@ -100,7 +118,7 @@
               <li><a href="postgres.html#testing">Differential testing</a></li>
             </ul>
           </li>
-          <li><a href="cypher.html"><span class="n">04</span>Graph Reference</a>
+          <li><a href="cypher.html"><span class="n">06</span>Graph Reference</a>
             <ul class="docs-nav-sections">
               <li><a href="cypher.html#overview">Overview</a></li>
               <li><a href="cypher.html#http-api">HTTP API</a></li>
@@ -118,8 +136,8 @@
               <li><a href="cypher.html#not-yet">Not Yet Supported</a></li>
             </ul>
           </li>
-          <li><a href="sparql.html"><span class="n">05</span>SPARQL 1.1 Reference</a></li>
-          <li><a href="vector-indexes.html"><span class="n">06</span>Vector Indexes</a>
+          <li><a href="sparql.html"><span class="n">07</span>SPARQL 1.1 Reference</a></li>
+          <li><a href="vector-indexes.html"><span class="n">08</span>Vector Indexes</a>
             <ul class="docs-nav-sections">
               <li><a href="vector-indexes.html#strategies">Index strategies</a></li>
               <li><a href="vector-indexes.html#quantization">Quantization &amp; staged rerank</a></li>
@@ -128,7 +146,7 @@
               <li><a href="vector-indexes.html#example">Runnable example</a></li>
             </ul>
           </li>
-          <li><a href="../../database/examples/"><span class="n">07</span>Tutorials &amp; Examples <span class="ext">&#8599;</span></a>
+          <li><a href="../../database/examples/"><span class="n">09</span>Tutorials &amp; Examples <span class="ext">&#8599;</span></a>
             <ul class="docs-nav-sections">
               <li><a href="../../database/examples/cluster-setup.html">3-Node Cluster Setup</a></li>
               <li><a href="../../database/examples/cluster-scaling.html">Cluster Scaling: Development to Production</a></li>
@@ -162,7 +180,7 @@
               <li><a href="../../database/examples/cql-comprehensive.html">CQL Comprehensive Compatibility</a></li>
             </ul>
           </li>
-          <li><a href="clustering.html"><span class="n">08</span>3-Node Cluster Setup</a>
+          <li><a href="clustering.html"><span class="n">10</span>3-Node Cluster Setup</a>
             <ul class="docs-nav-sections">
               <li><a href="clustering.html#prerequisites">Prerequisites</a></li>
               <li><a href="clustering.html#architecture">How 3-node clustering works</a></li>
@@ -176,7 +194,19 @@
               <li><a href="clustering.html#next">Next steps</a></li>
             </ul>
           </li>
-          <li><a href="migration.html"><span class="n">09</span>Migration Guide</a>
+          <li><a href="architecture.html"><span class="n">11</span>Architecture &amp; Advanced</a>
+            <ul class="docs-nav-sections">
+              <li><a href="architecture.html#parts">What the Database Is Made Of</a></li>
+              <li><a href="architecture.html#storage">How Data Is Stored</a></li>
+              <li><a href="architecture.html#compaction">Compaction</a></li>
+              <li><a href="architecture.html#drivers">How Drivers Find the Nodes</a></li>
+              <li><a href="architecture.html#cluster">Clusters</a></li>
+              <li><a href="architecture.html#indexes">Remote Index Builders</a></li>
+              <li><a href="architecture.html#telemetry">Tracing and Debugging</a></li>
+              <li><a href="architecture.html#trademarks">Trademarks</a></li>
+            </ul>
+          </li>
+          <li><a href="migration.html"><span class="n">12</span>Migration Guide</a>
             <ul class="docs-nav-sections">
               <li><a href="migration.html#overview">Migration Overview</a></li>
               <li><a href="migration.html#compatibility">What's Compatible</a></li>
@@ -189,11 +219,11 @@
               <li><a href="migration.html#rollback">Rollback Plan</a></li>
             </ul>
           </li>
-          <li><a href="releases.html"><span class="n">10</span>Releases</a></li>
+          <li><a href="releases.html"><span class="n">13</span>Releases</a></li>
         </ul>
       </li>
       <li class="docs-nav-product">
-        <a class="docs-nav-title is-soon" href="../forge/">Ferrosa Forge <span class="docs-nav-soon">Coming soon</span></a>
+        <a class="docs-nav-title" href="../forge/getting-started.html">Ferrosa Forge</a>
       </li>
     </ul>
   </nav>
@@ -941,7 +971,7 @@
 
 <!-- docs-prevnext:start -->
 <nav class="docs-prevnext" aria-label="Chapter navigation">
-  <a class="docs-prev" rel="prev" href="getting-started.html"><span class="dir">&#8592; Previous</span><span class="lbl">Getting Started</span></a>
+  <a class="docs-prev" rel="prev" href="reference.html"><span class="dir">&#8592; Previous</span><span class="lbl">Settings &amp; Commands</span></a>
   <a class="docs-next" rel="next" href="postgres.html"><span class="dir">Next &#8594;</span><span class="lbl">SQL Reference</span></a>
 </nav>
 <!-- docs-prevnext:end -->
@@ -973,7 +1003,7 @@
       <div class="ff-col"><h3>Company</h3><a href="../../about.html">About Us</a><a href="../../contact.html">Contact Us</a></div>
     </nav>
     <div class="ff-bottom">
-      <div class="ff-legal">&copy; 2026 Ferrosa, Inc. All rights reserved. <a href="getting-started.html#trademarks">Trademarks</a></div>
+      <div class="ff-legal">&copy; 2026 Ferrosa, Inc. All rights reserved. <a href="architecture.html#trademarks">Trademarks</a></div>
     </div>
   </div>
 </footer>

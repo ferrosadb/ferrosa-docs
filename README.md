@@ -6,6 +6,8 @@ This repository owns the standalone deployable static site under `docs/`.
 It is intentionally separate from the Ferrosa engine repositories so website
 updates are not blocked by unrelated storage, cluster, or CQL CI failures.
 
+Our tests do not run the commands on this page.
+
 Production URL: <https://www.ferrosa.ai/>
 
 This repository owns the deployed site. The cutover from the legacy
@@ -61,7 +63,7 @@ The rendered page says in its first line where it comes from. Do not edit it.
 The walkthrough in `sources/suite/tutorials/` is the only tutorial that belongs
 to this repository. `suite-walkthrough.yml` runs it every day, and on each change
 to it, on Linux and macOS, with the latest public releases. After an edit, run
-`python3 scripts/docs/doc_blocks.py lock sources/suite/tutorials`.
+`python3 scripts/docs/doc_blocks.py lock sources/suite/tutorials --docs README.md`.
 `scripts/docs/README.md` describes the format.
 
 ### A hand-written page
@@ -70,11 +72,13 @@ to it, on Linux and macOS, with the latest public releases. After an edit, run
    `docs/productdocs/<product>/<name>.html`.
 2. Replace the `<title>`, the `<meta name="description">` and the body. Leave the
    header, the footer and the `<!-- docs-* -->` marker comments exactly as they are.
-3. Add one entry to that product's `pages` array in `docs/productdocs/nav.json`, in
+3. If the page shows commands or queries, keep the sentence `Our tests do not run
+   the commands on this page.` `check-site.py` asks for it.
+4. Add one entry to that product's `pages` array in `docs/productdocs/nav.json`, in
    reading order. The label is a short form of the page's own `<h1>`.
-4. Run `python3 scripts/build-docs-nav.py`. It writes the sidebar and the prev/next
+5. Run `python3 scripts/build-docs-nav.py`. It writes the sidebar and the prev/next
    links into every page.
-5. Run `python3 scripts/check-site.py` and confirm it prints `site check passed`.
+6. Run `python3 scripts/check-site.py` and confirm it prints `site check passed`.
 
 Notes:
 
@@ -107,7 +111,7 @@ Run the docs checks:
 bash scripts/guard-public-names.sh
 scripts/sync-from-repo.sh --check
 python3 scripts/docs/test_doc_blocks.py
-python3 scripts/docs/doc_blocks.py check sources/suite/tutorials
+python3 scripts/docs/doc_blocks.py check sources/suite/tutorials --docs README.md
 bash tests/test_guard_public_names.sh
 bash tests/test_memory_installers.sh
 python3 tests/test_check_site.py
@@ -128,10 +132,7 @@ git diff --check
 ### Design gates
 
 Three checks, all driven by `design.config.json`. They need Node 18+ and (for
-the last two) Chrome — no npm install. Each exits non-zero on failure. They are
-generalized copies of the `/ferrosa-design` skill's reference implementations,
-vendored here because that skill lives in a repo CI cannot check out; keep the
-two in step.
+the last two) Chrome — no npm install. Each exits non-zero on failure.
 
 | Script | Asserts |
 |---|---|

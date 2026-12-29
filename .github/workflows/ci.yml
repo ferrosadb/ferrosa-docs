@@ -103,7 +103,7 @@ jobs:
           done
 
       - name: The walkthrough shows tested commands only
-        run: python3 scripts/docs/doc_blocks.py check sources/suite/tutorials
+        run: python3 scripts/docs/doc_blocks.py check sources/suite/tutorials --docs README.md
 
       - name: Test the site scripts
         run: |
@@ -114,11 +114,7 @@ jobs:
         run: scripts/check-site.py
 
       # ── Design gates ──────────────────────────────────────────────────
-      # Three checks, all driven by design.config.json. They are generalized
-      # copies of the /ferrosa-design skill's reference implementations; the
-      # skill lives in a private repo this runner cannot check out, so they are
-      # vendored here rather than fetched. Keep the two in step — see the
-      # header comment in design.config.json.
+      # Three checks, all driven by design.config.json.
 
       # The design system states in prose that it meets WCAG 2.1 AA in both
       # themes. This makes that arithmetic, across every source that declares

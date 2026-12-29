@@ -279,10 +279,11 @@ frg --version</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>A nightly build ends in <code>-nightly</code>.</p>
+<p>The version can end in <code>-nightly</code>. It is still the release that the project marks as the latest.</p>
 </div>
 <div class="paragraph">
-<p>Add the same folder to your shell profile, so that new terminals find <code>frg</code> too:</p>
+<p>Add the same folder to your shell profile, so that new terminals find <code>frg</code> too.
+The last line adds it only if it is not there yet:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -290,7 +291,9 @@ frg --version</code></pre>
   */zsh) profile=~/.zshrc ;;
   *)     profile=~/.bashrc ;;
 esac
-echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; "$profile"</code></pre>
+line='export PATH="$HOME/.local/bin:$PATH"'
+touch "$profile"
+grep -qxF "$line" "$profile" || echo "$line" &gt;&gt; "$profile"</code></pre>
 </div>
 </div>
 <div class="sect2">
@@ -298,7 +301,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; "$profile"</code></pre>
 <div class="ulist">
 <ul>
 <li>
-<p>Homebrew: <code>brew install ferrosadb/tap/forge</code> on macOS with Apple silicon or Linux on x86_64. See the <a href="https://github.com/ferrosadb/homebrew-tap">Ferrosa tap</a>.</p>
+<p>Homebrew: <code>brew install ferrosadb/tap/forge</code> on macOS with Apple silicon, or on Linux. See the <a href="https://github.com/ferrosadb/homebrew-tap">Ferrosa tap</a>.</p>
 </li>
 <li>
 <p>From source: see <a href="https://github.com/ferrosadb/forge/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>

@@ -125,20 +125,20 @@
           </li>
           <li><a href="cypher.html"><span class="n">06</span>Graph Reference</a>
             <ul class="docs-nav-sections">
-              <li><a href="cypher.html#overview">Overview</a></li>
-              <li><a href="cypher.html#http-api">HTTP API</a></li>
-              <li><a href="cypher.html#schema-setup">Schema Setup</a></li>
-              <li><a href="cypher.html#match">MATCH</a></li>
-              <li><a href="cypher.html#node-patterns">Node Patterns</a></li>
-              <li><a href="cypher.html#relationship-patterns">Relationship Patterns</a></li>
-              <li><a href="cypher.html#where">WHERE Clause</a></li>
-              <li><a href="cypher.html#return">RETURN Clause</a></li>
-              <li><a href="cypher.html#create-set-delete">CREATE, SET, DELETE</a></li>
-              <li><a href="cypher.html#subscribe">SUBSCRIBE</a></li>
-              <li><a href="cypher.html#resource-limits">Resource Limits</a></li>
-              <li><a href="cypher.html#adjacency-index">Adjacency Index</a></li>
-              <li><a href="cypher.html#drivers">Drivers &amp; Integration</a></li>
-              <li><a href="cypher.html#not-yet">Not Yet Supported</a></li>
+              <li><a href="cypher.html#overview">What you need</a></li>
+              <li><a href="cypher.html#schema-setup">Mark tables as a graph</a></li>
+              <li><a href="cypher.html#http-api">Ask over HTTP</a></li>
+              <li><a href="cypher.html#match">Find nodes</a></li>
+              <li><a href="cypher.html#relationship-patterns">Follow relationships</a></li>
+              <li><a href="cypher.html#where">Filter with WHERE</a></li>
+              <li><a href="cypher.html#return">Shape the answer with RETURN</a></li>
+              <li><a href="cypher.html#create-set-delete">Write with CREATE, SET and DELETE</a></li>
+              <li><a href="cypher.html#explain">See how a query runs</a></li>
+              <li><a href="cypher.html#drivers">Use a Neo4j driver</a></li>
+              <li><a href="cypher.html#resource-limits">Limits</a></li>
+              <li><a href="cypher.html#not-yet">Not supported yet</a></li>
+              <li><a href="cypher.html#_clean_up">Clean up</a></li>
+              <li><a href="cypher.html#_what_next">What next</a></li>
             </ul>
           </li>
           <li><a href="sparql.html"><span class="n">07</span>SPARQL 1.1 Reference</a></li>
@@ -147,7 +147,7 @@
               <li><a href="vector-indexes.html#strategies">Index strategies</a></li>
               <li><a href="vector-indexes.html#quantization">Quantization &amp; staged rerank</a></li>
               <li><a href="vector-indexes.html#cql">CQL reference</a></li>
-              <li><a href="vector-indexes.html#evaluation">Evaluation: HNSW vs HVQ</a></li>
+              <li><a href="vector-indexes.html#evaluation">Compare HNSW and HVQ</a></li>
               <li><a href="vector-indexes.html#example">Runnable example</a></li>
             </ul>
           </li>
@@ -327,7 +327,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">7474</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">HTTP</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Cypher over HTTP and, if you turn it on, the search API</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cypher over HTTP. In versions after 0.41.10 also the search API, if you turn it on</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">7687</p></td>
@@ -374,15 +374,16 @@
 <p>A value in the file wins over an environment variable, and an environment variable wins over the default. To use a variable, remove the key from the file. For log rotation it is the other way round: <code>FERROSA_LOG_MAX_SIZE_MB</code> and <code>FERROSA_LOG_MAX_FILES</code> win over the file.</p>
 </div>
 <div class="paragraph">
-<p>As an example, turn on the search API. Add its section to the end of the file.</p>
+<p>As an example, move the SPARQL listener from port 8080 to port 8081, because many other programs use 8080. The first line keeps a copy of the file. You can also make the change in an editor.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">printf '\n[search]\nenabled = true\n' &gt;&gt; ~/.ferrosa/config/ferrosa.toml</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">cp ~/.ferrosa/config/ferrosa.toml ~/.ferrosa/config/ferrosa.toml.before
+sed 's/127.0.0.1:8080/127.0.0.1:8081/' ~/.ferrosa/config/ferrosa.toml.before &gt; ~/.ferrosa/config/ferrosa.toml</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>A section may appear only once. If the file already has it, edit it instead of adding it again.</p>
+<p>A section may appear only once in the file. To change a setting, edit its line. If the line starts with <code>#</code>, remove that character, which turns the setting off.</p>
 </div>
 <div class="paragraph">
 <p>Restart the database to use the new settings, and wait until it is ready.</p>
@@ -405,21 +406,28 @@
 </div>
 </div>
 <div class="paragraph">
-<p>Create a search index to see that the API is on.</p>
+<p>Ask a question on the new port. The database has no such data, so the answer is <code>false</code>.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">curl -fsS -u ferrosa_admin:ferrosa_admin -X PUT -w '\n' http://127.0.0.1:7474/notes</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -fsS -u ferrosa_admin:ferrosa_admin -w '\n' -G http://127.0.0.1:8081/sparql \
+  --data-urlencode 'query=ASK { &lt;http://example.org/ana&gt; ?property ?value }'</code></pre>
 </div>
 </div>
 <div class="listingblock output">
 <div class="title">You should see</div>
 <div class="content">
-<pre>{"acknowledged":true,"index":"notes","shards_acknowledged":true}</pre>
+<pre>{"head":{"vars":[]},"boolean":false}</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The <a href="../../database/examples/search.html">search tutorials</a> show what you can do with it. If the database does not start after a change, its <a href="operate.html#_troubleshooting">log</a> names the setting that is wrong.</p>
+<p>If the database does not start after a change, its <a href="operate.html#_troubleshooting">log</a> names the setting that is wrong. To go back, copy <code>ferrosa.toml.before</code> over <code>ferrosa.toml</code> and restart.</p>
+</div>
+<div class="sect2">
+<h3 id="search">Turn on the search API</h3>
+<div class="paragraph">
+<p>Versions after 0.41.10 have a search API on port 7474. <code>ferrosa --version</code> shows which version you have. To turn it on, add a section <code>[search]</code> with the line <code>enabled = true</code> to the file and restart. The <a href="../../database/examples/search.html">search tutorials</a> show what you can do with it.</p>
+</div>
 </div>
 </div>
 </div>
@@ -512,7 +520,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>search.enabled</code><br>
 <code>FERROSA_SEARCH_ENABLED</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Adds the search API to the graph HTTP listener.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Adds the search API to the graph HTTP listener. In versions after 0.41.10.</p></td>
 </tr>
 </tbody>
 </table>
@@ -984,15 +992,15 @@ Arguments:
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cluster status</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Show the mode of the cluster and the role of this node.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Show the mode of the cluster and the role of this node. In versions after 0.41.10.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cluster switchover</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">In a pair, make the follower the primary.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">In a pair, make the follower the primary. In versions after 0.41.10.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cluster promote</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">In a pair, make the survivor the primary after the other node has failed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">In a pair, make the survivor the primary after the other node has failed. In versions after 0.41.10.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cluster downgrade-to-pair</code></p></td>

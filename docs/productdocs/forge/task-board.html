@@ -458,7 +458,7 @@ The priority is a number; higher is more important, and 50 is the default:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">frg --pretty task create --title "Refuse a discount above 100 percent" --body "apply_discount accepts any number" --priority 60</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">frg --pretty task create --title "Refuse a discount above 100 percent" --body "apply_discount accepts any number" --priority 60 | tee new-task.json</code></pre>
 </div>
 </div>
 <div class="listingblock output">
@@ -479,11 +479,12 @@ The priority is a number; higher is more important, and 50 is the default:</p>
 <div class="paragraph">
 <p>Every new task starts in <code>triage</code>.
 You use the <code>task_id</code> in the commands that follow.
-To copy the blocks on this page as they are, keep the id in a variable:</p>
+The command above also wrote the task to the file <code>new-task.json</code>.
+To copy the blocks on this page as they are, take the id from it and keep it in a variable:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">task=$(frg task list | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["task_id"])')</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">task=$(python3 -c 'import json; print(json.load(open("new-task.json"))["task_id"])')</code></pre>
 </div>
 </div>
 <div class="paragraph">

@@ -64,10 +64,10 @@
             <ul class="docs-nav-sections">
               <li><a href="#_1_install_the_database">1. Install the database</a></li>
               <li><a href="#_2_install_ferrosa_memory">2. Install Ferrosa Memory</a></li>
-              <li><a href="#_3_check_that_it_works">3. Check that it works</a></li>
-              <li><a href="#_4_connect_your_agent">4. Connect your agent</a></li>
+              <li><a href="#_3_connect_your_agent">3. Connect your agent</a></li>
+              <li><a href="#_4_check_that_it_works">4. Check that it works</a></li>
               <li><a href="#_5_store_something_and_find_it_in_a_new_session">5. Store something and find it in a new session</a></li>
-              <li><a href="#_6_connect_another_mcp_client">6. Connect another MCP client</a></li>
+              <li><a href="#other-client">6. Connect another MCP client</a></li>
               <li><a href="#_where_things_are">Where things are</a></li>
               <li><a href="#_what_next">What next</a></li>
             </ul>
@@ -117,6 +117,7 @@
               <li><a href="operate.html#_upgrade">Upgrade</a></li>
               <li><a href="operate.html#backup">Back up</a></li>
               <li><a href="operate.html#_restore">Restore</a></li>
+              <li><a href="operate.html#passwords">Change the password of the database</a></li>
               <li><a href="operate.html#_remove_ferrosa_memory">Remove Ferrosa Memory</a></li>
             </ul>
           </li>
@@ -203,8 +204,22 @@ Codex and many other tools support.</p>
 </ol>
 </div>
 <div class="paragraph">
-<p>You need macOS on Apple silicon or Linux, <code>curl</code>, and Python 3 for the test near
-the end. You need no account and no API key. Everything stays on your computer.</p>
+<p>You need <code>curl</code>, Python 3 for the test near the end, and one of these systems:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>macOS on Apple silicon</p>
+</li>
+<li>
+<p>Linux with systemd, on x86-64 or arm64</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The database uses the ports 5432, 7474, 7687, 8080, 8815, 9042, 9090 and 17000 on your
+computer, so no other program may use them. You need no account and no API key.
+Everything stays on your computer.</p>
 </div>
 </div>
 </div>
@@ -221,7 +236,8 @@ the end. You need no account and no API key. Everything stays on your computer.<
 service of your user account, so it also runs after a restart. The option
 <code>--no-password</code> keeps the default login, <code>ferrosa_admin</code> with the password
 <code>ferrosa_admin</code>, which Ferrosa Memory is set up to use. The database accepts
-connections from this computer only.</p>
+connections from this computer only. Everybody who can use this computer knows that
+password, so <a href="operate.html#passwords">change it</a> when all works.</p>
 </div>
 <div class="paragraph">
 <p>Wait until it is ready:</p>
@@ -293,41 +309,12 @@ fmem --version</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_3_check_that_it_works">3. Check that it works</h2>
+<h2 id="_3_connect_your_agent">3. Connect your agent</h2>
 <div class="sectionbody">
-<div class="listingblock">
-<div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">fmem doctor</code></pre>
-</div>
-</div>
-<div class="listingblock output">
-<div class="title">You should see</div>
-<div class="content">
-<pre>Checking memory. This starts the server as your agent would, which can take up to 45 s.
-Neither Claude Code nor Codex is used under /home/you, so this checked the installed server itself.
-
-Memory server: ok
-  program   ok           /home/you/.ferrosa-memory/bin/ferrosa-memory-mcp
-  server    ok           started it: it answers, and so does its database
-
-Memory is working.</pre>
-</div>
-</div>
 <div class="paragraph">
-<p><code>fmem doctor</code> starts the server the way an agent does and reads from the
-database. The first start also creates the tables, so it can take some seconds.
-If a line says <code>BROKEN</code>, the text beside it says what to do. All the
-answers are listed in <a href="operate.html#doctor">Look after your installation</a>.</p>
+<p>Do this for each agent you use. If you use another one, go on with
+<a href="#other-client">Connect another MCP client</a>.</p>
 </div>
-<div class="paragraph">
-<p>If you use Claude Code or Codex already, the output has one part for each of
-them. They say <code>BROKEN</code> until you have done the next step.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_4_connect_your_agent">4. Connect your agent</h2>
-<div class="sectionbody">
 <div class="sect2">
 <h3 id="_claude_code">Claude Code</h3>
 <div class="listingblock">
@@ -369,12 +356,18 @@ Restart the agent, then run `fmem doctor` to check that memory answers.</pre>
 </div>
 <div class="paragraph">
 <p>The command adds one entry to the settings of the agent and leaves the rest of the
-file as it was. Without <code>--yes</code> it shows the change and asks first.</p>
+file as it was. If the file existed before, the old version is kept beside it, with
+<code>.before-fmem-</code> in its name. Without <code>--yes</code> the command shows the change and asks first.</p>
 </div>
 <div class="paragraph">
-<p><strong>Restart the agent now.</strong> An agent reads its list of servers only when it starts.
-Then check the connection:</p>
+<p><strong>Restart the agent now.</strong> An agent reads its list of servers only when it starts.</p>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_4_check_that_it_works">4. Check that it works</h2>
+<div class="sectionbody">
 <div class="listingblock">
 <div class="content">
 <pre class="highlight"><code class="language-bash" data-lang="bash">fmem doctor</code></pre>
@@ -404,8 +397,13 @@ Memory is working.</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The two lines marked <code>note</code> are about optional extras. You do not need them.</p>
+<p><code>fmem doctor</code> starts the server the way your agent does and reads from the
+database. The first start also creates the tables, so it can take some seconds.
+If a line says <code>BROKEN</code>, the text beside it says what to do. All the
+answers are listed in <a href="operate.html#doctor">Look after your installation</a>.</p>
 </div>
+<div class="paragraph">
+<p>The two lines marked <code>note</code> are about optional extras. You do not need them.</p>
 </div>
 </div>
 </div>
@@ -436,7 +434,7 @@ as Claude Code does. Each run is a new session.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">cat &gt; ask-memory.py &lt;&lt;'EOF'
+<pre class="highlight"><code class="language-bash" data-lang="bash">cat &gt; ~/ask-memory.py &lt;&lt;'EOF'
 """Call one memory tool the way Claude Code does: start the server named in
 ~/.claude.json and speak MCP to it over standard input and output."""
 import json, os, subprocess, sys, time
@@ -488,7 +486,7 @@ EOF</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">python3 ask-memory.py ingest \
+<pre class="highlight"><code class="language-bash" data-lang="bash">python3 ~/ask-memory.py ingest \
   entity_type=fact \
   entity_name="staging database port" \
   content="The staging database listens on port 6543."</code></pre>
@@ -505,7 +503,7 @@ EOF</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">python3 ask-memory.py search query="Which port does the staging database use?"</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">python3 ~/ask-memory.py search query="Which port does the staging database use?"</code></pre>
 </div>
 </div>
 <div class="listingblock output">
@@ -517,7 +515,7 @@ EOF</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_6_connect_another_mcp_client">6. Connect another MCP client</h2>
+<h2 id="other-client">6. Connect another MCP client</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Any program that can start an MCP server over standard input and output can use

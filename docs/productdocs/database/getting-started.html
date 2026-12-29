@@ -6,19 +6,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ferrosa Database - Install Ferrosa Database and run your first queries</title>
-  <meta name="description" content="Ferrosa Database stores tables that you can read and write with CQL, the Apache Cassandra query language, and with SQL over the PostgreSQL protocol. It also answers graph queries in Cypher and SPARQL, and has a search API that you can turn on.">
+  <meta name="description" content="Ferrosa Database stores tables that you can read and write with CQL, the Apache Cassandra query language, and with SQL over the PostgreSQL protocol. It also answers graph queries in Cypher and SPARQL. Versions after 0.41.10 also have a search API that you can turn on.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ferrosa AI">
   <meta property="og:url" content="https://www.ferrosa.ai/productdocs/database/getting-started.html">
   <meta property="og:title" content="Ferrosa Database - Install Ferrosa Database and run your first queries">
-  <meta property="og:description" content="Ferrosa Database stores tables that you can read and write with CQL, the Apache Cassandra query language, and with SQL over the PostgreSQL protocol. It also answers graph queries in Cypher and SPARQL, and has a search API that you can turn on.">
+  <meta property="og:description" content="Ferrosa Database stores tables that you can read and write with CQL, the Apache Cassandra query language, and with SQL over the PostgreSQL protocol. It also answers graph queries in Cypher and SPARQL. Versions after 0.41.10 also have a search API that you can turn on.">
   <meta property="og:image" content="https://www.ferrosa.ai/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Ferrosa AI">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ferrosa Database - Install Ferrosa Database and run your first queries">
-  <meta name="twitter:description" content="Ferrosa Database stores tables that you can read and write with CQL, the Apache Cassandra query language, and with SQL over the PostgreSQL protocol. It also answers graph queries in Cypher and SPARQL, and has a search API that you can turn on.">
+  <meta name="twitter:description" content="Ferrosa Database stores tables that you can read and write with CQL, the Apache Cassandra query language, and with SQL over the PostgreSQL protocol. It also answers graph queries in Cypher and SPARQL. Versions after 0.41.10 also have a search API that you can turn on.">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="stylesheet" href="../../productdocs/docs.css">
   <link rel="stylesheet" href="../../footer.css">
@@ -125,20 +125,20 @@
           </li>
           <li><a href="cypher.html"><span class="n">06</span>Graph Reference</a>
             <ul class="docs-nav-sections">
-              <li><a href="cypher.html#overview">Overview</a></li>
-              <li><a href="cypher.html#http-api">HTTP API</a></li>
-              <li><a href="cypher.html#schema-setup">Schema Setup</a></li>
-              <li><a href="cypher.html#match">MATCH</a></li>
-              <li><a href="cypher.html#node-patterns">Node Patterns</a></li>
-              <li><a href="cypher.html#relationship-patterns">Relationship Patterns</a></li>
-              <li><a href="cypher.html#where">WHERE Clause</a></li>
-              <li><a href="cypher.html#return">RETURN Clause</a></li>
-              <li><a href="cypher.html#create-set-delete">CREATE, SET, DELETE</a></li>
-              <li><a href="cypher.html#subscribe">SUBSCRIBE</a></li>
-              <li><a href="cypher.html#resource-limits">Resource Limits</a></li>
-              <li><a href="cypher.html#adjacency-index">Adjacency Index</a></li>
-              <li><a href="cypher.html#drivers">Drivers &amp; Integration</a></li>
-              <li><a href="cypher.html#not-yet">Not Yet Supported</a></li>
+              <li><a href="cypher.html#overview">What you need</a></li>
+              <li><a href="cypher.html#schema-setup">Mark tables as a graph</a></li>
+              <li><a href="cypher.html#http-api">Ask over HTTP</a></li>
+              <li><a href="cypher.html#match">Find nodes</a></li>
+              <li><a href="cypher.html#relationship-patterns">Follow relationships</a></li>
+              <li><a href="cypher.html#where">Filter with WHERE</a></li>
+              <li><a href="cypher.html#return">Shape the answer with RETURN</a></li>
+              <li><a href="cypher.html#create-set-delete">Write with CREATE, SET and DELETE</a></li>
+              <li><a href="cypher.html#explain">See how a query runs</a></li>
+              <li><a href="cypher.html#drivers">Use a Neo4j driver</a></li>
+              <li><a href="cypher.html#resource-limits">Limits</a></li>
+              <li><a href="cypher.html#not-yet">Not supported yet</a></li>
+              <li><a href="cypher.html#_clean_up">Clean up</a></li>
+              <li><a href="cypher.html#_what_next">What next</a></li>
             </ul>
           </li>
           <li><a href="sparql.html"><span class="n">07</span>SPARQL 1.1 Reference</a></li>
@@ -147,7 +147,7 @@
               <li><a href="vector-indexes.html#strategies">Index strategies</a></li>
               <li><a href="vector-indexes.html#quantization">Quantization &amp; staged rerank</a></li>
               <li><a href="vector-indexes.html#cql">CQL reference</a></li>
-              <li><a href="vector-indexes.html#evaluation">Evaluation: HNSW vs HVQ</a></li>
+              <li><a href="vector-indexes.html#evaluation">Compare HNSW and HVQ</a></li>
               <li><a href="vector-indexes.html#example">Runnable example</a></li>
             </ul>
           </li>
@@ -280,7 +280,7 @@
 
 <div class="container">
 <h1>Install Ferrosa Database and run your first <span>queries</span></h1>
-<p class="subtitle">Ferrosa Database stores tables that you can read and write with CQL, the Apache Cassandra query language, and with SQL over the PostgreSQL protocol. It also answers graph queries in Cypher and SPARQL, and has a search API that you can turn on.</p>
+<p class="subtitle">Ferrosa Database stores tables that you can read and write with CQL, the Apache Cassandra query language, and with SQL over the PostgreSQL protocol. It also answers graph queries in Cypher and SPARQL. Versions after 0.41.10 also have a search API that you can turn on.</p>
 
 <div id="preamble">
 <div class="sectionbody">
@@ -353,15 +353,15 @@ export PATH="$(brew --prefix libpq)/bin:$PATH"</code></pre>
 <div class="listingblock output">
 <div class="title">You should see</div>
 <div class="content">
-<pre>:: resolved stable channel to v0.47.1
-:: downloading ferrosa-v0.47.1-aarch64-unknown-linux-musl.tar.gz
+<pre>:: resolved stable channel to v0.41.10
+:: downloading ferrosa-v0.41.10-aarch64-unknown-linux-musl.tar.gz
 :: verifying SHA256
-ferrosa-v0.47.1-aarch64-unknown-linux-musl.tar.gz: OK
+ferrosa-v0.41.10-aarch64-unknown-linux-musl.tar.gz: OK
 :: installing to /home/you/.ferrosa
 :: wrote default config to /home/you/.ferrosa/config/ferrosa.toml
 ...
 
-ferrosa v0.47.1 installed (stable channel).
+ferrosa v0.41.10 installed (stable channel).
 
   binaries: /home/you/.ferrosa/bin
   config:   /home/you/.ferrosa/config/ferrosa.toml
@@ -482,7 +482,7 @@ WARNING: cqlsh was built against 5.0.0, but this server is 5.1.0.  All features 
 </div>
 </div>
 <div class="paragraph">
-<p>The first warning is about the password on the command line, which is fine for a test on your own machine. The second is about version numbers: Ferrosa reports a newer Cassandra version than this <code>cqlsh</code> knows. <code>cqlsh</code> prints both every time. The outputs below show <code>&#8230;&#8203;</code> in their place.</p>
+<p>The first warning is about the password on the command line, which is fine for a test on your own machine. The second is about version numbers: Ferrosa reports a newer Cassandra version than this <code>cqlsh</code> knows. <code>cqlsh</code> prints both every time. The outputs below show <code>...</code> in their place.</p>
 </div>
 <div class="paragraph">
 <p>Read the orders of one customer.</p>
@@ -796,13 +796,13 @@ CQL</code></pre>
 <p><a href="reference.html">Ports, settings and <code>ferrosa-ctl</code> commands</a></p>
 </li>
 <li>
-<p><a href="cql-compatibility.html">CQL reference</a>, <a href="postgres.html">SQL reference</a> and <a href="cypher.html">graph reference</a></p>
+<p><a href="cql-compatibility.html">CQL reference</a>, <a href="postgres.html">SQL reference</a> and <a href="cypher.html">graph reference</a>, which shows how to query your tables as a graph</p>
 </li>
 <li>
 <p><a href="../../database/examples/index.html">Tutorials</a> with sample data for many kinds of application</p>
 </li>
 <li>
-<p><a href="../../database/examples/search.html">Search over HTTP</a>, a set of tutorials for the search API</p>
+<p><a href="../../database/examples/search.html">Search over HTTP</a>, a set of tutorials for the search API in versions after 0.41.10</p>
 </li>
 <li>
 <p><a href="clustering.html">Run three nodes</a></p>

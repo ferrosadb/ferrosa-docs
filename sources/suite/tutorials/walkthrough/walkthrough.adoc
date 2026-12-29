@@ -55,7 +55,7 @@ include::steps.sh[tag=database-status]
 include::expected/database-status.txt[]
 ----
 
-IMPORTANT: The default password is public. The database accepts connections only from your own computer. If other people use this computer, link:../database/operate.html#_change_the_default_passwords[change the default passwords] after you finish this page, and put the new one in the settings of Ferrosa Memory and Forge.
+IMPORTANT: The default password is public. The database accepts connections only from your own computer, but every user and every program on it can sign in. Keep the password until all three programs work, and then <<passwords,change it in step 6>>.
 
 == 2. Install Ferrosa Memory
 
@@ -178,7 +178,9 @@ include::steps.sh[tag=forge-install]
 include::expected/forge-install.txt[]
 ----
 
-Connect Claude Code. For Codex, use `codex mcp add forge -- "$HOME/.local/bin/frg" --mcp`.
+The version can end in `-nightly`. It is still the release that the project marks as the latest.
+
+Connect Claude Code. For Codex, use `+codex mcp add forge -- "$HOME/.local/bin/frg" --mcp+`.
 
 [source,bash]
 ----
@@ -210,7 +212,7 @@ include::steps.sh[tag=store]
 include::expected/store.txt[]
 ----
 
-A line `+...+` on this page stands for lines that are left out here. Create a task.
+A line `+...+` on this page stands for lines that are left out here. Create a task, and keep the answer in a file.
 
 [source,bash]
 ----
@@ -236,7 +238,9 @@ include::steps.sh[tag=find]
 include::expected/find.txt[]
 ----
 
-Finish the task and write down the result. The first line looks up the id of the task.
+The number before the id is a score. If a local model for search by meaning already runs on your computer, the scores and the order can differ.
+
+Finish the task and write down the result. The first line takes the id of the task from that file.
 
 [source,bash]
 ----
@@ -249,31 +253,82 @@ include::steps.sh[tag=finish]
 include::expected/finish.txt[]
 ----
 
-=== Do the same in your agent
+[#passwords]
+== 6. Change the default passwords
 
-Restart the agent, because it reads its list of servers only when it starts. Then say, for example:
+A new database has three users, and everybody can read their passwords in these pages. `ferrosa_admin` may do everything. Ferrosa Memory and Forge use it.
 
-* _"What did we decide about discounts?"_
-* _"Remember that we release on Tuesdays."_
-* _"Create a Forge task to write a test for the discount limit."_
-* _"Show the Forge task board."_
+First close your agent, and press Ctrl+C in the second terminal to stop the memory server. A program that goes on trying the old password locks `ferrosa_admin` for 15 minutes after five tries.
 
-The agent uses the tools of Ferrosa Memory for the first two and the tools of Forge for the last two. Quit it, start it again, and ask: _"On which day do we release?"_
+Each of the next three commands asks for a new password twice and does not show what you type. Use at least 8 characters, and a different password for each user. This one is for `ferrosa_user`.
 
-== 6. Back up
+[source,bash,stops=server,answers="a-password-of-your-own|a-password-of-your-own"]
+----
+include::steps.sh[tag=password-user]
+----
+
+The next command asks for the password of `graph_engine`.
+
+[source,bash,answers="a-password-of-your-own|a-password-of-your-own"]
+----
+include::steps.sh[tag=password-graph]
+----
+
+The last one asks for the password of `ferrosa_admin`. You need it again in a moment.
+
+[source,bash,answers="a-password-of-your-own|a-password-of-your-own"]
+----
+include::steps.sh[tag=password-admin]
+----
+
+.You should see
+[.output]
+----
+include::expected/password-admin.txt[]
+----
+
+Give the new password to Ferrosa Memory and Forge. This asks for the password of `ferrosa_admin` once. It writes it into the settings of Ferrosa Memory, and into a file that Forge reads. Only you can read these files.
+
+[source,bash,answers="a-password-of-your-own"]
+----
+include::steps.sh[tag=password-settings]
+----
+
+.You should see
+[.output]
+----
+include::expected/password-settings.txt[]
+----
+
+Check that both can still reach the database.
+
+[source,bash]
+----
+include::steps.sh[tag=password-check]
+----
+
+.You should see
+[.output]
+----
+include::expected/password-check.txt[]
+----
+
+If something says `BROKEN` or `bad credentials`, the password was not typed the same way each time. Restart the database, which ends a lock, and give the password to Ferrosa Memory and Forge again.
+
+== 7. Back up
 
 Your data is in two places: the folder `data` of the database, which holds the memories and the task board, and the settings. One of the settings files says which memories are yours, so keep both.
 
-The files change while the database runs. Close your agent, press Ctrl+C in the second terminal to stop the memory server, and stop the database.
+The files change while the database runs. Close your agent, and stop the memory server if it still runs in the second terminal. Then stop the database.
 
 .Linux
-[source,bash,role=only,platform=linux,tested-by=suite-walkthrough,stops=server]
+[source,bash,role=only,platform=linux,tested-by=suite-walkthrough]
 ----
 include::steps.sh[tag=stop-linux]
 ----
 
 .macOS
-[source,bash,role=only,platform=macos,tested-by=suite-walkthrough,stops=server]
+[source,bash,role=only,platform=macos,tested-by=suite-walkthrough]
 ----
 include::steps.sh[tag=stop-macos]
 ----
@@ -291,11 +346,11 @@ include::steps.sh[tag=backup]
 include::expected/backup.txt[]
 ----
 
-Keep the file on another disk or computer. link:../memory/operate.html#_restore[Restore] shows how to unpack it.
+Keep the file on another disk or computer. link:../memory/operate.html#_restore[Restore] shows how to unpack it. The file is called `memory-backup.tar.gz` there, so write `ferrosa-all-backup.tar.gz` in its place. The settings of Forge are not in the file. On another computer, run the last command of <<passwords,step 6>> again.
 
-== 7. Start again and check
+== 8. Start again and check
 
-After you restart your computer and log in, the database starts by itself. Here you start it by hand.
+After you restart your computer and log in, the database starts by itself. The memory server for the terminal does not, so start it when you need it. Here you start both by hand.
 
 .Linux
 [source,bash,role=only,platform=linux,tested-by=suite-walkthrough]
@@ -353,9 +408,20 @@ include::steps.sh[tag=check-task]
 include::expected/check-task.txt[]
 ----
 
+=== Do the same in your agent
+
+Start your agent. It reads its list of servers only when it starts, so an agent that was open before you connected it must be restarted. Then say, for example:
+
+* _"What did we decide about discounts?"_
+* _"Remember that we release on Tuesdays."_
+* _"Create a Forge task to write a test for the discount limit."_
+* _"Show the Forge task board."_
+
+The agent uses the tools of Ferrosa Memory for the first two and the tools of Forge for the last two. Quit it, start it again, and ask: _"On which day do we release?"_
+
 Everything works. Go to <<_what_next,What next>> and skip the next part, unless this was only a test.
 
-== 8. Remove everything
+== 9. Remove everything
 
 Remove the two entries from Claude Code. For Codex, use `codex mcp remove ferrosa-memory` and `codex mcp remove forge`.
 
@@ -398,7 +464,13 @@ WARNING: The next command deletes your databases, your memories and the task boa
 include::steps.sh[tag=remove-data]
 ----
 
-If you added the `PATH` line to your shell profile, delete it there.
+Some things are left. Delete them if you no longer need them:
+
+* `~/ferrosa-all-backup.tar.gz`, which holds your data and passwords
+* the `PATH` line, if you added it to your shell profile
+* files with `.before-fmem-` in their name in your home folder. They are your old agent settings.
+
+On Linux, the installer let your services run while you are logged out. If no other service needs that, turn it off with `loginctl disable-linger`.
 
 == What next
 

@@ -2,11 +2,14 @@
   "external_jobs": [],
   "pages": {
     "walkthrough": {
-      "total": 33,
-      "linux": 30,
-      "macos": 30,
+      "total": 38,
+      "linux": 35,
+      "macos": 35,
       "not_run": 0,
-      "outputs": 17
+      "outputs": 20
     }
+  },
+  "untested": {
+    "README.md": 10
   }
 }

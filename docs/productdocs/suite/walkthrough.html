@@ -65,9 +65,10 @@
               <li><a href="#_3_use_the_same_memory_from_a_terminal">3. Use the same memory from a terminal</a></li>
               <li><a href="#_4_install_forge">4. Install Forge</a></li>
               <li><a href="#_5_use_them_together">5. Use them together</a></li>
-              <li><a href="#_6_back_up">6. Back up</a></li>
-              <li><a href="#_7_start_again_and_check">7. Start again and check</a></li>
-              <li><a href="#_8_remove_everything">8. Remove everything</a></li>
+              <li><a href="#passwords">6. Change the default passwords</a></li>
+              <li><a href="#_7_back_up">7. Back up</a></li>
+              <li><a href="#_8_start_again_and_check">8. Start again and check</a></li>
+              <li><a href="#_9_remove_everything">9. Remove everything</a></li>
               <li><a href="#_what_next">What next</a></li>
             </ul>
           </li>
@@ -239,7 +240,7 @@ Active connections: 1</pre>
 <div class="title">Important</div>
 </td>
 <td class="content">
-The default password is public. The database accepts connections only from your own computer. If other people use this computer, <a href="../database/operate.html#_change_the_default_passwords">change the default passwords</a> after you finish this page, and put the new one in the settings of Ferrosa Memory and Forge.
+The default password is public. The database accepts connections only from your own computer, but every user and every program on it can sign in. Keep the password until all three programs work, and then <a href="#passwords">change it in step 6</a>.
 </td>
 </tr>
 </table>
@@ -459,7 +460,10 @@ frg --version</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Connect Claude Code. For Codex, use <code>codex mcp add forge&#8201;&#8212;&#8201;"$HOME/.local/bin/frg" --mcp</code>.</p>
+<p>The version can end in <code>-nightly</code>. It is still the release that the project marks as the latest.</p>
+</div>
+<div class="paragraph">
+<p>Connect Claude Code. For Codex, use <code>codex mcp add forge -- "$HOME/.local/bin/frg" --mcp</code>.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -516,11 +520,11 @@ forge:
 </div>
 </div>
 <div class="paragraph">
-<p>A line <code>...</code> on this page stands for lines that are left out here. Create a task.</p>
+<p>A line <code>...</code> on this page stands for lines that are left out here. Create a task, and keep the answer in a file.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">frg --pretty task create --title "Refuse a discount above 50 percent" --body "apply_discount accepts any number"</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">frg --pretty task create --title "Refuse a discount above 50 percent" --body "apply_discount accepts any number" | tee ~/new-task.json</code></pre>
 </div>
 </div>
 <div class="listingblock output">
@@ -561,11 +565,14 @@ fmem get &lt;id&gt; prints an item in full.</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Finish the task and write down the result. The first line looks up the id of the task.</p>
+<p>The number before the id is a score. If a local model for search by meaning already runs on your computer, the scores and the order can differ.</p>
+</div>
+<div class="paragraph">
+<p>Finish the task and write down the result. The first line takes the id of the task from that file.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">task=$(frg task list | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["task_id"])')
+<pre class="highlight"><code class="language-bash" data-lang="bash">task=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["task_id"])' &lt; ~/new-task.json)
 frg --pretty task update "$task" --status complete --result "apply_discount now refuses more than 50 percent"</code></pre>
 </div>
 </div>
@@ -583,41 +590,135 @@ frg --pretty task update "$task" --status complete --result "apply_discount now 
 }</pre>
 </div>
 </div>
-<div class="sect2">
-<h3 id="_do_the_same_in_your_agent">Do the same in your agent</h3>
-<div class="paragraph">
-<p>Restart the agent, because it reads its list of servers only when it starts. Then say, for example:</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p><em>"What did we decide about discounts?"</em></p>
-</li>
-<li>
-<p><em>"Remember that we release on Tuesdays."</em></p>
-</li>
-<li>
-<p><em>"Create a Forge task to write a test for the discount limit."</em></p>
-</li>
-<li>
-<p><em>"Show the Forge task board."</em></p>
-</li>
-</ul>
+</div>
+<div class="sect1">
+<h2 id="passwords">6. Change the default passwords</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A new database has three users, and everybody can read their passwords in these pages. <code>ferrosa_admin</code> may do everything. Ferrosa Memory and Forge use it.</p>
 </div>
 <div class="paragraph">
-<p>The agent uses the tools of Ferrosa Memory for the first two and the tools of Forge for the last two. Quit it, start it again, and ask: <em>"On which day do we release?"</em></p>
+<p>First close your agent, and press Ctrl+C in the second terminal to stop the memory server. A program that goes on trying the old password locks <code>ferrosa_admin</code> for 15 minutes after five tries.</p>
 </div>
+<div class="paragraph">
+<p>Each of the next three commands asks for a new password twice and does not show what you type. Use at least 8 characters, and a different password for each user. This one is for <code>ferrosa_user</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">ferrosa-ctl auth set-password --force --user ferrosa_user</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The next command asks for the password of <code>graph_engine</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">ferrosa-ctl auth set-password --force --user graph_engine</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The last one asks for the password of <code>ferrosa_admin</code>. You need it again in a moment.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">ferrosa-ctl auth set-password --force --user ferrosa_admin</code></pre>
+</div>
+</div>
+<div class="listingblock output">
+<div class="title">You should see</div>
+<div class="content">
+<pre>New password:
+Confirm new password:
+Password updated for role ferrosa_admin</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Give the new password to Ferrosa Memory and Forge. This asks for the password of <code>ferrosa_admin</code> once. It writes it into the settings of Ferrosa Memory, and into a file that Forge reads. Only you can read these files.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">python3 - &lt;&lt;'EOF'
+import getpass, glob, os, re
+
+os.umask(0o077)
+home = os.path.expanduser("~")
+word = getpass.getpass("New password of ferrosa_admin: ")
+
+# Ferrosa Memory
+value = '"' + word.replace("\\", "\\\\").replace('"', '\\"') + '"'
+for path in glob.glob(home + "/.ferrosa-memory/config/*.toml"):
+    with open(path) as file:
+        text = file.read()
+    if "[ferrosa]" in text:
+        text = re.sub(r"(?m)^(password|admin_password) = .*", lambda line: f"{line[1]} = {value}", text)
+        os.chmod(path, 0o600)
+        with open(path, "w") as file:
+            file.write(text)
+
+# Forge
+os.makedirs(home + "/.config", exist_ok=True)
+with open(home + "/.config/ferrosa-admin-password", "w") as file:
+    file.write(word + "\n")
+settings = ('cql_host = "127.0.0.1:9042"\ncql_username = "ferrosa_admin"\n'
+            f'cql_password_file = "{home}/.config/ferrosa-admin-password"\n')
+try:
+    with open(home + "/.config/forge.toml", "x") as file:
+        file.write(settings)
+except FileExistsError:
+    with open(home + "/.config/forge.toml") as file:
+        if settings not in file.read():
+            raise SystemExit(f"You already have a ~/.config/forge.toml. Put this into it:\n{settings}")
+
+print("Ferrosa Memory and Forge have the new password.")
+EOF</code></pre>
+</div>
+</div>
+<div class="listingblock output">
+<div class="title">You should see</div>
+<div class="content">
+<pre>New password of ferrosa_admin:
+Ferrosa Memory and Forge have the new password.</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Check that both can still reach the database.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">fmem doctor --harness claude-code
+frg task list &gt; /dev/null &amp;&amp; echo "The task board answers."</code></pre>
+</div>
+</div>
+<div class="listingblock output">
+<div class="title">You should see</div>
+<div class="content">
+<pre>Checking memory. This starts the server as your agent would, which can take up to 45 s.
+Claude Code: ok
+  config    ok           `ferrosa-memory` in /home/you/.claude.json
+  program   ok           /home/you/.ferrosa-memory/bin/ferrosa-memory-mcp
+  server    ok           started it: it answers, and so does its database
+  hooks     note         not installed (optional)
+  skills    note         not installed (optional)
+  versions  ok           both are 0.59.2
+
+Memory is working.
+The task board answers.</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If something says <code>BROKEN</code> or <code>bad credentials</code>, the password was not typed the same way each time. Restart the database, which ends a lock, and give the password to Ferrosa Memory and Forge again.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_6_back_up">6. Back up</h2>
+<h2 id="_7_back_up">7. Back up</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Your data is in two places: the folder <code>data</code> of the database, which holds the memories and the task board, and the settings. One of the settings files says which memories are yours, so keep both.</p>
 </div>
 <div class="paragraph">
-<p>The files change while the database runs. Close your agent, press Ctrl+C in the second terminal to stop the memory server, and stop the database.</p>
+<p>The files change while the database runs. Close your agent, and stop the memory server if it still runs in the second terminal. Then stop the database.</p>
 </div>
 <div class="listingblock only">
 <div class="title">Linux</div>
@@ -647,15 +748,15 @@ tar -tzf ~/ferrosa-all-backup.tar.gz &gt; /dev/null &amp;&amp; echo "the backup 
 </div>
 </div>
 <div class="paragraph">
-<p>Keep the file on another disk or computer. <a href="../memory/operate.html#_restore">Restore</a> shows how to unpack it.</p>
+<p>Keep the file on another disk or computer. <a href="../memory/operate.html#_restore">Restore</a> shows how to unpack it. The file is called <code>memory-backup.tar.gz</code> there, so write <code>ferrosa-all-backup.tar.gz</code> in its place. The settings of Forge are not in the file. On another computer, run the last command of <a href="#passwords">step 6</a> again.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_7_start_again_and_check">7. Start again and check</h2>
+<h2 id="_8_start_again_and_check">8. Start again and check</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>After you restart your computer and log in, the database starts by itself. Here you start it by hand.</p>
+<p>After you restart your computer and log in, the database starts by itself. The memory server for the terminal does not, so start it when you need it. Here you start both by hand.</p>
 </div>
 <div class="listingblock only">
 <div class="title">Linux</div>
@@ -736,13 +837,38 @@ blocked []
 complete ['Refuse a discount above 50 percent']</pre>
 </div>
 </div>
+<div class="sect2">
+<h3 id="_do_the_same_in_your_agent">Do the same in your agent</h3>
+<div class="paragraph">
+<p>Start your agent. It reads its list of servers only when it starts, so an agent that was open before you connected it must be restarted. Then say, for example:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><em>"What did we decide about discounts?"</em></p>
+</li>
+<li>
+<p><em>"Remember that we release on Tuesdays."</em></p>
+</li>
+<li>
+<p><em>"Create a Forge task to write a test for the discount limit."</em></p>
+</li>
+<li>
+<p><em>"Show the Forge task board."</em></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The agent uses the tools of Ferrosa Memory for the first two and the tools of Forge for the last two. Quit it, start it again, and ask: <em>"On which day do we release?"</em></p>
+</div>
 <div class="paragraph">
 <p>Everything works. Go to <a href="#_what_next">What next</a> and skip the next part, unless this was only a test.</p>
 </div>
 </div>
 </div>
+</div>
 <div class="sect1">
-<h2 id="_8_remove_everything">8. Remove everything</h2>
+<h2 id="_9_remove_everything">9. Remove everything</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Remove the two entries from Claude Code. For Codex, use <code>codex mcp remove ferrosa-memory</code> and <code>codex mcp remove forge</code>.</p>
@@ -788,7 +914,7 @@ rm ~/Library/LaunchAgents/com.ferrosadb.ferrosa.plist</code></pre>
 <pre class="highlight"><code class="language-bash" data-lang="bash">rm ~/.ferrosa/bin/ferrosa ~/.ferrosa/bin/ferrosa-ctl
 rm -r ~/.ferrosa-memory/bin ~/.ferrosa-memory/share
 rm ~/.local/bin/frg
-rm -r ~/forge-download</code></pre>
+rm -r ~/forge-download ~/new-task.json</code></pre>
 </div>
 </div>
 <div class="admonitionblock warning">
@@ -805,11 +931,28 @@ The next command deletes your databases, your memories and the task board for go
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">rm -r ~/.ferrosa ~/.ferrosa-memory</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">rm -r ~/.ferrosa ~/.ferrosa-memory
+rm -f ~/.config/forge.toml ~/.config/ferrosa-admin-password</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>If you added the <code>PATH</code> line to your shell profile, delete it there.</p>
+<p>Some things are left. Delete them if you no longer need them:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>~/ferrosa-all-backup.tar.gz</code>, which holds your data and passwords</p>
+</li>
+<li>
+<p>the <code>PATH</code> line, if you added it to your shell profile</p>
+</li>
+<li>
+<p>files with <code>.before-fmem-</code> in their name in your home folder. They are your old agent settings.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>On Linux, the installer let your services run while you are logged out. If no other service needs that, turn it off with <code>loginctl disable-linger</code>.</p>
 </div>
 </div>
 </div>

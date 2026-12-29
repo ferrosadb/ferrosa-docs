@@ -64,10 +64,10 @@
             <ul class="docs-nav-sections">
               <li><a href="getting-started.html#_1_install_the_database">1. Install the database</a></li>
               <li><a href="getting-started.html#_2_install_ferrosa_memory">2. Install Ferrosa Memory</a></li>
-              <li><a href="getting-started.html#_3_check_that_it_works">3. Check that it works</a></li>
-              <li><a href="getting-started.html#_4_connect_your_agent">4. Connect your agent</a></li>
+              <li><a href="getting-started.html#_3_connect_your_agent">3. Connect your agent</a></li>
+              <li><a href="getting-started.html#_4_check_that_it_works">4. Check that it works</a></li>
               <li><a href="getting-started.html#_5_store_something_and_find_it_in_a_new_session">5. Store something and find it in a new session</a></li>
-              <li><a href="getting-started.html#_6_connect_another_mcp_client">6. Connect another MCP client</a></li>
+              <li><a href="getting-started.html#other-client">6. Connect another MCP client</a></li>
               <li><a href="getting-started.html#_where_things_are">Where things are</a></li>
               <li><a href="getting-started.html#_what_next">What next</a></li>
             </ul>
@@ -117,6 +117,7 @@
               <li><a href="operate.html#_upgrade">Upgrade</a></li>
               <li><a href="operate.html#backup">Back up</a></li>
               <li><a href="operate.html#_restore">Restore</a></li>
+              <li><a href="operate.html#passwords">Change the password of the database</a></li>
               <li><a href="operate.html#_remove_ferrosa_memory">Remove Ferrosa Memory</a></li>
             </ul>
           </li>
@@ -303,6 +304,10 @@ uses that terminal until you stop it.</p>
 </div>
 </div>
 <div class="paragraph">
+<p>It prints one line that names its log file, and then nothing more. The words <code>no Sentry DSN
+configured</code> in that line mean that the server sends no error reports to anybody.</p>
+</div>
+<div class="paragraph">
 <p>Back in the first terminal, wait until it is ready:</p>
 </div>
 <div class="listingblock">
@@ -448,7 +453,7 @@ The staging database listens on port 6543.</pre>
 </div>
 </div>
 <div class="paragraph">
-<p><code>&#8230;&#8203;</code> stands for lines that are left out here: the name of the server again, and advice to
+<p><code>...</code> stands for lines that are left out here: the name of the server again, and advice to
 the agent.</p>
 </div>
 <div class="paragraph">

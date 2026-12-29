@@ -125,20 +125,20 @@
           </li>
           <li><a href="cypher.html"><span class="n">06</span>Graph Reference</a>
             <ul class="docs-nav-sections">
-              <li><a href="cypher.html#overview">Overview</a></li>
-              <li><a href="cypher.html#http-api">HTTP API</a></li>
-              <li><a href="cypher.html#schema-setup">Schema Setup</a></li>
-              <li><a href="cypher.html#match">MATCH</a></li>
-              <li><a href="cypher.html#node-patterns">Node Patterns</a></li>
-              <li><a href="cypher.html#relationship-patterns">Relationship Patterns</a></li>
-              <li><a href="cypher.html#where">WHERE Clause</a></li>
-              <li><a href="cypher.html#return">RETURN Clause</a></li>
-              <li><a href="cypher.html#create-set-delete">CREATE, SET, DELETE</a></li>
-              <li><a href="cypher.html#subscribe">SUBSCRIBE</a></li>
-              <li><a href="cypher.html#resource-limits">Resource Limits</a></li>
-              <li><a href="cypher.html#adjacency-index">Adjacency Index</a></li>
-              <li><a href="cypher.html#drivers">Drivers &amp; Integration</a></li>
-              <li><a href="cypher.html#not-yet">Not Yet Supported</a></li>
+              <li><a href="cypher.html#overview">What you need</a></li>
+              <li><a href="cypher.html#schema-setup">Mark tables as a graph</a></li>
+              <li><a href="cypher.html#http-api">Ask over HTTP</a></li>
+              <li><a href="cypher.html#match">Find nodes</a></li>
+              <li><a href="cypher.html#relationship-patterns">Follow relationships</a></li>
+              <li><a href="cypher.html#where">Filter with WHERE</a></li>
+              <li><a href="cypher.html#return">Shape the answer with RETURN</a></li>
+              <li><a href="cypher.html#create-set-delete">Write with CREATE, SET and DELETE</a></li>
+              <li><a href="cypher.html#explain">See how a query runs</a></li>
+              <li><a href="cypher.html#drivers">Use a Neo4j driver</a></li>
+              <li><a href="cypher.html#resource-limits">Limits</a></li>
+              <li><a href="cypher.html#not-yet">Not supported yet</a></li>
+              <li><a href="cypher.html#_clean_up">Clean up</a></li>
+              <li><a href="cypher.html#_what_next">What next</a></li>
             </ul>
           </li>
           <li><a href="sparql.html"><span class="n">07</span>SPARQL 1.1 Reference</a></li>
@@ -147,7 +147,7 @@
               <li><a href="vector-indexes.html#strategies">Index strategies</a></li>
               <li><a href="vector-indexes.html#quantization">Quantization &amp; staged rerank</a></li>
               <li><a href="vector-indexes.html#cql">CQL reference</a></li>
-              <li><a href="vector-indexes.html#evaluation">Evaluation: HNSW vs HVQ</a></li>
+              <li><a href="vector-indexes.html#evaluation">Compare HNSW and HVQ</a></li>
               <li><a href="vector-indexes.html#example">Runnable example</a></li>
             </ul>
           </li>
@@ -320,8 +320,8 @@ source ~/ferrosa-clients/bin/activate</code></pre>
 <div class="listingblock output">
 <div class="title">You should see</div>
 <div class="content">
-<pre>:: resolved stable channel to v0.47.1
-:: ferrosa v0.47.1 is already installed (up to date); use --force to reinstall</pre>
+<pre>:: resolved stable channel to v0.41.10
+:: ferrosa v0.41.10 is already installed (up to date); use --force to reinstall</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -480,7 +480,7 @@ CQL</code></pre>
 <p>If the database stores its data in S3 or a compatible store, it can take a snapshot while it runs: <code>ferrosa-ctl snapshot create NAME</code>. On a default install, which has no object store, this command fails with <code>S3 not configured</code>. The <a href="reference.html#_object_storage">object storage settings</a> show how to connect one.</p>
 </div>
 <div class="paragraph">
-<p>To restore a snapshot, set <code>FERROSA_RESTORE_SNAPSHOT</code> to its name and restart the node. The node restores before it accepts connections. It does this once for each name, and moves newer local data into a <code>pre-restore-&#8230;&#8203;</code> folder inside the data folder.</p>
+<p>To restore a snapshot, set <code>FERROSA_RESTORE_SNAPSHOT</code> to its name and restart the node. The node restores before it accepts connections. It does this once for each name, and moves newer local data into a <code>pre-restore-...</code> folder inside the data folder.</p>
 </div>
 <div class="paragraph">
 <p>Set <code>FERROSA_RESTORE_POINT_IN_TIME</code> as well, for example to <code>2026-08-05T12:00:00Z</code>, to replay writes up to that moment. This needs <code>FERROSA_ARCHIVE_ENABLED=true</code> from before the time you want to return to.</p>
@@ -537,7 +537,7 @@ Use these variables, not <code>ferrosa-ctl restore</code>. That command checks a
 <dd>
 <p>The server did not find its settings file and tried to use <code>/var/lib/ferrosa</code>. Set <code>FERROSA_CONFIG</code>, as in <a href="getting-started.html#run">Run it in a terminal instead</a>.</p>
 </dd>
-<dt class="hdlist1"><code>refusing to start: data directory &#8230;&#8203; is in use by another ferrosa process</code></dt>
+<dt class="hdlist1"><code>refusing to start: data directory ... is in use by another ferrosa process</code></dt>
 <dd>
 <p>The database already runs. Stop the service before you start a second server on the same data.</p>
 </dd>
@@ -547,7 +547,7 @@ Use these variables, not <code>ferrosa-ctl restore</code>. That command checks a
 </dd>
 <dt class="hdlist1"><code>error: bad credentials</code></dt>
 <dd>
-<p>The user name or the password is wrong, or missing. Every client must send a login. If you changed the password, use the new one.</p>
+<p>The user name or the password is wrong, or missing. Every client must send a login. If you changed the password, use the new one. After five failed logins the database refuses this user for 15 minutes, <strong>also with the right password</strong>. Often another program keeps trying an old password. Stop that program or correct its settings. Then wait 15 minutes, or restart the database, which ends the wait at once.</p>
 </dd>
 <dt class="hdlist1"><code>curl</code> prints nothing for <code>/readyz</code></dt>
 <dd>
@@ -571,8 +571,23 @@ Use these variables, not <code>ferrosa-ctl restore</code>. That command checks a
 <div class="paragraph">
 <p>A new database has three users, and their passwords are public. <code>ferrosa_admin</code> may do everything. <code>ferrosa_user</code> and <code>graph_engine</code> have fewer rights.</p>
 </div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+First stop every program that uses the old password of <code>ferrosa_admin</code>. Close your agents, and stop the server of Ferrosa Memory if you run one. A program that goes on trying the old password locks the user after five tries, and then the new password does not work for 15 minutes either.
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
 <p>Change all three. Each command asks for a new password twice and does not show what you type. Use at least 8 characters, and a different password for each.</p>
+</div>
+<div class="paragraph">
+<p>If you have changed the password of <code>ferrosa_admin</code> before, each command first asks for it with <code>Admin password:</code>.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -621,7 +636,20 @@ Active connections: 1</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Now put the new password into every program that connects as <code>ferrosa_admin</code>. With <code>cqlsh</code>, leave out <code>-p</code> and it asks. If you use Ferrosa Memory, change the password in its settings file and restart it.</p>
+<p>Now put the new password into every program that connects as <code>ferrosa_admin</code>, before you start it again. With <code>cqlsh</code>, leave out <code>-p</code> and it asks.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Ferrosa Memory</strong> has it three times in <code>~/.ferrosa-memory/config/ferrosa-memory.toml</code>: <code>password</code> and <code>admin_password</code> under <code>[ferrosa]</code>, and <code>password</code> under <code>[graph]</code>. If you run its HTTP server, change <code>http.toml</code> in the same folder too. <a href="../memory/operate.html#passwords">Change the password of the database</a> does it for you.</p>
+</li>
+<li>
+<p><strong>Ferrosa Forge</strong> uses the default password until you give it a login in <code>~/.config/forge.toml</code>. <a href="../forge/task-board.html#_give_forge_its_own_login">Give Forge its own login</a> shows how.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><a href="../suite/walkthrough.html#passwords">Set up all of Ferrosa</a> has the steps for all three programs together.</p>
 </div>
 </div>
 </div>

@@ -64,10 +64,10 @@
             <ul class="docs-nav-sections">
               <li><a href="getting-started.html#_1_install_the_database">1. Install the database</a></li>
               <li><a href="getting-started.html#_2_install_ferrosa_memory">2. Install Ferrosa Memory</a></li>
-              <li><a href="getting-started.html#_3_check_that_it_works">3. Check that it works</a></li>
-              <li><a href="getting-started.html#_4_connect_your_agent">4. Connect your agent</a></li>
+              <li><a href="getting-started.html#_3_connect_your_agent">3. Connect your agent</a></li>
+              <li><a href="getting-started.html#_4_check_that_it_works">4. Check that it works</a></li>
               <li><a href="getting-started.html#_5_store_something_and_find_it_in_a_new_session">5. Store something and find it in a new session</a></li>
-              <li><a href="getting-started.html#_6_connect_another_mcp_client">6. Connect another MCP client</a></li>
+              <li><a href="getting-started.html#other-client">6. Connect another MCP client</a></li>
               <li><a href="getting-started.html#_where_things_are">Where things are</a></li>
               <li><a href="getting-started.html#_what_next">What next</a></li>
             </ul>
@@ -117,6 +117,7 @@
               <li><a href="#_upgrade">Upgrade</a></li>
               <li><a href="#backup">Back up</a></li>
               <li><a href="#_restore">Restore</a></li>
+              <li><a href="#passwords">Change the password of the database</a></li>
               <li><a href="#_remove_ferrosa_memory">Remove Ferrosa Memory</a></li>
             </ul>
           </li>
@@ -365,6 +366,30 @@ why you made a backup.</p>
 <p>If you run an HTTP server, restart it as well. The database has its own installer.
 Run it again to upgrade the database.</p>
 </div>
+<div class="sect2">
+<h3 id="old-memories">From version 0.59.2 or older</h3>
+<div class="paragraph">
+<p>Version 0.59.2 and older used a new random tenant id each time an agent started, so an
+agent did not find what it had stored in an earlier session. Newer versions keep one id.
+The old entries are still in the database, but under ids that no agent uses any more.</p>
+</div>
+<div class="paragraph">
+<p>You can save them in a file. This needs <code>cqlsh</code>, which the first two lines install into a
+folder of its own. Debian and Ubuntu need the package <code>python3-venv</code> for that.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">python3 -m venv ~/ferrosa-clients
+~/ferrosa-clients/bin/pip install -q cqlsh
+~/ferrosa-clients/bin/cqlsh -u ferrosa_admin -p ferrosa_admin 127.0.0.1 -e "
+  SELECT tenant_id, entity_type, entity_name, context_snippet FROM agent_memory.entity_store" &gt; ~/old-memories.txt</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Each row of <code>old-memories.txt</code> holds a tenant id and the kind, the name and the text of an entry. Give the
+file to your agent and say: <em>"Read ~/old-memories.txt and remember what is still useful."</em></p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -548,7 +573,101 @@ python3 ~/ask-memory.py list entity_type=fact</code></pre>
 </div>
 <div class="paragraph">
 <p>To move to another computer, install the database and Ferrosa Memory there, stop the
-database, and restore the file in the same way.</p>
+database, and restore the file in the same way. Then connect your agents there with
+<code>fmem harness setup</code>. If your home folder has another name on that computer, correct the full
+paths in <code>http.toml</code> too, if you have that file.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="passwords">Change the password of the database</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A new database has the user <code>ferrosa_admin</code> with a password that everybody can read in
+these pages. To change it, first close your agents and stop the HTTP server, if you run
+one. A program that goes on trying the old password locks the user for 15 minutes after five tries.</p>
+</div>
+<div class="paragraph">
+<p>This command asks for a new password twice and does not show what you type. Use at least 8 characters.
+If you have changed the password before, it first asks for the old one with <code>Admin password:</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">~/.ferrosa/bin/ferrosa-ctl auth set-password --force --user ferrosa_admin</code></pre>
+</div>
+</div>
+<div class="listingblock output">
+<div class="title">You should see</div>
+<div class="content">
+<pre>New password:
+Confirm new password:
+Password updated for role ferrosa_admin</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Now enter the password in Ferrosa Memory. A configuration file has it three times:
+<code>password</code> and <code>admin_password</code> under <code>[ferrosa]</code>, and <code>password</code> under <code>[graph]</code>. This
+asks for the new password, changes every configuration file that you have, and makes the files
+readable by you alone:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">python3 - &lt;&lt;'EOF'
+import getpass, glob, os, re
+
+word = getpass.getpass("New password of ferrosa_admin: ")
+value = '"' + word.replace("\\", "\\\\").replace('"', '\\"') + '"'
+for path in glob.glob(os.path.expanduser("~/.ferrosa-memory/config/*.toml")):
+    with open(path) as file:
+        text = file.read()
+    if "[ferrosa]" in text:
+        text = re.sub(r"(?m)^(password|admin_password) = .*", lambda line: f"{line[1]} = {value}", text)
+        os.chmod(path, 0o600)
+        with open(path, "w") as file:
+            file.write(text)
+print("The new password is in the configuration of Ferrosa Memory.")
+EOF</code></pre>
+</div>
+</div>
+<div class="listingblock output">
+<div class="title">You should see</div>
+<div class="content">
+<pre>New password of ferrosa_admin:
+The new password is in the configuration of Ferrosa Memory.</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Check that memory still reaches the database:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">fmem doctor --harness claude-code</code></pre>
+</div>
+</div>
+<div class="listingblock output">
+<div class="title">You should see</div>
+<div class="content">
+<pre>Checking memory. This starts the server as your agent would, which can take up to 45 s.
+Claude Code: ok
+  config    ok           `ferrosa-memory` in /home/you/.claude.json
+  program   ok           /home/you/.ferrosa-memory/bin/ferrosa-memory-mcp
+  server    ok           started it: it answers, and so does its database
+  hooks     note         not installed (optional)
+  skills    note         not installed (optional)
+  versions  ok           both are 0.59.2
+
+Memory is working.</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If it says <code>BROKEN</code>, a password was not typed the same way each time. Restart the database,
+which ends a lock, and enter the password in the configuration again.</p>
+</div>
+<div class="paragraph">
+<p>The database has two more users with known passwords, <code>ferrosa_user</code> and <code>graph_engine</code>.
+Ferrosa Memory does not use them. The
+<a href="https://www.ferrosa.ai/productdocs/database/operate.html">database pages</a> show how to change
+them all.</p>
 </div>
 </div>
 </div>
@@ -556,8 +675,8 @@ database, and restore the file in the same way.</p>
 <h2 id="_remove_ferrosa_memory">Remove Ferrosa Memory</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Remove the entries from your agents, with the commands of the agents themselves. Leave out the
-one you do not use:</p>
+<p>Close your agents, and stop the HTTP server if you run one. Then remove the entries from your
+agents, with the commands of the agents themselves. Leave out the one you do not use:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -612,8 +731,22 @@ and find all your memories. To give them up for good, delete <code>~/.ferrosa-me
 the database.</p>
 </div>
 <div class="paragraph">
-<p><code>fmem</code> keeps its list of servers and their logins in <code>~/.ferrosa/config/servers.toml</code> and
-<code>~/.ferrosa/config/remote-credentials</code>.</p>
+<p>These files stay too. Delete them if you no longer need them:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>~/.ferrosa/config/servers.toml</code> and <code>~/.ferrosa/config/remote-credentials</code>, where <code>fmem</code>
+keeps its list of servers and their logins</p>
+</li>
+<li>
+<p>files with <code>.before-fmem-</code> in their name, beside the settings of your agents. They are
+the settings from before you connected Ferrosa Memory.</p>
+</li>
+<li>
+<p><code>~/memory-backup.tar.gz</code>, which contains passwords, and <code>~/ask-memory.py</code></p>
+</li>
+</ul>
 </div>
 </div>
 </div>

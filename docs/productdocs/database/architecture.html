@@ -123,20 +123,20 @@
           </li>
           <li><a href="cypher.html"><span class="n">06</span>Graph Reference</a>
             <ul class="docs-nav-sections">
-              <li><a href="cypher.html#overview">Overview</a></li>
-              <li><a href="cypher.html#http-api">HTTP API</a></li>
-              <li><a href="cypher.html#schema-setup">Schema Setup</a></li>
-              <li><a href="cypher.html#match">MATCH</a></li>
-              <li><a href="cypher.html#node-patterns">Node Patterns</a></li>
-              <li><a href="cypher.html#relationship-patterns">Relationship Patterns</a></li>
-              <li><a href="cypher.html#where">WHERE Clause</a></li>
-              <li><a href="cypher.html#return">RETURN Clause</a></li>
-              <li><a href="cypher.html#create-set-delete">CREATE, SET, DELETE</a></li>
-              <li><a href="cypher.html#subscribe">SUBSCRIBE</a></li>
-              <li><a href="cypher.html#resource-limits">Resource Limits</a></li>
-              <li><a href="cypher.html#adjacency-index">Adjacency Index</a></li>
-              <li><a href="cypher.html#drivers">Drivers &amp; Integration</a></li>
-              <li><a href="cypher.html#not-yet">Not Yet Supported</a></li>
+              <li><a href="cypher.html#overview">What you need</a></li>
+              <li><a href="cypher.html#schema-setup">Mark tables as a graph</a></li>
+              <li><a href="cypher.html#http-api">Ask over HTTP</a></li>
+              <li><a href="cypher.html#match">Find nodes</a></li>
+              <li><a href="cypher.html#relationship-patterns">Follow relationships</a></li>
+              <li><a href="cypher.html#where">Filter with WHERE</a></li>
+              <li><a href="cypher.html#return">Shape the answer with RETURN</a></li>
+              <li><a href="cypher.html#create-set-delete">Write with CREATE, SET and DELETE</a></li>
+              <li><a href="cypher.html#explain">See how a query runs</a></li>
+              <li><a href="cypher.html#drivers">Use a Neo4j driver</a></li>
+              <li><a href="cypher.html#resource-limits">Limits</a></li>
+              <li><a href="cypher.html#not-yet">Not supported yet</a></li>
+              <li><a href="cypher.html#_clean_up">Clean up</a></li>
+              <li><a href="cypher.html#_what_next">What next</a></li>
             </ul>
           </li>
           <li><a href="sparql.html"><span class="n">07</span>SPARQL 1.1 Reference</a></li>
@@ -145,7 +145,7 @@
               <li><a href="vector-indexes.html#strategies">Index strategies</a></li>
               <li><a href="vector-indexes.html#quantization">Quantization &amp; staged rerank</a></li>
               <li><a href="vector-indexes.html#cql">CQL reference</a></li>
-              <li><a href="vector-indexes.html#evaluation">Evaluation: HNSW vs HVQ</a></li>
+              <li><a href="vector-indexes.html#evaluation">Compare HNSW and HVQ</a></li>
               <li><a href="vector-indexes.html#example">Runnable example</a></li>
             </ul>
           </li>
@@ -280,6 +280,8 @@
 
   <h1>Architecture &amp; <span>Advanced Settings</span></h1>
   <p class="subtitle">How Ferrosa Database stores data, how drivers find its nodes, and the settings that only some installs need. You need nothing on this page to <a href="getting-started.html">get started</a>.</p>
+
+  <div class="note">Our tests do not run the commands on this page.</div>
 
   <h2 id="parts">What the Database Is Made Of</h2>
   <p>Ferrosa is one program. These are the parts that its Rust workspace is split into.</p>

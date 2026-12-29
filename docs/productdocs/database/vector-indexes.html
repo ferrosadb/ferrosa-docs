@@ -123,20 +123,20 @@
           </li>
           <li><a href="cypher.html"><span class="n">06</span>Graph Reference</a>
             <ul class="docs-nav-sections">
-              <li><a href="cypher.html#overview">Overview</a></li>
-              <li><a href="cypher.html#http-api">HTTP API</a></li>
-              <li><a href="cypher.html#schema-setup">Schema Setup</a></li>
-              <li><a href="cypher.html#match">MATCH</a></li>
-              <li><a href="cypher.html#node-patterns">Node Patterns</a></li>
-              <li><a href="cypher.html#relationship-patterns">Relationship Patterns</a></li>
-              <li><a href="cypher.html#where">WHERE Clause</a></li>
-              <li><a href="cypher.html#return">RETURN Clause</a></li>
-              <li><a href="cypher.html#create-set-delete">CREATE, SET, DELETE</a></li>
-              <li><a href="cypher.html#subscribe">SUBSCRIBE</a></li>
-              <li><a href="cypher.html#resource-limits">Resource Limits</a></li>
-              <li><a href="cypher.html#adjacency-index">Adjacency Index</a></li>
-              <li><a href="cypher.html#drivers">Drivers &amp; Integration</a></li>
-              <li><a href="cypher.html#not-yet">Not Yet Supported</a></li>
+              <li><a href="cypher.html#overview">What you need</a></li>
+              <li><a href="cypher.html#schema-setup">Mark tables as a graph</a></li>
+              <li><a href="cypher.html#http-api">Ask over HTTP</a></li>
+              <li><a href="cypher.html#match">Find nodes</a></li>
+              <li><a href="cypher.html#relationship-patterns">Follow relationships</a></li>
+              <li><a href="cypher.html#where">Filter with WHERE</a></li>
+              <li><a href="cypher.html#return">Shape the answer with RETURN</a></li>
+              <li><a href="cypher.html#create-set-delete">Write with CREATE, SET and DELETE</a></li>
+              <li><a href="cypher.html#explain">See how a query runs</a></li>
+              <li><a href="cypher.html#drivers">Use a Neo4j driver</a></li>
+              <li><a href="cypher.html#resource-limits">Limits</a></li>
+              <li><a href="cypher.html#not-yet">Not supported yet</a></li>
+              <li><a href="cypher.html#_clean_up">Clean up</a></li>
+              <li><a href="cypher.html#_what_next">What next</a></li>
             </ul>
           </li>
           <li><a href="sparql.html"><span class="n">07</span>SPARQL 1.1 Reference</a></li>
@@ -145,7 +145,7 @@
               <li><a href="#strategies">Index strategies</a></li>
               <li><a href="#quantization">Quantization &amp; staged rerank</a></li>
               <li><a href="#cql">CQL reference</a></li>
-              <li><a href="#evaluation">Evaluation: HNSW vs HVQ</a></li>
+              <li><a href="#evaluation">Compare HNSW and HVQ</a></li>
               <li><a href="#example">Runnable example</a></li>
             </ul>
           </li>
@@ -279,10 +279,12 @@
 <div class="container">
 
 <h1>Vector <span>Indexes</span></h1>
-  <p class="subtitle">Ferrosa runs approximate nearest-neighbor search over embeddings directly in the database. Choose the full-precision HNSW index for maximum recall, or the quantized HVQ index to read far fewer bytes per query when the index outgrows memory.</p>
+  <p class="subtitle">Ferrosa runs approximate nearest-neighbor search over embeddings directly in the database. Choose the full-precision HNSW index, or the quantized HVQ index, which reads only part of the index for each query.</p>
+
+  <div class="note">Our tests do not run the commands on this page. They do run the ones in the <a href="#example">example</a>.</div>
 
   <div class="note">
-    <strong>Beta:</strong> Vector indexing is under active development. HVQ (hybrid vector quantization) is a developer-preview path; the numbers below are reproducible from the in-tree evaluation harness.
+    <strong>Beta:</strong> Vector indexing is under active development. HVQ (hybrid vector quantization) is a developer-preview path.
   </div>
 
   <!-- ── Strategies ── -->
@@ -291,11 +293,11 @@
   <p>A vector index answers "find the rows whose embedding is closest to this query vector". Ferrosa offers three strategies, all created through ordinary CQL DDL.</p>
 
   <table>
-    <thead><tr><th>Strategy</th><th>CQL</th><th>Best for</th></tr></thead>
+    <thead><tr><th>Strategy</th><th>CQL</th><th>How it works</th></tr></thead>
     <tbody>
-      <tr><td>HNSW</td><td><code>USING 'vector'</code> (default)</td><td>Highest recall. A navigable small-world graph; stores every vector in a sidecar.</td></tr>
-      <tr><td>IVFFlat</td><td>engine internal</td><td>k-means clustered lists; faster builds than HNSW.</td></tr>
-      <tr><td>HVQ</td><td><code>USING 'vector' WITH OPTIONS = {'method':'hvq'}</code></td><td>Near-HNSW recall while reading far fewer bytes per query — when the index is larger than memory or lives in object storage.</td></tr>
+      <tr><td>HNSW</td><td><code>USING 'vector'</code> (default)</td><td>A navigable small-world graph. It stores every vector in a sidecar.</td></tr>
+      <tr><td>IVFFlat</td><td>engine internal</td><td>k-means clustered lists.</td></tr>
+      <tr><td>HVQ</td><td><code>USING 'vector' WITH OPTIONS = {'method':'hvq'}</code></td><td>Quantized vectors in clustered lists. A query reads only the lists it needs. Meant for an index that is larger than memory or lives in object storage.</td></tr>
     </tbody>
   </table>
 
@@ -313,7 +315,7 @@
     <tbody>
       <tr><td>Q8</td><td>8</td><td>Refinement tier — 1 byte per dimension.</td></tr>
       <tr><td>Q4</td><td>4</td><td>Candidate tier — 2 dimensions per byte.</td></tr>
-      <tr><td>Q2</td><td>2</td><td>Coarse routing (behind a benchmark gate).</td></tr>
+      <tr><td>Q2</td><td>2</td><td>Coarse routing. Experimental.</td></tr>
       <tr><td>Q1</td><td>1</td><td>Experimental ultra-low-bit.</td></tr>
       <tr><td>F32</td><td>32</td><td>Optional exact-rerank tier for survivors.</td></tr>
     </tbody>
@@ -345,29 +347,15 @@
 
   <h3>Nearest-neighbor query</h3>
   <pre><span class="cm">-- Return the 3 rows closest to the query vector</span>
-<span class="kw">SELECT</span> id, title <span class="kw">FROM</span> <span class="type">documents</span>
+<span class="kw">SELECT</span> id <span class="kw">FROM</span> <span class="type">documents</span>
   <span class="kw">ORDER BY</span> embedding <span class="kw">ANN OF</span> [<span class="var">0.90</span>, <span class="var">0.10</span>, <span class="var">0.00</span>, <span class="var">0.00</span>] <span class="kw">LIMIT</span> <span class="var">3</span>;</pre>
 
   <!-- ── Evaluation ── -->
-  <h2 id="evaluation">Evaluation: HNSW vs HVQ</h2>
+  <h2 id="evaluation">Compare HNSW and HVQ</h2>
 
-  <p>Measured by the in-tree harness <code>ferrosa-index/tests/eval_comparison.rs</code> on a shared clustered corpus of 192 vectors (16 dimensions, 18 queries, 4 of 12 lists probed), against exact brute-force truth. Reproduce with:</p>
+  <p>Both methods are approximate: a query can miss a row that an exact search finds. Measure on your own data. Load the same rows into two tables, create an HNSW index on one and an HVQ index on the other, run the same queries on both, and compare the rows and the time with a search that has no index.</p>
 
-  <pre><span class="kw">cargo</span> test -p ferrosa-index --test eval_comparison -- --nocapture</pre>
-
-  <table>
-    <thead><tr><th>Index</th><th>Size (bytes)</th><th>Bytes read / query</th><th>p50</th><th>p95</th><th>recall@10</th></tr></thead>
-    <tbody>
-      <tr><td>HNSW (full sidecar)</td><td>48,515</td><td>48,515</td><td>2102&nbsp;µs</td><td>2166&nbsp;µs</td><td>1.000</td></tr>
-      <tr><td>HVQ (staged quantized IVF)</td><td>45,089</td><td class="win">15,068</td><td class="win">609&nbsp;µs</td><td class="win">614&nbsp;µs</td><td>1.000</td></tr>
-    </tbody>
-  </table>
-
-  <p>On this corpus HVQ reads <span class="win">3.2&times; fewer bytes per query</span> and answers about <span class="win">3.5&times; faster</span> at p50/p95, with <strong>identical recall</strong>. The win comes from staged reads: HVQ fetches only the probed pages, while the HNSW path decodes the whole sidecar per query.</p>
-
-  <div class="note">
-    <strong>Honest caveats:</strong> this is a small single-artifact microbenchmark. The bytes-read advantage grows with corpus size and with multi-sidecar reads — the design target is &ge;5&times; on larger corpora. The on-disk <em>size</em> is near parity here because the developer-preview staged format still retains full-precision vectors for exact rerank; the larger storage win comes from the production binary <code>.qvec</code> container with quantized-only tiers.
-  </div>
+  <p>HVQ still stores the full-precision vectors too, so an HVQ index is not much smaller on disk than an HNSW index.</p>
 
   <!-- ── Example ── -->
   <h2 id="example">Runnable example</h2>

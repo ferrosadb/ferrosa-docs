@@ -770,7 +770,8 @@ frg --pretty schema-diff before.sql after.sql</code></pre>
 </tbody>
 </table>
 <div class="paragraph">
-<p><code>frg format-fix --check</code> is an exception: versions after 0.22.0 end with exit code 1 when a file is not formatted.</p>
+<p><code>frg format-fix --check</code> is an exception: it ends with exit code 1 when a file is not formatted.
+Version 0.22.0-nightly and older end with 0 in that case.</p>
 </div>
 <div class="paragraph">
 <p>To stop a script when there is a finding, test the JSON.

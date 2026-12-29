@@ -42,5 +42,5 @@ restated here.
 - [Architecture](productdocs/database/architecture.html) — how it works, storage, clusters, security
 - [Migration](productdocs/database/migration.html) — migrating from Apache Cassandra
 - [CQL Compatibility](productdocs/database/cql-compatibility.html) — supported CQL features and driver compatibility
-- [Vector Indexes](productdocs/database/vector-indexes.html) — HNSW and quantized HVQ vector search. In the in-tree evaluation, HVQ reads **3.2× fewer bytes per query** and answers **~3.5× faster** at equal recall@10 vs the full HNSW sidecar.
+- [Vector Indexes](productdocs/database/vector-indexes.html) — HNSW and quantized HVQ vector search.
 - [Examples](database/examples/) — generated database examples

@@ -125,7 +125,7 @@ fmem call ingest \
 # end::store[]
 
 # tag::task[]
-frg --pretty task create --title "Refuse a discount above 50 percent" --body "apply_discount accepts any number"
+frg --pretty task create --title "Refuse a discount above 50 percent" --body "apply_discount accepts any number" | tee ~/new-task.json
 # end::task[]
 
 # tag::find[]
@@ -133,9 +133,63 @@ fmem search "discount percent"
 # end::find[]
 
 # tag::finish[]
-task=$(frg task list | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["task_id"])')
+task=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["task_id"])' < ~/new-task.json)
 frg --pretty task update "$task" --status complete --result "apply_discount now refuses more than 50 percent"
 # end::finish[]
+
+# tag::password-user[]
+ferrosa-ctl auth set-password --force --user ferrosa_user
+# end::password-user[]
+
+# tag::password-graph[]
+ferrosa-ctl auth set-password --force --user graph_engine
+# end::password-graph[]
+
+# tag::password-admin[]
+ferrosa-ctl auth set-password --force --user ferrosa_admin
+# end::password-admin[]
+
+# tag::password-settings[]
+python3 - <<'EOF'
+import getpass, glob, os, re
+
+os.umask(0o077)
+home = os.path.expanduser("~")
+word = getpass.getpass("New password of ferrosa_admin: ")
+
+# Ferrosa Memory
+value = '"' + word.replace("\\", "\\\\").replace('"', '\\"') + '"'
+for path in glob.glob(home + "/.ferrosa-memory/config/*.toml"):
+    with open(path) as file:
+        text = file.read()
+    if "[ferrosa]" in text:
+        text = re.sub(r"(?m)^(password|admin_password) = .*", lambda line: f"{line[1]} = {value}", text)
+        os.chmod(path, 0o600)
+        with open(path, "w") as file:
+            file.write(text)
+
+# Forge
+os.makedirs(home + "/.config", exist_ok=True)
+with open(home + "/.config/ferrosa-admin-password", "w") as file:
+    file.write(word + "\n")
+settings = ('cql_host = "127.0.0.1:9042"\ncql_username = "ferrosa_admin"\n'
+            f'cql_password_file = "{home}/.config/ferrosa-admin-password"\n')
+try:
+    with open(home + "/.config/forge.toml", "x") as file:
+        file.write(settings)
+except FileExistsError:
+    with open(home + "/.config/forge.toml") as file:
+        if settings not in file.read():
+            raise SystemExit(f"You already have a ~/.config/forge.toml. Put this into it:\n{settings}")
+
+print("Ferrosa Memory and Forge have the new password.")
+EOF
+# end::password-settings[]
+
+# tag::password-check[]
+fmem doctor --harness claude-code
+frg task list > /dev/null && echo "The task board answers."
+# end::password-check[]
 
 # tag::stop-linux[]
 systemctl --user stop ferrosa.service
@@ -198,9 +252,10 @@ rm ~/Library/LaunchAgents/com.ferrosadb.ferrosa.plist
 rm ~/.ferrosa/bin/ferrosa ~/.ferrosa/bin/ferrosa-ctl
 rm -r ~/.ferrosa-memory/bin ~/.ferrosa-memory/share
 rm ~/.local/bin/frg
-rm -r ~/forge-download
+rm -r ~/forge-download ~/new-task.json
 # end::remove-programs[]
 
 # tag::remove-data[]
 rm -r ~/.ferrosa ~/.ferrosa-memory
+rm -f ~/.config/forge.toml ~/.config/ferrosa-admin-password
 # end::remove-data[]

@@ -11,17 +11,17 @@ permissions:
   contents: read
 
 jobs:
-  no-memory-public:
-    name: memory-public is NOT TO BE USED
+  public-names:
+    name: Public names
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: No reference to memory-public
-        run: bash scripts/guard-no-memory-public.sh
+      - name: Only public repositories are named
+        run: bash scripts/guard-public-names.sh
 
       - name: Guard tests
-        run: bash tests/test_guard_no_memory_public.sh
+        run: bash tests/test_guard_public_names.sh
 
   docs:
     name: Docs

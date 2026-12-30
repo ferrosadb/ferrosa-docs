@@ -1133,7 +1133,7 @@ required.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>search</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Search entries, conversations, documents, facts and skills together</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong><code>query</code></strong>, <code>candidate_limit</code>, <code>chunk_expansion</code>, <code>chunk_max_tokens</code>, <code>chunk_next</code>, <code>chunk_prev</code>, <code>cwd</code>, <code>datalog_frontier</code>, <code>datalog_frontier_edge_limit</code>, <code>datalog_frontier_max_hops</code>, <code>datalog_frontier_min_confidence</code>, <code>datalog_frontier_seed_limit</code>, <code>embedding</code>, <code>fusion_profile</code>, <code>fusion_weights</code>, <code>include_cross_session</code>, <code>limit</code>, <code>memory_kinds</code>, <code>min_score</code>, <code>offset</code>, <code>query_decomposition</code>, <code>query_embed_variants</code>, <code>query_task</code>, <code>query_variant_limit</code>, <code>query_variants</code>, <code>rerank</code>, <code>rerank_candidates</code>, <code>scope</code>, <code>skill_limit</code>, <code>skill_min_relevance</code>, <code>workspace_cwd</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong><code>query</code></strong>, <code>candidate_limit</code>, <code>chunk_expansion</code>, <code>chunk_max_tokens</code>, <code>chunk_next</code>, <code>chunk_prev</code>, <code>cwd</code>, <code>datalog_frontier</code>, <code>datalog_frontier_edge_limit</code>, <code>datalog_frontier_max_hops</code>, <code>datalog_frontier_min_confidence</code>, <code>datalog_frontier_seed_limit</code>, <code>embedding</code>, <code>entity_multihop</code>, <code>fusion_profile</code>, <code>fusion_weights</code>, <code>grounded</code>, <code>grounded_adaptive</code>, <code>grounded_answer</code>, <code>grounded_hops</code>, <code>include_cross_session</code>, <code>limit</code>, <code>memory_kinds</code>, <code>min_score</code>, <code>offset</code>, <code>query_decomposition</code>, <code>query_embed_variants</code>, <code>query_task</code>, <code>query_variant_limit</code>, <code>query_variants</code>, <code>rerank</code>, <code>rerank_candidates</code>, <code>retrieval_mode</code>, <code>scope</code>, <code>skill_limit</code>, <code>skill_min_relevance</code>, <code>workspace_cwd</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>set_foresight</code></p></td>
@@ -1143,7 +1143,7 @@ required.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>stats</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Count what is stored</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>scope</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>scope</code>, <code>view</code>, <code>workspace_hash</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>task_cancel</code></p></td>
@@ -1378,6 +1378,11 @@ skill_verify - Verify a skill's graph neighborhood for ingest pipelines and audi
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>fold_start</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Start a record of a sub-task</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong><code>depth</code></strong>, <strong><code>initial_context</code></strong>, <code>parent_fold_id</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>folders</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List the folders that are kept in memory, with their state and the files that were skipped</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>history</code></p></td>

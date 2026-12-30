@@ -321,7 +321,8 @@ them:</p>
     "ann_weight": null,
     "context_ann_weight": null,
 ...
-  "skill_min_relevance": 0.6
+  "skill_min_relevance": 0.6,
+...
 }</pre>
 </div>
 </div>
@@ -791,6 +792,41 @@ that is commented out there. It shows the default, or an example if there is no 
 <td class="tableblock halign-left valign-top"><p class="tableblock">How many results the judge gets at a time</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>wordnet_dir</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>"/usr/share/wordnet"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A folder with WordNet, to also search for synonyms and antonyms</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>parallel_reads</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> reads the search indexes at the same time</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>keep_snapshot</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> keeps the last conversation that was searched in memory for up to a minute</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>scoped_text</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> asks the text index only about the session that is searched</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>turn_features</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>["events", "bridge", "windows", "weighted_speaker", "references", "aggregate", "visual", "scheduled", "recurrence"]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How parts of a conversation are picked and explained. <code>docs/dream.md</code> describes each name</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source_dates</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> adds the date that words such as "next Friday" mean to a source</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>rerank_replies</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> lets direct replies to a speaker that the question names take the last places of the page</p></td>
+</tr>
+<tr>
 <th class="tableblock halign-left valign-top" colspan="3"><p class="tableblock"><code>[search.fusion]</code></p></th>
 </tr>
 <tr>
@@ -951,6 +987,63 @@ that is commented out there. It shows the default, or an example if there is no 
 <td class="tableblock halign-left valign-top"><p class="tableblock">Whose memory the page shows. Required with <code>http</code></p></td>
 </tr>
 <tr>
+<th class="tableblock halign-left valign-top" colspan="3"><p class="tableblock"><code>[monitor]</code></p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code> reads none of the folders added with <code>fmem monitor</code>. What is stored from them stays searchable</p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top" colspan="3"><p class="tableblock"><code>[dream]</code></p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> runs Dream, which links names and dates across stored conversations in the background</p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top" colspan="3"><p class="tableblock"><code>[models]</code></p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reader_reasoning</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>"none"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How much the reader thinks before it answers, in the words its server uses</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reader_system_file</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>"/home/you/.ferrosa-memory/config/reader-system.txt"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A file with instructions for the reader, in place of the built-in ones</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reader_user_file</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>"/home/you/.ferrosa-memory/config/reader-user.txt"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A file with the template of the question that the reader gets</p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top" colspan="3"><p class="tableblock"><code>[models.extractor]</code></p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>base_url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>"http://127.0.0.1:8101"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The server that finds names and relations in text. Dream uses it once it is set</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>model</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>"my-extractor"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the model it runs</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>revision</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>"1"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Change it when the server loads other weights. Dream then works through the text again</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>api_key_file</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set:</em> <code>"/home/you/.ferrosa-memory/config/extractor.key"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A file that holds only the key of that server</p></td>
+</tr>
+<tr>
 <th class="tableblock halign-left valign-top" colspan="3"><p class="tableblock"><code>[security]</code></p></th>
 </tr>
 <tr>
@@ -1055,6 +1148,26 @@ that is commented out there. It shows the default, or an example if there is no 
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>fmem tune set</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Persist settings, e.g. skill_min_relevance=60% skill_limit=2</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fmem monitor</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keep whole folders in memory: text files are read now and when they change</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fmem monitor list</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Show the folders, what is stored of them and what was skipped</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fmem monitor pause</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stop reading a folder. What is stored stays and is still found</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fmem monitor resume</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read a paused folder again</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fmem monitor remove</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stop reading a folder and delete what is stored of it. The files stay</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>fmem search</code></p></td>

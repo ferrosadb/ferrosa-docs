@@ -363,6 +363,12 @@ Memory is working.</pre>
 why you made a backup.</p>
 </div>
 <div class="paragraph">
+<p>Version 0.60.0 does so. After its first start, version 0.59.2 and older no longer open the
+database, and only the backup brings you back. If several computers use one database, stop
+the older servers on all of them first. The
+<a href="https://github.com/ferrosadb/ferrosa-memory/blob/main/docs/releases/dream-upgrade-notes.md">upgrade notes</a> say what else changes.</p>
+</div>
+<div class="paragraph">
 <p>If you run an HTTP server, restart it as well. The database has its own installer.
 Run it again to upgrade the database.</p>
 </div>

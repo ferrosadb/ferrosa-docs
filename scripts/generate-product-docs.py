@@ -48,6 +48,9 @@ PREAMBLE = re.compile(
 )
 # Asciidoctor writes a cross-reference to another page as ../page/page.html.
 PAGE_LINK = re.compile(r'href="\.\./([a-z0-9-]+)/\1\.html')
+# A page lies in docs/tutorials/<page>/, so this is a file elsewhere in docs/ of its
+# repository. The link works here too if the site has the same file.
+REPOSITORY_LINK = re.compile(r'href="\.\./\.\./([A-Za-z0-9][\w./-]*)"')
 
 
 def asciidoctor_command() -> list[str]:
@@ -81,11 +84,19 @@ def heading(title: str) -> str:
     return f"<h1>{first} <span>{last}</span></h1>" if first else f"<h1>{last}</h1>"
 
 
-def page(body: str, source: Path, product: str, label: str) -> str:
+def repository_link(link: re.Match[str], folder: str) -> str:
+    """The link unchanged if the site has the file, else to the file on GitHub."""
+    if (ROOT / "docs" / link[1]).is_file():
+        return link[0]
+    return f'href="https://github.com/ferrosadb/{folder}/blob/main/docs/{link[1]}"'
+
+
+def page(body: str, source: Path, folder: str, product: str, label: str) -> str:
     title = H1.search(body)
     if not title:
         sys.exit(f"{source}: no title")
     body = PAGE_LINK.sub(r'href="\1.html', H1.sub("", body, count=1))
+    body = REPOSITORY_LINK.sub(lambda link: repository_link(link, folder), body)
     intro = PREAMBLE.search(body)
     if not intro:
         sys.exit(f"{source}: the page must open with a paragraph that says what it is about")
@@ -110,7 +121,7 @@ def main() -> int:
             sys.exit(f"sources/{folder}/tutorials holds no page")
         (PRODUCTDOCS / product).mkdir(exist_ok=True)
         for source in pages:
-            text = page(convert(command, source), source, product, label)
+            text = page(convert(command, source), source, folder, product, label)
             (PRODUCTDOCS / product / f"{source.stem}.html").write_text(text, encoding="utf-8")
             written += 1
     print(f"product docs rendered: {written} pages")

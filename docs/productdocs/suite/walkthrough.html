@@ -729,7 +729,7 @@ The task board answers.</pre>
 <div class="listingblock only">
 <div class="title">macOS</div>
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">launchctl bootout --wait "gui/$(id -u)/com.ferrosadb.ferrosa"</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -902,7 +902,7 @@ systemctl --user daemon-reload</code></pre>
 <div class="listingblock only">
 <div class="title">macOS</div>
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"
+<pre class="highlight"><code class="language-bash" data-lang="bash">launchctl bootout --wait "gui/$(id -u)/com.ferrosadb.ferrosa"
 rm ~/Library/LaunchAgents/com.ferrosadb.ferrosa.plist</code></pre>
 </div>
 </div>

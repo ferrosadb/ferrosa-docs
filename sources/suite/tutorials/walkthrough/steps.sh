@@ -196,7 +196,7 @@ systemctl --user stop ferrosa.service
 # end::stop-linux[]
 
 # tag::stop-macos[]
-launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"
+launchctl bootout --wait "gui/$(id -u)/com.ferrosadb.ferrosa"
 # end::stop-macos[]
 
 # tag::backup[]
@@ -244,7 +244,7 @@ systemctl --user daemon-reload
 # end::remove-service-linux[]
 
 # tag::remove-service-macos[]
-launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"
+launchctl bootout --wait "gui/$(id -u)/com.ferrosadb.ferrosa"
 rm ~/Library/LaunchAgents/com.ferrosadb.ferrosa.plist
 # end::remove-service-macos[]
 

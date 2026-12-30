@@ -32,7 +32,7 @@ CQL
 # end::rows[]
 
 # tag::first-query[]
-curl -sS -u ferrosa_admin:ferrosa_admin -w '\n' http://127.0.0.1:7474/graph/query \
+curl -sS -u ferrosa_admin -w '\n' http://127.0.0.1:7474/graph/query \
   -H 'Content-Type: application/json' \
   -d '{"keyspace": "social", "query": "MATCH (a:Person)-[:FOLLOWS]->(b:Person) RETURN a.name, b.name ORDER BY a.name"}' |
   python3 -m json.tool
@@ -119,7 +119,7 @@ python3 ~/ask-graph.py "MATCH (n:Person) RETURN count(n)"
 # end::delete[]
 
 # tag::explain[]
-curl -sS -u ferrosa_admin:ferrosa_admin http://127.0.0.1:7474/graph/explain \
+curl -sS -u ferrosa_admin http://127.0.0.1:7474/graph/explain \
   -H 'Content-Type: application/json' \
   -d '{"keyspace": "social", "query": "MATCH (a:Person)-[:FOLLOWS]->(b:Person) RETURN b.name"}' |
   python3 -c 'import json, sys; print(json.load(sys.stdin)["plan"])'

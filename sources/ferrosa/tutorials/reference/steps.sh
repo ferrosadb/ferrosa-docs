@@ -24,7 +24,7 @@ curl -fs --retry 30 --retry-delay 1 --retry-connrefused -w '\n' http://127.0.0.1
 # end::ready[]
 
 # tag::sparql[]
-curl -fsS -u ferrosa_admin:ferrosa_admin -w '\n' -G http://127.0.0.1:8081/sparql \
+curl -fsS -u ferrosa_admin -w '\n' -G http://127.0.0.1:8081/sparql \
   --data-urlencode 'query=ASK { <http://example.org/ana> ?property ?value }'
 # end::sparql[]
 

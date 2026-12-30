@@ -389,11 +389,11 @@ CQL</code></pre>
 <h2 id="http-api">Ask over HTTP</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Send the query and the keyspace as JSON. The login is the same as for CQL.</p>
+<p>Send the query and the keyspace as JSON. The login is the same as for CQL. <code>curl</code> asks for the password, which is <code>ferrosa_admin</code>:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin:ferrosa_admin -w '\n' http://127.0.0.1:7474/graph/query \
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin -w '\n' http://127.0.0.1:7474/graph/query \
   -H 'Content-Type: application/json' \
   -d '{"keyspace": "social", "query": "MATCH (a:Person)-[:FOLLOWS]-&gt;(b:Person) RETURN a.name, b.name ORDER BY a.name"}' |
   python3 -m json.tool</code></pre>
@@ -402,7 +402,8 @@ CQL</code></pre>
 <div class="listingblock output">
 <div class="title">You should see</div>
 <div class="content">
-<pre>{
+<pre>Enter host password for user 'ferrosa_admin':
+{
     "columns": [
         "a.name",
         "b.name"
@@ -731,9 +732,12 @@ python3 ~/ask-graph.py "MATCH (n:Person) RETURN count(n)"</code></pre>
 <div class="sect1">
 <h2 id="explain">See how a query runs</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p><code>/graph/explain</code> shows the plan of a query and does not run it. Type the password <code>ferrosa_admin</code> when <code>curl</code> asks for it:</p>
+</div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin:ferrosa_admin http://127.0.0.1:7474/graph/explain \
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -sS -u ferrosa_admin http://127.0.0.1:7474/graph/explain \
   -H 'Content-Type: application/json' \
   -d '{"keyspace": "social", "query": "MATCH (a:Person)-[:FOLLOWS]-&gt;(b:Person) RETURN b.name"}' |
   python3 -c 'import json, sys; print(json.load(sys.stdin)["plan"])'</code></pre>
@@ -742,7 +746,8 @@ python3 ~/ask-graph.py "MATCH (n:Person) RETURN count(n)"</code></pre>
 <div class="listingblock output">
 <div class="title">You should see</div>
 <div class="content">
-<pre>Expand {
+<pre>Enter host password for user 'ferrosa_admin':
+Expand {
   anchor: social.people (var: Some("a"))
   hop[0]: edge_label=Some("FOLLOWS"), direction=Out, var=Some("b")
   return: 1 item(s)

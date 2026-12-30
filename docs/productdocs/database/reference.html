@@ -406,18 +406,19 @@ sed 's/127.0.0.1:8080/127.0.0.1:8081/' ~/.ferrosa/config/ferrosa.toml.before &gt
 </div>
 </div>
 <div class="paragraph">
-<p>Ask a question on the new port. The database has no such data, so the answer is <code>false</code>.</p>
+<p>Ask a question on the new port. The database has no such data, so the answer is <code>false</code>. <code>curl</code> asks for the password, which is <code>ferrosa_admin</code>:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">curl -fsS -u ferrosa_admin:ferrosa_admin -w '\n' -G http://127.0.0.1:8081/sparql \
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -fsS -u ferrosa_admin -w '\n' -G http://127.0.0.1:8081/sparql \
   --data-urlencode 'query=ASK { &lt;http://example.org/ana&gt; ?property ?value }'</code></pre>
 </div>
 </div>
 <div class="listingblock output">
 <div class="title">You should see</div>
 <div class="content">
-<pre>{"head":{"vars":[]},"boolean":false}</pre>
+<pre>Enter host password for user 'ferrosa_admin':
+{"head":{"vars":[]},"boolean":false}</pre>
 </div>
 </div>
 <div class="paragraph">

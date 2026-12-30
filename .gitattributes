@@ -1,0 +1,3 @@
+# A tutorial can hold a patch, where an unchanged empty line is one space.
+sources/*/tutorials/** whitespace=-blank-at-eol
+docs/productdocs/forge/everyday-tools.html whitespace=-blank-at-eol

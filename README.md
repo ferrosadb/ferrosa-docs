@@ -1,10 +1,12 @@
 # Ferrosa Docs
 
-Standalone website and documentation repository for Ferrosa Database and Ferrosa Memory.
+Website and documentation of Ferrosa Database, Ferrosa Memory and Forge.
 
 This repository owns the standalone deployable static site under `docs/`.
 It is intentionally separate from the Ferrosa engine repositories so website
 updates are not blocked by unrelated storage, cluster, or CQL CI failures.
+
+Our tests do not run the commands on this page.
 
 Production URL: <https://www.ferrosa.ai/>
 
@@ -15,19 +17,26 @@ now 301-redirects here, preserving paths.
 
 ## QA URLs
 
-- Suite docs: <https://ferrosadb.github.io/ferrosa-docs/>
-- Database docs: <https://ferrosadb.github.io/ferrosa-docs/database/>
+- Home page: <https://ferrosadb.github.io/ferrosa-docs/>
+- Set up everything: <https://ferrosadb.github.io/ferrosa-docs/productdocs/suite/walkthrough.html>
+- Database docs: <https://ferrosadb.github.io/ferrosa-docs/productdocs/database/getting-started.html>
+- Memory docs: <https://ferrosadb.github.io/ferrosa-docs/productdocs/memory/getting-started.html>
+- Forge docs: <https://ferrosadb.github.io/ferrosa-docs/productdocs/forge/getting-started.html>
 - Database examples: <https://ferrosadb.github.io/ferrosa-docs/database/examples/>
-- Memory docs: <https://ferrosadb.github.io/ferrosa-docs/ferrosa-memory/>
-- Memory repo alias: <https://ferrosadb.github.io/ferrosa-memory/>
 
 ## Layout
 
 ```text
 docs/                    Published static site and installer scripts
+sources/<product>/tutorials  Tested AsciiDoc tutorials, copied from the product repository
+sources/<product>/SOURCE     The commit they were copied from
+sources/suite/tutorials  The walkthrough through all three products, which this repository owns
 sources/ferrosa/examples  AsciiDoc example sources mirrored from ferrosadb/ferrosa
+templates/               The page around a rendered tutorial, and a start for hand-written pages
 theme/                   Stylesheet and docinfo for the generated examples (this repo owns it)
 scripts/                 Local generation, validation, and sync helpers
+scripts/docs/            The checker that runs the commands of a tutorial, the same file in every product repository
+tests/                   Tests of the scripts
 specs/                   Architecture notes for this docs repo
 ```
 
@@ -37,19 +46,39 @@ Documentation lives under `docs/productdocs/<product>/`. Every page shares one
 stylesheet, `docs/productdocs/docs.css` — pages carry no `<style>` block of their
 own unless they genuinely need a rule the stylesheet does not provide.
 
-To add a page:
+There are two kinds of page. A page that tells a reader what to run is a tutorial.
 
-1. Copy `templates/docs-page.html` to `docs/productdocs/<product>/<name>.html`.
-   Its relative paths are written for a product directory, so they resolve once the
-   copy is in place, not before. The template lives outside `docs/` so the site never
-   publishes it.
+### A tutorial
+
+1. Write it in the repository of the product, under `docs/tutorials/NAME/`. The
+   commands are in `steps.sh`, the output that the page shows is in `expected/`,
+   and a CI job there runs them in order on a clean machine.
+2. After it is merged, copy it here: `scripts/sync-from-repo.sh <product> --ref main`.
+3. Add it to that product's `pages` array in `docs/productdocs/nav.json`.
+4. Run `python3 scripts/generate-product-docs.py`, `python3 scripts/build-docs-nav.py`
+   and `python3 scripts/check-site.py`.
+
+The rendered page says in its first line where it comes from. Do not edit it.
+
+The walkthrough in `sources/suite/tutorials/` is the only tutorial that belongs
+to this repository. `suite-walkthrough.yml` runs it every day, and on each change
+to it, on Linux and macOS, with the latest public releases. After an edit, run
+`python3 scripts/docs/doc_blocks.py lock sources/suite/tutorials --docs README.md`.
+`scripts/docs/README.md` describes the format.
+
+### A hand-written page
+
+1. Copy a hand-written page, such as `docs/productdocs/database/migration.html`, to
+   `docs/productdocs/<product>/<name>.html`.
 2. Replace the `<title>`, the `<meta name="description">` and the body. Leave the
    header, the footer and the `<!-- docs-* -->` marker comments exactly as they are.
-3. Add one entry to that product's `pages` array in `docs/productdocs/nav.json`, in
-   reading order. The label should match the page's own `<h1>`.
-4. Run `python3 scripts/build-docs-nav.py`. It writes the sidebar and the prev/next
+3. If the page shows commands or queries, keep the sentence `Our tests do not run
+   the commands on this page.` `check-site.py` asks for it.
+4. Add one entry to that product's `pages` array in `docs/productdocs/nav.json`, in
+   reading order. The label is a short form of the page's own `<h1>`.
+5. Run `python3 scripts/build-docs-nav.py`. It writes the sidebar and the prev/next
    links into every page.
-5. Run `python3 scripts/check-site.py` and confirm it prints `site check passed`.
+6. Run `python3 scripts/check-site.py` and confirm it prints `site check passed`.
 
 Notes:
 
@@ -58,19 +87,19 @@ Notes:
 - **Everything between the `<!-- docs-sidebar:start/end -->` and
   `<!-- docs-prevnext:start/end -->` markers is generated.** Hand-edits there are
   overwritten on the next run, and CI regenerates and fails on drift. Change `nav.json` instead.
-- The generator is idempotent, and it only walks `docs/productdocs/`, so the
-  template's markers stay empty for the next page copied from it. It also skips
+- The generator is idempotent, and it only walks `docs/productdocs/`. It skips
   any file there whose name starts with `_`.
-- `docs/productdocs/index.html` and `docs/productdocs/database/index.html` are
-  meta-refresh stubs onto Getting Started — the docs open on the first page rather
-  than on a table of contents. They carry no markers and the generator skips them.
-- Pages that moved out of `docs/database/` left redirect stubs behind at their old
+- The sidebar lists the pages of the current product. The other products show
+  their name only.
+- The `index.html` in `docs/productdocs/` and in each product's folder is a
+  meta-refresh stub onto the first page. They carry no markers and the generator skips them.
+- Pages that moved out of `docs/database/` and `docs/ferrosa-memory/` left redirect stubs behind at their old
   URLs. Those stubs must stay: the generated Asciidoctor examples link to the old
   paths, and that HTML cannot be hand-edited.
 
 ## Local Checks
 
-Install Asciidoctor when regenerating example docs:
+Install Asciidoctor to render the tutorials and the examples:
 
 ```bash
 gem install asciidoctor -v 2.0.20 --no-document
@@ -79,9 +108,17 @@ gem install asciidoctor -v 2.0.20 --no-document
 Run the docs checks:
 
 ```bash
+bash scripts/guard-public-names.sh
+scripts/sync-from-repo.sh --check
+python3 scripts/docs/test_doc_blocks.py
+python3 scripts/docs/doc_blocks.py check sources/suite/tutorials --docs README.md
+bash tests/test_guard_public_names.sh
+bash tests/test_memory_installers.sh
+python3 tests/test_check_site.py
 scripts/generate-example-docs.sh
+python3 scripts/generate-product-docs.py
 python3 scripts/build-docs-nav.py
-scripts/check-site.py
+python3 scripts/check-site.py
 node scripts/check-contrast.mjs design.config.json
 
 # the two rendered-page gates need the site served and Chrome
@@ -95,10 +132,7 @@ git diff --check
 ### Design gates
 
 Three checks, all driven by `design.config.json`. They need Node 18+ and (for
-the last two) Chrome — no npm install. Each exits non-zero on failure. They are
-generalized copies of the `/ferrosa-design` skill's reference implementations,
-vendored here because that skill lives in a repo CI cannot check out; keep the
-two in step.
+the last two) Chrome — no npm install. Each exits non-zero on failure.
 
 | Script | Asserts |
 |---|---|
@@ -116,7 +150,8 @@ default palette. Blocks are now located in a comment-stripped copy — 183 real
 comparisons. (The Ferrosa Memory design system was retired along with its page,
 and its `--fm-` checker went with it.)
 
-This repo now OWNS docs/ (the marketing site moved off ferrosadb/ferrosa). `sync-from-ferrosa.sh` no longer pulls docs/ by default — only the example SOURCES (sources/ferrosa/examples) track the engine repo. Use `--with-docs` only for a deliberate full re-mirror.
+`check-site.py` checks every link inside the site, the part after `#`, redirects,
+and full addresses that start with `https://www.ferrosa.ai/`.
 
 `scripts/generate-example-docs.sh` regenerates `docs/database/examples/*.html`
 from `sources/ferrosa/examples/**/*.adoc`. CI fails if generated HTML drifts
@@ -142,23 +177,43 @@ the same way if `docs/productdocs/` drifts from `nav.json`.
 
 ## Sync From Product Repos
 
-To refresh from Ferrosa manually:
+Each product repository owns and tests its tutorials. This repository holds a
+copy, so that a page and the commit it was tested at can be reviewed together.
+
+```bash
+scripts/sync-from-repo.sh ferrosa --ref main
+scripts/sync-from-repo.sh ferrosa-memory --ref main
+scripts/sync-from-repo.sh forge --ref main
+python3 scripts/generate-product-docs.py
+python3 scripts/build-docs-nav.py
+python3 scripts/check-site.py
+```
+
+`sync-from-repo.sh` writes the commit into `sources/<product>/SOURCE`. For the
+database it also copies the installer to `docs/install.sh`.
+`sync-from-repo.sh --check` fails when a recorded commit is not on the `main`
+branch of the public repository, or when a copy differs from it. CI runs it, so a
+copy of a branch cannot be published. Sync again from `main` after the merge.
+
+The database examples have their own script:
 
 ```bash
 scripts/sync-from-ferrosa.sh --ref main
 scripts/generate-example-docs.sh
-scripts/check-site.py
 ```
 
-The `Sync Ferrosa Docs Sources` workflow can also clone `ferrosadb/ferrosa`,
-copy `docs/` and `examples/`, regenerate example HTML, and open a docs PR.
+The `Sync Docs Sources` workflow does the same for one product and opens a pull
+request.
 
 ## Deployment
 
 GitHub Pages deploys the checked-in `docs/` directory on pushes to `main`, and
-on a daily schedule. Installer scripts such as `docs/setup.sh` and
-`docs/setup-memory.sh` are website-owned here, so installer behaviour ships
-independently from engine CI.
+on a daily schedule.
+
+`docs/install.sh` is a copy of the database installer, which its repository
+tests. `docs/setup-memory.sh` and `docs/install-memory.sh` run the installer of
+Ferrosa Memory; they stay because the addresses are in use. `docs/setup.sh`
+belongs to this repository.
 
 ### Version numbers
 
@@ -173,7 +228,7 @@ artifact is uploaded, and writes four **gitignored build artifacts** into `docs/
 ```text
 versions.json    { products: { ferrosa | memory | forge: {tag, version, minor} } }
 LATEST           v-prefixed ferrosa tag        — fetched by install.sh / setup.sh
-LATEST-MEMORY    v-prefixed ferrosa-memory tag — fetched by install-memory.sh
+LATEST-MEMORY    v-prefixed ferrosa-memory tag — fetched by old copies of setup-memory.sh
 LATEST-FORGE     v-prefixed forge tag
 ```
 

@@ -252,7 +252,10 @@ def sidebar_html(
         # Print is not a chapter — it lives in the header actions, top right,
         # where the Rust book puts it.
 
-        if entries:
+        # The rail lists the pages of the product you are reading. Another
+        # product is one link, or five products would make a list too long to
+        # find anything in.
+        if entries and current_product:
             lines.append('        <ul class="docs-nav-pages">')
             for target, number, label, external, path in entries:
                 current_page = path == page_path

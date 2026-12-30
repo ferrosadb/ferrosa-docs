@@ -1,0 +1,9 @@
+{
+  "task_id": "t_00000001",
+  "title": "Refuse a discount above 50 percent",
+...
+  "status": "complete",
+...
+  "result": "apply_discount now refuses more than 50 percent",
+...
+}

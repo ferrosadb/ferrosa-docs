@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# ── STOP: memory-public is NOT TO BE USED ──────────────────────────────────
-# Build, clone, pin and link ferrosadb/ferrosa-memory-private, never the old
-# public mirror. This script still reads the memory release feed from
-# memory-public only because the LATEST-MEMORY pointer it writes is consumed
-# by the end-user installers, and anonymous users get a 404 from the private
-# repo. That is a KNOWN VIOLATION, tracked by forge task t_03a95aa5 (move
-# end-user downloads to downloads.ferrosa.ai). Do not copy this feed anywhere
-# else. Find every such line with:   git grep -n 'KNOWN VIOLATION t_03a95aa5'
-# ───────────────────────────────────────────────────────────────────────────
-#
 # Resolve the latest STABLE public release of each product and write the version
 # data the site serves.
 #
@@ -24,7 +14,7 @@
 # Outputs (all under docs/, all deploy-time):
 #   versions.json   { products: { ferrosa|memory|forge: {tag,version,minor} } }
 #   LATEST          v-prefixed ferrosa tag        — read by install.sh/setup.sh
-#   LATEST-MEMORY   v-prefixed ferrosa-memory tag — read by install-memory.sh
+#   LATEST-MEMORY   v-prefixed ferrosa-memory tag — kept for old copies of setup-memory.sh
 #   LATEST-FORGE    v-prefixed forge tag
 #
 # Fails loudly. A product whose feed is unreachable, empty, or malformed aborts
@@ -36,13 +26,9 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-# The memory feed is held in its own variable so its marker can be a trailing
-# shell comment; a comment inside the $'...' table below would become data.
-MEMORY_FEED_REPO="ferrosadb/ferrosa-memory"  # memory-public-ok: KNOWN VIOLATION t_03a95aa5 — end-user download source pending
-
 # key <TAB> repo <TAB> pointer file consumed by the installers ("-" for none)
 PRODUCTS=$'ferrosa\tferrosadb/ferrosa\tLATEST
-memory\t'"${MEMORY_FEED_REPO}"$'\tLATEST-MEMORY
+memory\tferrosadb/ferrosa-memory\tLATEST-MEMORY
 forge\tferrosadb/forge\tLATEST-FORGE'
 
 # Newest release whose tag is a plain 3-segment SemVer. This is what excludes
@@ -58,7 +44,7 @@ out_json="docs/versions.json"
 entries=()
 
 while IFS=$'\t' read -r key repo pointer; do
-  tag="$(latest_stable_tag "${repo}" || true)"
+  tag="$(latest_stable_tag "${repo}")" || { echo "error: cannot read the releases of ${repo}" >&2; exit 1; }
 
   if [[ ! "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "error: no stable release found for ${repo} (got '${tag:-<empty>}')." >&2

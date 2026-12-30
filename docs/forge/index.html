@@ -39,7 +39,7 @@
       <a href="../database/">Database</a>
       <a href="../forge/" aria-current="page">Forge</a>
       <a href="../plans/">Plans</a>
-      <a href="../productdocs/database/getting-started.html">Docs</a>
+      <a href="../productdocs/forge/getting-started.html">Docs</a>
       <div class="nav-group"><a class="nav-group-label" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">About</a>
         <div class="nav-menu"><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a></div></div>
     </div>
@@ -76,19 +76,19 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
         <p class="lede">Forge wraps common developer operations &mdash; builds, tests, diffs, lint, code analysis &mdash; and returns compact structured output.</p>
         <p class="lede">A coding agent reads machine-readable results and spends fewer tokens on raw logs.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#install">Install</a>
+          <a class="btn btn-primary" href="../productdocs/forge/getting-started.html">Get started</a>
           <a class="btn btn-secondary" href="https://github.com/ferrosadb/forge" target="_blank" rel="noopener noreferrer">Read the source</a>
         </div>
 
         <div class="specimen">
-          <div class="specimen-hd"><b>SPECIMEN</b> <span class="rt">frg run cargo test</span></div>
+          <div class="specimen-hd"><b>SPECIMEN</b> <span class="rt">frg run -- python -m pytest</span></div>
           <dl class="specimen-rec">
-            <dt>failed</dt><dd class="val">2</dd>
-            <dt>errors[0].file</dt><dd>src/engine.rs</dd>
-            <dt>errors[0].line</dt><dd>412</dd>
-            <dt>output</dt><dd>structured JSON</dd>
+            <dt>passed</dt><dd>1</dd>
+            <dt>failed</dt><dd class="val">1</dd>
+            <dt>test</dt><dd>test_discount_is_a_percentage</dd>
+            <dt>message</dt><dd>assert 190 == 180</dd>
           </dl>
-          <div class="specimen-ft">The same run, as an agent sees it. <b>Developer preview</b> &mdash; the CLI and MCP tool surface may still change before 1.0.</div>
+          <div class="specimen-ft">What is left of a test run when the passing tests and the traceback are taken out. <b>Developer preview</b> &mdash; the CLI and MCP tool surface may still change before 1.0.</div>
         </div>
       </div>
       <div aria-hidden="true"></div>
@@ -100,7 +100,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
   <div class="grid">
     <div class="card">
       <h3>Structured toolchain wrappers</h3>
-      <p><code>frg run cargo|go|dotnet|npm|python|mix</code> parse native build/test/lint output into JSON with error locations, warning counts, and an actionable hint on failure. Covers <code>build</code>, <code>test</code>, <code>check</code>, <code>clippy</code>/<code>vet</code>/<code>lint</code>, and format checks.</p>
+      <p><code>frg run -- COMMAND</code> runs a command and shortens what it prints: failures of cargo, pytest, jest, vitest, go, mix, swift and dotnet tests, linter warnings grouped by rule, and build errors with the lines around them. It ends with the exit code of the command.</p>
     </div>
     <div class="card">
       <h3>Log &amp; diff distillation</h3>
@@ -120,11 +120,11 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
     </div>
     <div class="card">
       <h3>CQL-backed task board</h3>
-      <p><code>frg task create|update|list|link|board</code> — a kanban store on a CQL cluster, plus <code>checklist</code> for persistent workflows with DAG dependencies, typed waiting gates, and atomic claim/release for agent fleets.</p>
+      <p><code>frg task create|update|list|link|board</code> — a kanban store in Ferrosa Database. <code>frg checklist</code> needs no database and keeps persistent workflows in the project folder, with DAG dependencies, typed waiting gates, and atomic claim/release for agent fleets.</p>
     </div>
     <div class="card">
       <h3>Knowledge-graph ingestion</h3>
-      <p><code>ingest</code> (codebase structure via LSP), SSRF-guarded <code>ingest-url</code>/<code>fetch-url</code>, <code>web-search</code> via a trusted SearXNG backend, and <code>ingest-paper</code> (academic PDFs with reading-order reconstruction for multi-column layouts) — all writing typed entities and edges into <a href="../ferrosa-memory/">Ferrosa Memory</a>.</p>
+      <p>SSRF-guarded <code>ingest-url</code>/<code>fetch-url</code>, <code>web-search</code> via a trusted SearXNG backend, and <code>ingest-paper</code> (academic PDFs with reading-order reconstruction for multi-column layouts), which write typed entities and edges into <a href="../ferrosa-memory/">Ferrosa Memory</a>. <code>ingest</code> keeps an index of your code in <a href="../database/">Ferrosa Database</a>, so an agent can ask who calls a function.</p>
     </div>
     <div class="card">
       <h3>Claude Code hooks &amp; analytics</h3>
@@ -133,67 +133,40 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
   </div>
 
   <h2 id="install">Install</h2>
-  <p>Forge<span class="fv" data-fv="forge" data-fv-prefix=" " hidden></span> is a developer-preview release with prebuilt binaries. Pick one path:</p>
-
-  <h3>Homebrew (macOS Apple Silicon, Linux x86_64)</h3>
-  <pre><code>brew install ferrosadb/tap/forge
-frg --version</code></pre>
-
-  <h3>Release binaries</h3>
-  <p>Download from the <a href="https://github.com/ferrosadb/forge/releases/latest">GitHub Releases page</a> and put <code>frg</code> on your <code>PATH</code>:</p>
+  <p>Forge<span class="fv" data-fv="forge" data-fv-prefix=" " hidden></span> is one program, <code>frg</code>. The core tools need no account and no database. <a href="../productdocs/forge/getting-started.html">Install Forge and connect an agent</a> has the commands for macOS and Linux, with the check of the download. Every command on that page is run on a clean machine before it is published.</p>
   <table>
-    <thead><tr><th>Platform</th><th>Asset</th></tr></thead>
+    <thead><tr><th>Platform</th><th>Archive</th><th>Homebrew</th></tr></thead>
     <tbody>
-      <tr><td>macOS Apple Silicon (arm64)</td><td><code>frg-macos-aarch64.tar.gz</code></td></tr>
-      <tr><td>Linux x86_64</td><td><code>frg-linux-x86_64.tar.gz</code></td></tr>
-      <tr><td>Linux aarch64</td><td><code>frg-linux-aarch64.tar.gz</code></td></tr>
-      <tr><td>Windows x86_64</td><td><code>frg-windows-x86_64.zip</code></td></tr>
+      <tr><td>macOS on Apple silicon</td><td><code>frg-macos-aarch64.tar.gz</code></td><td><code>brew install ferrosadb/tap/forge</code></td></tr>
+      <tr><td>Linux on x86_64</td><td><code>frg-linux-x86_64.tar.gz</code></td><td><code>brew install ferrosadb/tap/forge</code></td></tr>
+      <tr><td>Linux on arm64</td><td><code>frg-linux-aarch64.tar.gz</code></td><td><code>brew install ferrosadb/tap/forge</code></td></tr>
+      <tr><td>Windows on x86_64</td><td><code>frg-windows-x86_64.zip</code></td><td>No</td></tr>
     </tbody>
   </table>
-  <p>Each release includes a <code>SHA256SUMS</code> file; verify with <code>sha256sum -c SHA256SUMS --ignore-missing</code>.</p>
-
-  <h3>From source</h3>
-  <p>Building from source needs Rust, from <a href="https://rustup.rs">rustup.rs</a>. On macOS it also needs Apple's command line developer tools; the first <code>git</code> command offers to install them.</p>
-  <pre><code>git clone https://github.com/ferrosadb/forge.git
-cd forge
-cargo install --path crates/cli --locked</code></pre>
-  <p>Any platform with a Rust toolchain works; <code>frg</code> has no Apple-Silicon-only constraint.</p>
+  <p>The archives are on the <a href="https://github.com/ferrosadb/forge/releases/latest">release page</a>, with a <code>SHA256SUMS</code> file. To build from source, see <a href="https://github.com/ferrosadb/forge/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 
   <h2 id="mcp">Connect it to your agent</h2>
-  <p>Expose the stdio MCP server by adding Forge to <code>~/.claude/settings.json</code> (Claude Code):</p>
-  <pre><code>{
-  "mcpServers": {
-    "forge": {
-      "command": "/path/to/frg",
-      "args": ["--mcp"]
-    }
-  }
-}</code></pre>
-  <p>Any MCP client that can launch <code>frg --mcp</code> as a stdio server works the same way. For a long-running shared client, start Streamable HTTP on loopback and connect to <code>POST /mcp</code>:</p>
-  <pre><code>frg --mcp-http --mcp-http-addr 127.0.0.1:9977
-# MCP endpoint: http://127.0.0.1:9977/mcp</code></pre>
-  <p>Ferrosa Memory's next release installs and validates Forge for its research and ingestion workflows, including <code>project_summary</code> and dry-run <code>ingest</code>. Then install the Claude Code hooks:</p>
-  <pre><code>frg init --global</code></pre>
+  <p>An agent starts Forge as an MCP server over standard input and output, with the command <code>frg --mcp</code>. Follow the steps for <a href="../productdocs/forge/getting-started.html#_connect_claude_code">Claude Code</a>, <a href="../productdocs/forge/getting-started.html#_connect_codex">Codex</a> or <a href="../productdocs/forge/getting-started.html#_connect_another_mcp_client">another MCP client</a>.</p>
 
-  <h3>Optional backends</h3>
-  <p>The core tools are standalone. Some tool families need a backend, and each fails loudly when its backend is missing:</p>
+  <h3>What some tools need</h3>
+  <p>These tools stop with an error when the service they need is missing:</p>
   <table>
-    <thead><tr><th>Tool family</th><th>Needs</th><th>Resolution</th></tr></thead>
+    <thead><tr><th>Tools</th><th>Need</th><th>Set up</th></tr></thead>
     <tbody>
-      <tr><td>Task board / checklists</td><td>A CQL contact point</td><td><code>cql_host</code> arg → <code>FORGE_CQL_HOST</code> env → <code>.forge/config.toml</code> → <code>127.0.0.1:9042</code></td></tr>
-      <tr><td>Ingestion</td><td>Running Ferrosa Memory HTTP endpoint</td><td>Auto-discovered from <code>~/.config/ferrosa-memory.toml</code></td></tr>
-      <tr><td><code>web-search</code></td><td>Trusted SearXNG endpoint</td><td><code>FORGE_WEB_SEARCH_URL</code> or <code>SEARXNG_URL</code></td></tr>
-      <tr><td><code>ingest-descriptions</code></td><td>Local Ollama model</td><td>Ollama default endpoint</td></tr>
+      <tr><td>Task board, code index</td><td>Ferrosa Database</td><td><a href="../productdocs/forge/task-board.html#_set_up_the_task_board">Set up the task board</a></td></tr>
+      <tr><td>Web pages and papers into memory</td><td>Ferrosa Memory</td><td><a href="https://github.com/ferrosadb/forge/blob/main/docs/ingest-documents.md">Add documents to memory</a></td></tr>
+      <tr><td><code>web-search</code></td><td>A SearXNG server</td><td><a href="../productdocs/forge/reference.html#_environment_variables"><code>FORGE_WEB_SEARCH_URL</code></a></td></tr>
     </tbody>
   </table>
 
-  <h2 id="uninstall">Uninstall</h2>
-  <ol>
-    <li>Remove the hooks with <code>frg init --global --uninstall</code>, and with <code>frg init --uninstall</code> in any project where you ran <code>frg init</code>.</li>
-    <li>Delete the <code>forge</code> entry from the <code>mcpServers</code> block you added. Removing the hooks leaves it in place.</li>
-    <li>Remove the binary with <code>brew uninstall ferrosadb/tap/forge</code> or <code>cargo uninstall forge</code>, or delete the <code>frg</code> you downloaded.</li>
-    <li>Optionally delete Forge's local data: <code>~/Library/Application Support/forge</code> on macOS, which holds run history and saved raw output, and any <code>.forge/</code> folders in your projects, which hold checklists, sheet mappings and project settings.</li>
-  </ol>
+  <h2 id="next">Go on</h2>
+  <ul>
+    <li><a href="../productdocs/forge/everyday-tools.html">Run, search and check code with Forge</a></li>
+    <li><a href="../productdocs/forge/task-board.html">Track work with checklists and the task board</a></li>
+    <li><a href="../productdocs/forge/code-index.html">Index code and find callers</a></li>
+    <li><a href="../productdocs/forge/operate.html">Upgrade, remove and troubleshoot Forge</a></li>
+    <li><a href="../productdocs/forge/reference.html">Commands, MCP tools, hooks and configuration</a></li>
+  </ul>
 
   <div class="warn"><strong>Developer preview.</strong> Forge is useful today, but the public API and MCP tool surface may still change before 1.0. Apache-2.0 licensed.</div>
   </div>

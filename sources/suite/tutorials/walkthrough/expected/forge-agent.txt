@@ -1,0 +1,9 @@
+Added stdio MCP server forge with command: /home/you/.local/bin/frg --mcp to user config
+File modified: /home/you/.claude.json
+forge:
+  Scope: User config (available in all your projects)
+  Status: ✔ Connected
+  Type: stdio
+  Command: /home/you/.local/bin/frg
+  Args: --mcp
+...

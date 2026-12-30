@@ -1,4 +1,18 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026, Ferrosa, Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 # ferrosa installer — fetches a release tarball, installs to ~/.ferrosa,
 # offers system-service registration and admin-password setup.
 #
@@ -89,20 +103,32 @@ TARGET=$(detect_target)
 # ---------- resolve the tag to install ----------
 # stable  -> /releases/latest (only non-prerelease, maintainer-promoted)
 # nightly -> /releases (newest published, includes nightly prereleases)
+#
+# Prints nothing if the channel has no release. A server that does not answer
+# is another problem, so it ends the installer with its own message.
 resolve_channel_tag() {
+  local answer
   case "$CHANNEL" in
     stable)
-      curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" \
-        | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1 ;;
+      # This page redirects to .../releases/tag/<tag>. The API would say the same,
+      # but it refuses an address after 60 requests an hour, and an office or a CI
+      # provider shares one address.
+      answer=$(curl -fsSL -o /dev/null -w '%{url_effective}' "${RELEASE_HOST}/latest") \
+        || die "cannot reach ${RELEASE_HOST}/latest. Try again, or name a release with --version <tag>"
+      case "${answer##*/}" in
+        v[0-9]*) printf '%s\n' "${answer##*/}" ;;
+      esac ;;
     nightly)
-      curl -fsSL "https://api.github.com/repos/${REPO}/releases?per_page=1" \
-        | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1 ;;
+      # Only the API lists prereleases.
+      answer=$(curl -fsSL "https://api.github.com/repos/${REPO}/releases?per_page=1") \
+        || die "the GitHub API did not list the releases. It allows 60 requests an hour from one address. Try again later, or name a release with --version <tag>"
+      sed -n '/"tag_name"/{s/.*"tag_name": *"\([^"]*\)".*/\1/p;q;}' <<<"$answer" ;;
   esac
 }
 
 if [ -z "$VERSION" ]; then
   [ -z "$LOCAL_TARBALL" ] || die "--tarball requires an explicit --version <label>"
-  VERSION=$(resolve_channel_tag) || true
+  VERSION=$(resolve_channel_tag) || exit 1
   [ -n "$VERSION" ] || die "no ${CHANNEL} release found at ${RELEASE_HOST}"
   say "resolved ${CHANNEL} channel to ${VERSION}"
 fi
@@ -118,15 +144,25 @@ read_installed_version() {
     "${BIN_DIR}/ferrosa-ctl" --version 2>/dev/null | awk 'NR==1{print "v"$NF}'
   fi
 }
+
+# Is ferrosa already registered as a user service?
+service_registered() {
+  case "$(uname -s)" in
+    Darwin) [ -f "$HOME/Library/LaunchAgents/com.ferrosadb.ferrosa.plist" ] ;;
+    Linux)  [ -f "$HOME/.config/systemd/user/ferrosa.service" ] ;;
+  esac
+}
 INSTALLED_VERSION="$(read_installed_version || true)"
 IS_UPGRADE="no"; [ -n "$INSTALLED_VERSION" ] && IS_UPGRADE="yes"
 
 if [ "$INSTALLED_VERSION" = "$VERSION" ] && [ "$FORCE" = "no" ]; then
-  say "ferrosa ${VERSION} is already installed (up to date); use --force to reinstall"
-  exit 0
-fi
-
-if [ "$IS_UPGRADE" = "yes" ]; then
+  if [ "$WANT_SERVICE" != "yes" ] || service_registered; then
+    say "ferrosa ${VERSION} is already installed (up to date); use --force to reinstall"
+    exit 0
+  fi
+  # --service on an install that has none: the service files are in the tarball.
+  say "ferrosa ${VERSION} is already installed; registering the service"
+elif [ "$IS_UPGRADE" = "yes" ]; then
   say "upgrading ferrosa ${INSTALLED_VERSION} -> ${VERSION}"
 fi
 
@@ -147,7 +183,12 @@ else
   curl -fsSL --output "$TMP/SHA256SUMS" "$SUMS_URL"
 
   say "verifying SHA256"
-  ( cd "$TMP" && grep "$TARBALL" SHA256SUMS | shasum -a 256 -c - ) \
+  # Minimal Linux systems have sha256sum; macOS has shasum.
+  if command -v sha256sum >/dev/null; then SHA256="sha256sum"
+  elif command -v shasum >/dev/null; then SHA256="shasum -a 256"
+  else die "neither sha256sum nor shasum is installed; cannot verify the download"
+  fi
+  ( cd "$TMP" && grep "$TARBALL" SHA256SUMS | $SHA256 -c - ) \
     || die "checksum verification FAILED"
 fi
 
@@ -156,9 +197,17 @@ say "installing to $INSTALL_ROOT"
 mkdir -p "$BIN_DIR" "$CONFIG_DIR" "$DATA_DIR" "$LOG_DIR"
 tar -xzf "$TMP/$TARBALL" -C "$TMP"
 
-cp "$TMP/ferrosa"     "$BIN_DIR/"
-cp "$TMP/ferrosa-ctl" "$BIN_DIR/"
-chmod +x "$BIN_DIR/ferrosa" "$BIN_DIR/ferrosa-ctl"
+# Copy beside the old binary, then rename over it. Writing into the old file
+# fails on Linux while the server runs ("Text file busy"), and makes macOS kill
+# the running server. After a rename the server keeps the old file until it
+# restarts.
+install_binary() {
+  cp "$TMP/$1" "$BIN_DIR/.$1.new"
+  chmod 755 "$BIN_DIR/.$1.new"
+  mv -f "$BIN_DIR/.$1.new" "$BIN_DIR/$1"
+}
+install_binary ferrosa
+install_binary ferrosa-ctl
 
 # Record the installed version so the next run is idempotent.
 printf '%s\n' "$VERSION" > "$VERSION_STAMP"
@@ -181,8 +230,13 @@ register_macos() {
   local plist="$HOME/Library/LaunchAgents/com.ferrosadb.ferrosa.plist"
   mkdir -p "$(dirname "$plist")"
   sed "s|__HOME__|$HOME|g" "$TMP/launchd/com.ferrosadb.ferrosa.plist" > "$plist"
-  launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null || true
-  launchctl bootstrap "gui/$(id -u)" "$plist"
+  # Registration must survive the bootout/bootstrap race, and must not report a
+  # success it did not get -- see launchd/register-agent.sh for why.
+  . "$TMP/launchd/register-agent.sh"
+  register_launchd_agent com.ferrosadb.ferrosa "$plist" || {
+    echo "launchd: could not register com.ferrosadb.ferrosa" >&2
+    return 1
+  }
   say "launchd: com.ferrosadb.ferrosa loaded; will start now and on every login"
 }
 
@@ -191,7 +245,10 @@ register_linux() {
   mkdir -p "$(dirname "$unit")"
   cp "$TMP/systemd/ferrosa.service" "$unit"
   systemctl --user daemon-reload
-  systemctl --user enable --now ferrosa.service
+  # `enable --now` leaves a running server alone, so an upgrade would keep the
+  # old version in memory. restart also starts a stopped service.
+  systemctl --user enable ferrosa.service
+  systemctl --user restart ferrosa.service
   if command -v loginctl >/dev/null; then
     loginctl enable-linger "$USER" 2>/dev/null \
       && say "systemd: lingering enabled (boot-time start without login)"
@@ -214,13 +271,19 @@ restart_service_if_present() {
     Darwin)
       local plist="$HOME/Library/LaunchAgents/com.ferrosadb.ferrosa.plist"
       [ -f "$plist" ] || return 0
-      launchctl kickstart -k "gui/$(id -u)/com.ferrosadb.ferrosa" 2>/dev/null \
-        && say "restarted launchd service to apply the upgrade" || true ;;
+      if launchctl kickstart -k "gui/$(id -u)/com.ferrosadb.ferrosa"; then
+        say "restarted launchd service to apply the upgrade"
+      else
+        say "WARNING: could not restart the launchd service; it is stopped or runs the old version"
+      fi ;;
     Linux)
       local unit="$HOME/.config/systemd/user/ferrosa.service"
       [ -f "$unit" ] || return 0
-      systemctl --user restart ferrosa.service 2>/dev/null \
-        && say "restarted systemd --user service to apply the upgrade" || true ;;
+      if systemctl --user restart ferrosa.service; then
+        say "restarted systemd --user service to apply the upgrade"
+      else
+        say "WARNING: could not restart ferrosa.service; it is stopped or runs the old version"
+      fi ;;
   esac
 }
 

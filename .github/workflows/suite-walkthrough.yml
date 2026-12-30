@@ -1,0 +1,78 @@
+name: Suite Walkthrough
+
+# Runs every command of "Set up all of Ferrosa" on a clean machine, in the order
+# of the page, and compares the output that the page shows. It installs what a
+# reader installs: the latest public releases of the database, Ferrosa Memory and
+# Forge. A release that breaks the page turns the daily run red.
+
+on:
+  pull_request:
+    paths:
+      - docs/install.sh
+      - scripts/docs/**
+      - sources/suite/**
+      - .github/workflows/suite-walkthrough.yml
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: suite-walkthrough-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  suite-walkthrough:
+    name: Walkthrough (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux
+          - os: ubuntu-24.04-arm
+            platform: linux
+          - os: macos-15
+            platform: macos
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The page connects the agent. That needs no login.
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.358
+
+      - name: Start a systemd session for the user
+        if: runner.os == 'Linux'
+        run: |
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+
+      # The database installer asks GitHub which release is the latest, without a
+      # login. GitHub limits such questions for each address, and runners share
+      # addresses. So ask with the job's token, and serve the answer to it. The
+      # releases themselves still come from the web.
+      - name: Look up the latest release of the database
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST: https://api.github.com/repos/ferrosadb/ferrosa/releases/latest
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$LATEST" -o "$RUNNER_TEMP/database-release.json"
+          echo "serve $LATEST $RUNNER_TEMP/database-release.json" > "$RUNNER_TEMP/prelude"
+
+      - name: Run the page
+        run: python3 scripts/docs/doc_blocks.py run sources/suite/tutorials --page walkthrough --platform "$PLATFORM" --job suite-walkthrough --real-home --prelude "$RUNNER_TEMP/prelude" --transcript walkthrough-transcript.txt
+
+      - name: Keep the transcript
+        if: ${{ always() && hashFiles('walkthrough-transcript.txt') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: walkthrough-transcript-${{ matrix.os }}
+          path: walkthrough-transcript.txt
+          if-no-files-found: error
+          retention-days: 14

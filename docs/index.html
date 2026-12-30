@@ -40,7 +40,7 @@
       <a href="database/">Database</a>
       <a href="forge/">Forge</a>
       <a href="plans/">Plans</a>
-      <a href="productdocs/database/getting-started.html">Docs</a>
+      <a href="productdocs/suite/walkthrough.html">Docs</a>
       <div class="nav-group"><a class="nav-group-label" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">About</a>
         <div class="nav-menu"><a href="about.html">About Us</a><a href="knowledge.html">Knowledge Sources</a><a href="contact.html">Contact Us</a></div></div>
     </div>
@@ -88,6 +88,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
         you make, and a choice you can reverse.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#products">See the three products</a>
+          <a class="btn btn-secondary" href="productdocs/suite/walkthrough.html">Set everything up</a>
           <a class="btn btn-secondary" href="https://github.com/ferrosadb" target="_blank" rel="noopener noreferrer">Read the source</a>
         </div>
 
@@ -96,7 +97,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
           <dl class="specimen-rec">
             <dt>storage</dt><dd class="val">s3://your-bucket/&hellip;</dd>
             <dt>query</dt><dd>127.0.0.1:9042 &mdash; CQL native protocol v4</dd>
-            <dt>memory</dt><dd>127.0.0.1:18765/mcp &mdash; any MCP client</dd>
+            <dt>memory</dt><dd>127.0.0.1:8765/mcp &mdash; any MCP client</dd>
             <dt>license</dt><dd class="val">Apache-2.0 &nbsp;<span class="state state-current">ALL THREE</span></dd>
           </dl>
           <div class="specimen-ft">Nothing here is a proprietary endpoint. The point of publishing
@@ -156,12 +157,13 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
         <div class="card-hd"><b>FERROSA FORGE</b>
           <span>A CLI and MCP server that wraps common developer operations and returns compact
           structured output, so a coding agent reads machine-readable results instead of raw logs.</span></div>
-        <div class="card-body"><pre><span class="c">$ frg run cargo test</span>
+        <div class="card-body"><pre><span class="c">$ frg run -- python -m pytest</span>
 <span class="v">{</span>
-  <span class="k">"failed"</span><span class="v">: 2,</span>
-  <span class="k">"errors"</span><span class="v">: [{</span>
-    <span class="k">"file"</span><span class="v">: "src/engine.rs",</span>
-    <span class="k">"line"</span><span class="v">: 412 }]</span>
+  <span class="k">"passed"</span><span class="v">: 1,</span>
+  <span class="k">"failed"</span><span class="v">: 1,</span>
+  <span class="k">"failures"</span><span class="v">: [{</span>
+    <span class="k">"file"</span><span class="v">: "tests/test_pricing.py",</span>
+    <span class="k">"message"</span><span class="v">: "assert 190 == 180" }]</span>
 <span class="v">}</span></pre></div>
       </article>
 
@@ -171,7 +173,7 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
           relationships and folded context &mdash; returned by meaning, keyword, sound, or graph
           traversal. Forgetting is auditable and reversible.</span></div>
         <div class="card-body"><pre><span class="c">// mcp</span>
-<span class="k">endpoint</span>  <span class="v">127.0.0.1:18765/mcp</span>
+<span class="k">endpoint</span>  <span class="v">127.0.0.1:8765/mcp</span>
 <span class="k">recall</span>    <span class="v">vector &middot; lexical &middot; phonetic &middot; graph</span>
 <span class="k">forget</span>    <span class="v">"retract"</span>  <span class="c">// reversible</span>
 <span class="k">backend</span>   <span class="v">your ferrosa cluster</span></pre></div>

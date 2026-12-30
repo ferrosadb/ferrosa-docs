@@ -1,10 +1,18 @@
-name: Sync Ferrosa Docs Sources
+name: Sync Docs Sources
 
 on:
   workflow_dispatch:
     inputs:
-      ferrosa_ref:
-        description: "Ferrosa branch, tag, or SHA to sync"
+      product:
+        description: "Repository to copy the tutorials from"
+        required: true
+        type: choice
+        options:
+          - ferrosa
+          - ferrosa-memory
+          - forge
+      ref:
+        description: "Branch or tag. Use main, or a release tag"
         required: true
         default: "main"
 
@@ -14,45 +22,54 @@ permissions:
 
 jobs:
   sync:
-    name: Sync from ferrosadb/ferrosa
+    name: Sync from ferrosadb/${{ inputs.product }}
     runs-on: ubuntu-latest
+    env:
+      PRODUCT: ${{ inputs.product }}
+      REF: ${{ inputs.ref }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Asciidoctor
         run: sudo gem install asciidoctor -v 2.0.20 --no-document
 
-      - name: Sync upstream docs and examples
-        run: scripts/sync-from-ferrosa.sh --ref "${{ inputs.ferrosa_ref }}"
+      - name: Sync the tutorials
+        run: scripts/sync-from-repo.sh "${PRODUCT}" --ref "${REF}"
 
-      - name: Regenerate example docs
-        run: scripts/generate-example-docs.sh
+      - name: Sync the database examples
+        if: inputs.product == 'ferrosa'
+        run: |
+          scripts/sync-from-ferrosa.sh --ref "${REF}"
+          scripts/generate-example-docs.sh
+
+      - name: Render the pages
+        run: |
+          python3 scripts/generate-product-docs.py
+          python3 scripts/build-docs-nav.py
 
       - name: Validate site
         run: |
-          scripts/check-site.py
+          python3 scripts/check-site.py
           git diff --check
 
       - name: Open pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FERROSA_REF: ${{ inputs.ferrosa_ref }}
         run: |
-          if git diff --quiet; then
-            echo "No docs changes from ${FERROSA_REF}."
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No docs changes from ${PRODUCT} ${REF}."
             exit 0
           fi
-          safe_ref=$(printf '%s' "${FERROSA_REF}" | tr -c 'A-Za-z0-9._-' '-')
-          branch="sync/ferrosa-${safe_ref}-$(date -u +%Y%m%d%H%M%S)"
+          safe_ref=$(printf '%s' "${REF}" | tr -c 'A-Za-z0-9._-' '-')
+          branch="sync/${PRODUCT}-${safe_ref}-$(date -u +%Y%m%d%H%M%S)"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -b "${branch}"
-          git add docs sources/ferrosa/examples
-          git commit -m "docs: sync Ferrosa docs from ${FERROSA_REF}"
+          git add docs sources
+          git commit -m "docs: sync ${PRODUCT} docs from ${REF}"
           git push --set-upstream origin "${branch}"
           gh pr create \
-            --title "docs: sync Ferrosa docs from ${FERROSA_REF}" \
-            --body "Syncs docs/ and AsciiDoc example sources from ferrosadb/ferrosa ${FERROSA_REF}, then regenerates docs/database/examples/." \
+            --title "docs: sync ${PRODUCT} docs from ${REF}" \
+            --body "Copies the tested tutorials of ferrosadb/${PRODUCT} at ${REF} and renders their pages." \
             --base main \
             --head "${branch}"
-

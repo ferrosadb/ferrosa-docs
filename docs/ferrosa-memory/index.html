@@ -13,19 +13,19 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ferrosa Memory - Structured, Linked Memory for Agents</title>
-  <meta name="description" content="Ferrosa Memory is an MCP-native memory server for LLM agents: typed entity graph, bi-temporal facts, hybrid retrieval, Datalog-derived facts, dream-cycle consolidation, and auditable forgetting — backed by Ferrosa DB.">
+  <meta name="description" content="Ferrosa Memory is a server that keeps what a coding agent learns: decisions, facts, open tasks and how things are connected. Agents use it over MCP. It stores everything in a Ferrosa database that you run yourself.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ferrosa AI">
   <meta property="og:url" content="https://www.ferrosa.ai/ferrosa-memory/">
   <meta property="og:title" content="Ferrosa Memory - Structured, Linked Memory for Agents">
-  <meta property="og:description" content="Ferrosa Memory is an MCP-native memory server for LLM agents: typed entity graph, bi-temporal facts, hybrid retrieval, Datalog-derived facts, dream-cycle consolidation, and auditable forgetting — backed by Ferrosa DB.">
+  <meta property="og:description" content="Ferrosa Memory is a server that keeps what a coding agent learns: decisions, facts, open tasks and how things are connected. Agents use it over MCP. It stores everything in a Ferrosa database that you run yourself.">
   <meta property="og:image" content="https://www.ferrosa.ai/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Ferrosa AI">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ferrosa Memory - Structured, Linked Memory for Agents">
-  <meta name="twitter:description" content="Ferrosa Memory is an MCP-native memory server for LLM agents: typed entity graph, bi-temporal facts, hybrid retrieval, Datalog-derived facts, dream-cycle consolidation, and auditable forgetting — backed by Ferrosa DB.">
+  <meta name="twitter:description" content="Ferrosa Memory is a server that keeps what a coding agent learns: decisions, facts, open tasks and how things are connected. Agents use it over MCP. It stores everything in a Ferrosa database that you run yourself.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
   <link rel="stylesheet" href="../site.css">
@@ -43,7 +43,7 @@
       <a href="../database/">Database</a>
       <a href="../forge/">Forge</a>
       <a href="../plans/">Plans</a>
-      <a href="../productdocs/database/getting-started.html">Docs</a>
+      <a href="../productdocs/memory/getting-started.html">Docs</a>
       <div class="nav-group"><a class="nav-group-label" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">About</a>
         <div class="nav-menu"><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a></div></div>
     </div>
@@ -66,16 +66,16 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
 });
 </script>
 <div class="beta-banner">
-  <span class="beta-tag">Developer Preview</span> Ferrosa Memory — structured, linked, auditable memory for agentic systems.
+  <span class="beta-tag">Developer Preview</span> Ferrosa Memory — structured, linked memory for coding agents.
 </div>
 <div class="subnav" aria-label="Ferrosa Memory sections">
   <div class="subnav-inner">
     <a href="./" aria-current="page">Overview</a>
-    <a href="how-it-works.html">How it works</a>
-    <a href="how-to-use.html">How to use</a>
-    <a href="tools.html">Tools</a>
-    <a href="getting-started.html">Setup</a>
-  </div>
+    <a href="../productdocs/memory/getting-started.html">Set up</a>
+      <a href="../productdocs/memory/using-memory.html">Use</a>
+      <a href="../productdocs/memory/configuration.html">Configure</a>
+      <a href="../productdocs/memory/operate.html">Look after</a>
+    </div>
 </div>
 
   <section class="hero">
@@ -87,23 +87,21 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
 <p class="eyebrow">MCP-native memory server</p>
 <h1>Knowledge that survives <em>the session, and the model.</em></h1>
 <p class="lede">A session ends and its context goes with it. The next one rebuilds the same understanding from scratch, at the same token cost, and arrives at a slightly different answer.</p>
-<p class="lede">Ferrosa Memory is where that understanding lives: typed, bi-temporal and exportable, running next to your agent, as a shared service or in a container.</p>
+<p class="lede">Ferrosa Memory is where that understanding lives: typed, linked and dated, on your own computer or on a server that several agents share.</p>
 <div class="hero-actions">
-<a class="btn btn-primary" href="getting-started.html">Install locally</a>
-<a class="btn btn-secondary" href="how-it-works.html">Read the architecture</a>
+<a class="btn btn-primary" href="../productdocs/memory/getting-started.html">Get started</a>
+<a class="btn btn-secondary" href="https://github.com/ferrosadb/ferrosa-memory" target="_blank" rel="noopener noreferrer">Read the source</a>
 </div>
 
 <div class="specimen">
-<div class="specimen-hd"><b>SPECIMEN</b> <span class="rt">agent_memory.temporal_events</span></div>
-<dl class="specimen-rec">
-<dt>fact_text</dt><dd>&ldquo;deferring the retry backoff to a later pass&rdquo;</dd>
-<dt>entity</dt><dd>ferrosa-dbaas / SnapshotScheduler</dd>
-<dt>event_time</dt><dd>2026-06-02T14:09Z</dd>
-<dt>valid_until</dt><dd class="val">&mdash; &nbsp;<span class="state state-current">STILL OPEN</span></dd>
-</dl>
-<div class="specimen-ft">Eleven weeks and four sessions later, still queryable and still attached to the
-entity it belongs to. <b>A decision an agent made about your project is a fact about your project</b>,
-and it is the kind that scrolls out of a chat log.</div>
+<div class="specimen-hd"><b>SPECIMEN</b> <span class="rt">fmem get</span></div>
+          <dl class="specimen-rec">
+            <dt>entity_name</dt><dd>refund limit</dd>
+            <dt>entity_type</dt><dd>rule</dd>
+            <dt>text</dt><dd>Refunds above 500 euros need a second person.</dd>
+            <dt>linked from</dt><dd class="val">checkout service &mdash; depends_on</dd>
+          </dl>
+          <div class="specimen-ft">One entry, as a later session finds it. <b>A decision an agent made about your project is a fact about your project</b>, and it is the kind that scrolls out of a chat log.</div>
 </div>
 </div>
 <div aria-hidden="true"></div>
@@ -113,13 +111,13 @@ and it is the kind that scrolls out of a chat log.</div>
 <section id="how" class="problem">
   <section>
     <div class="section-label cool">How it works</div>
-    <h2 class="section-title">A thin memory layer over database, graph, and inference.</h2>
+    <h2 class="section-title">A memory server on top of a database.</h2>
     <div class="two-col">
       <div>
-        <p style="color:var(--text-secondary);">Agents talk to Ferrosa Memory through a small set of MCP tools: ingest, retrieve, link, explain, and forget. The memory layer owns memory <em>semantics</em>: entities, folds, temporal facts, retrieval outcomes, intentions, skills, Datalog rules, and explanations.</p>
-        <p style="color:var(--text-secondary); margin-top:1rem;">Underneath, Ferrosa Database provides CQL storage, vector indexes, graph traversal, and durable S3-backed tiering. A background "dream cycle" consolidates new memories while you sleep: it discovers connections, scores importance and lets stale recall fade.</p>
-        <p style="margin-top:1.5rem;"><a href="how-it-works.html" class="btn btn-secondary">Read the full architecture →</a></p>
-      </div>
+        <p style="color:var(--text-secondary);">Agents talk to Ferrosa Memory through MCP tools: store, search, link, explain and forget. The server decides what an entry means: which entries are the same, how they are linked, which facts still hold, and which results were good.</p>
+          <p style="color:var(--text-secondary); margin-top:1rem;">Ferrosa Database stores the entries, the links and the search indexes. Search matches words, sounds and links with no model at all. Add an embedding model that runs on your own computer, and it also matches by meaning.</p>
+          <p style="margin-top:1.5rem;"><a href="../productdocs/memory/using-memory.html" class="btn btn-secondary">See it step by step →</a></p>
+        </div>
       <div>
         <div class="arch-diagram">
           <div class="arch-layer agent">
@@ -131,7 +129,7 @@ and it is the kind that scrolls out of a chat log.</div>
           <div class="arch-layer mcp">
             <div class="arch-role">Interface</div>
             <div class="arch-name">MCP tool surface</div>
-            <div class="arch-detail">ingest / retrieve / link / explain / forget</div>
+            <div class="arch-detail">store / search / link / explain / forget</div>
           </div>
           <div class="arch-arrow">&#9660;</div>
           <div class="arch-layer semantics">
@@ -142,7 +140,6 @@ and it is the kind that scrolls out of a chat log.</div>
               <span class="arch-chip">bi-temporal facts</span>
               <span class="arch-chip">context segments + folds</span>
               <span class="arch-chip">hybrid retrieval (RRF)</span>
-              <span class="arch-chip">dream-cycle consolidation</span>
               <span class="arch-chip">Datalog-derived facts</span>
               <span class="arch-chip">auditable forget journal</span>
             </div>
@@ -168,42 +165,41 @@ and it is the kind that scrolls out of a chat log.</div>
 </section>
 
 <section id="tools">
-  <div class="section-label cool">Tool catalog</div>
-  <h2 class="section-title">Two tiers: a focused default set, and the full toolbox.</h2>
-  <p class="section-subtitle">Agents see a focused <strong>Tier&nbsp;1</strong> set of everyday tools by default. The full <strong>Tier&nbsp;2</strong> surface — batch operations, folds, bi-temporal facts, memo &amp; plan tracking, skills, consolidation, and the Datalog governance plane — unlocks with <code>include_all</code> when an operator needs it.</p>
-  <div class="features-grid">
+    <div class="section-label cool">Tools</div>
+    <h2 class="section-title">A short list by default, and the rest on request.</h2>
+    <p class="section-subtitle">An agent gets the everyday tools when it connects, so that the list does not fill its context. It finds the others with <code>all_tools</code> and can then call them in the same way.</p>
+    <div class="features-grid">
     <div class="feature-card">
       <div class="feature-icon steel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.0 19.8 V9.3 H20.3 V19.5 H3.6"/><path d="M9.2 9.3 V7.2 a1.9 1.9 0 0 1 1.9-1.9 h2.0 a1.9 1.9 0 0 1 1.9 1.9 V9.5"/><path d="M3.5 13.5 H20.5"/><path d="M10.6 12.2 H13.7 V15.0 H10.4"/></svg></div>
-      <h3>Tier 1 — Everyday memory (21 tools)</h3>
-      <p>Ingest and recall: <code>ingest</code>, <code>search</code>, find, edge, chunk &amp; turn context, intention checks, the full session-task surface, feedback, stats, <code>configure</code>, and <code>forget</code>. Everything an agent reaches for in a normal session.</p>
-    </div>
+      <h3>Every session</h3>
+        <p><code>ingest</code>, <code>search</code>, <code>get</code> and <code>list</code> for entries, <code>edge</code> for links, <code>task_put</code> and <code>task_current</code> for work that a later session continues, <code>check</code> for reminders, <code>feedback</code> for results, and <code>forget</code>.</p>
+      </div>
     <div class="feature-card">
       <div class="feature-icon cyan"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 7.8 A4.3 4.3 0 1 1 11.3 7.95"/><path d="M12 10.5 A1.5 1.5 0 1 1 11.7 10.55"/><path d="M16.3 12 H18.7"/><path d="M15.05 8.95 L16.8 7.2"/><path d="M12 7.6 V5.2"/><path d="M8.95 8.95 L7.2 7.25"/><path d="M7.7 12 H5.3"/><path d="M8.95 15.05 L7.25 16.8"/><path d="M12 16.3 V18.7"/><path d="M15.05 15.05 L16.75 16.7"/></svg></div>
-      <h3>Tier 2 — Advanced &amp; operator (58 tools)</h3>
-      <p>Batch ingest/edit, trajectory folds, bi-temporal facts, memo &amp; plans, the intention lifecycle, stored skills, dream-cycle consolidation &amp; graph inference, the Datalog expert system (rules, claims, approvals, explanations), and config/introspection.</p>
-    </div>
+      <h3>On request</h3>
+        <p>Many entries or links at once, conversations and documents, dated facts and their history, stored skills, paths between two entries, duplicates, and facts that Datalog rules derive, with the reason why they hold.</p>
+      </div>
   </div>
-  <p style="margin-top:2rem;"><a href="tools.html" class="btn btn-secondary">Browse the full tool catalog by level →</a></p>
+  <p style="margin-top:2rem;"><a href="../productdocs/memory/using-memory.html#_all_tools" class="btn btn-secondary">See all tools →</a></p>
 </section>
 
-<section id="whats-new" class="comparison">
-  <section>
-    <div class="section-label cool">Recent improvements</div>
-    <h2 class="section-title">Recall you can trust, and memory you can remove.</h2>
+<section id="day-to-day" class="comparison">
+    <section>
+    <div class="section-label cool">Day to day</div>
+    <h2 class="section-title">Memory you can look at, share and remove.</h2>
     <div class="doc-grid">
-      <div class="doc-card"><span class="tag">forget</span><h3>Auditable forgetting</h3><p>Propose candidates, see the blast radius (edges, temporal chains, derived facts), then confirm a reversible retraction or a hard delete. Every step is recorded in an append-only forget journal with crash recovery.</p></div>
-      <div class="doc-card"><span class="tag">recall</span><h3>Recall-relevance hardening</h3><p>Source-aware relevance guards, lexical-overlap checks, authority/PageRank adjustments, and workspace filtering so hooks prefer silence over noisy context. Native full-text indexing speeds lexical recall.</p></div>
-      <div class="doc-card"><span class="tag">session</span><h3>Durable session tasks</h3><p>First-class task state — focus stack, working set, and recovery hints — survives restarts and supports multi-agent handoff, so an interrupted agent can resume where it left off.</p></div>
-      <div class="doc-card"><span class="tag">hooks</span><h3>Workspace-isolated hooks</h3><p>Session-start recall derives stable, workspace-specific sessions with no process-global state, and fallback recall stays semantic or procedural, with no raw episodic transcript.</p></div>
+      <div class="doc-card"><span class="tag">forget</span><h3>Forgetting takes two steps</h3><p>The first step only proposes entries. The second removes the ones you chose. For seven days you can bring them back, or you can delete them for good. <a href="../productdocs/memory/using-memory.html#_forget">Forget</a></p></div>
+      <div class="doc-card"><span class="tag">session</span><h3>Tasks survive the session</h3><p>An agent writes down what it is doing. The next session asks for the open task and goes on from there. <a href="../productdocs/memory/using-memory.html#_tasks">Tasks</a></p></div>
+      <div class="doc-card"><span class="tag">terminal</span><h3>The same memory with <code>fmem</code></h3><p>Search, read and correct what your agents stored, from a terminal. <a href="../productdocs/memory/http-and-tenants.html">Use memory from a terminal</a></p></div>
+      <div class="doc-card"><span class="tag">tenants</span><h3>Separate memories</h3><p>One server can hold several memories. The login decides which one an agent reads and writes. <a href="../productdocs/memory/http-and-tenants.html#_4_add_a_user_with_a_separate_memory">Add a user</a></p></div>
     </div>
-    <div class="note">Run it locally or self-hosted; keep the workbench and visualization surfaces operator-only unless you configure TLS, auth, and tenant isolation.</div>
+    </section>
   </section>
-</section>
 
-<section id="compare">
+  <section id="compare">
   <div class="section-label cool">How it compares</div>
   <h2 class="section-title">Built for structure as well as similarity.</h2>
-  <p class="section-subtitle">Vector stores answer &ldquo;what looks similar?&rdquo; That is a useful signal and a poor ranking. In Ferrosa Memory <strong>similarity is three of seventeen weighted channels</strong> &mdash; lexical BM25 and full-text carry exactly as much weight, alongside phonetic matching, graph authority, workspace affinity and recency.</p>
+  <p class="section-subtitle">A vector store answers &ldquo;what looks similar?&rdquo;. Ferrosa Memory asks that as one of several questions: which entries have these words, which sound like them, which are linked to those, and which mean something close. It joins the lists by rank.</p>
   <table class="comparison-table">
     <thead>
       <tr>
@@ -215,10 +211,9 @@ and it is the kind that scrolls out of a chat log.</div>
     <tbody>
       <tr><td>Typed knowledge graph</td><td class="ferrosa-col">Yes</td><td>No — similarity only</td></tr>
       <tr><td>Bi-temporal fact history</td><td class="ferrosa-col">Yes</td><td>Overwrite / append</td></tr>
-      <tr><td>Hybrid retrieval (lexical + vector + phonetic + graph)</td><td class="ferrosa-col">Yes &mdash; RRF over 17 weighted channels</td><td>Vector (&plusmn; keyword)</td></tr>
+      <tr><td>Hybrid retrieval (lexical + vector + phonetic + graph)</td><td class="ferrosa-col">Yes</td><td>Vector (&plusmn; keyword)</td></tr>
       <tr><td>Explainable derived facts</td><td class="ferrosa-col">Yes — Datalog</td><td>No</td></tr>
-      <tr><td>Auditable forgetting</td><td class="ferrosa-col">Yes — blast radius + journal</td><td>Manual delete</td></tr>
-      <tr><td>Automatic consolidation</td><td class="ferrosa-col">Yes — dream cycle</td><td>No</td></tr>
+      <tr><td>Auditable forgetting</td><td class="ferrosa-col">Yes, with a preview and seven days to undo</td><td>Manual delete</td></tr>
       <tr><td>MCP-native tools</td><td class="ferrosa-col">Yes</td><td>Framework-dependent</td></tr>
     </tbody>
   </table>
@@ -250,11 +245,11 @@ and it is the kind that scrolls out of a chat log.</div>
 
 <section id="get-started" class="cta-section">
   <h2>Give your agents memory worth keeping.</h2>
-  <p>Start local, inspect memory in the workbench, and watch raw context become linked, durable, queryable memory. Self-hosted today, from a single workgroup machine to a replicated cluster on the distributed Ferrosa store. A managed service is on the roadmap.</p>
-  <div class="hero-actions">
-    <a href="how-it-works.html" class="btn btn-primary">How it works</a>
-    <a href="getting-started.html" class="btn btn-secondary">Set up locally</a>
-  </div>
+  <p>Install the database and the memory server, connect your agent, and ask it tomorrow what it learned today. It needs no account, no API key and no model.</p>
+    <div class="hero-actions">
+      <a href="../productdocs/memory/getting-started.html" class="btn btn-primary">Get started</a>
+      <a href="../productdocs/memory/operate.html" class="btn btn-secondary">Upgrades, backups and removal</a>
+    </div>
 </section>
 
 <footer class="ff">

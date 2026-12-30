@@ -435,11 +435,10 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
           for embedding storage — store and query high-dimensional vectors directly.
         </p>
         <p style="margin-top: 0.75rem;">
-          For vector search, choose full-precision <strong>HNSW</strong> or the quantized
-          <strong>HVQ</strong> method (<code>WITH OPTIONS = {'method':'hvq'}</code>). In the in-tree
-          evaluation, HVQ reads <strong>3.2&times; fewer bytes per query</strong> and answers
-          <strong>~3.5&times; faster</strong> at equal recall@10 vs the full HNSW sidecar.
-          See the <a href="../productdocs/database/vector-indexes.html">Vector Indexes reference &amp; evaluation</a>.
+          For vector search, choose full-precision <strong>HNSW</strong>, or the quantized
+          <strong>HVQ</strong> method (<code>WITH OPTIONS = {'method':'hvq'}</code>), which reads only
+          part of the index for each query. See the
+          <a href="../productdocs/database/vector-indexes.html">Vector Indexes reference</a>.
         </p>
         <p style="margin-top: 0.75rem;">
           Indexes are storage-attached and built asynchronously after SSTable flush to keep
@@ -507,11 +506,6 @@ document.querySelectorAll('.nav-group-label').forEach(function (l) {
           The separate six-node dual-DC nightly injects <code>dc-partition+dc-slow</code> and verifies
           bank conservation and is separate from the Elle certification. Fault-injected and multi-DC Elle
           certification remain pending.
-        </p>
-        <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--text-secondary);">
-          The same recorded methodology includes a Fly write-path A/B on the stated workload: steady
-          throughput moved from 7,520 to 11,148 writes/s and write p99 from 43.9 ms to 16.5 ms.
-          These are benchmark observations for that environment and workload.
         </p>
       </div>
       <div class="code-demo" style="margin: 0; border: none;">
@@ -1309,7 +1303,7 @@ user = session.execute(stmt, [user_id])
       <div class="ff-col"><h3>Company</h3><a href="../about.html">About Us</a><a href="../contact.html">Contact Us</a></div>
     </nav>
     <div class="ff-bottom">
-      <div class="ff-legal">&copy; 2026 Ferrosa, Inc. All rights reserved. <a href="../productdocs/database/getting-started.html#trademarks">Trademarks</a></div>
+      <div class="ff-legal">&copy; 2026 Ferrosa, Inc. All rights reserved. <a href="../productdocs/database/architecture.html#trademarks">Trademarks</a></div>
     </div>
   </div>
 </footer>

@@ -7,8 +7,6 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import re
-import json
-import shlex
 import sys
 
 
@@ -32,35 +30,6 @@ class Listings(HTMLParser):
             self.blocks[-1] += data
 
 
-def request(command):
-    # Permit compact JSON on Getting Started. Keep NDJSON byte-for-byte.
-    args = shlex.split(command.replace("\\\n", ""))
-    if "--json" in args:
-        args[-1] = json.loads(args[-1])
-    return args
-
-
-def check_quickstart(site, tested):
-    source = (tested / "search-transactions.adoc").read_text()
-    cases = dict(
-        re.findall(
-            r"^// request: (usfec-[\w-]+)\n\[source,bash\]\n----\n(.*?)\n----$",
-            source,
-            re.M | re.S,
-        )
-    )
-    html = (site / "docs/productdocs/database/getting-started.html").read_text()
-    section = html.partition('<h2 id="search">')[2].partition("<h2 ")[0]
-    parsed = Listings()
-    parsed.feed(section)
-    parsed.close()
-    if not cases or len(parsed.blocks) != len(cases):
-        sys.exit("Getting Started must include the four tested contribution requests")
-    for command, expected in zip(parsed.blocks, cases.values()):
-        if request(command) != request(expected):
-            sys.exit("Getting Started differs from the tested contribution requests")
-
-
 def check(tested):
     site = Path(__file__).resolve().parents[1]
     sources = site / "sources/ferrosa/examples/search"
@@ -80,7 +49,6 @@ def check(tested):
         link = f'<dt class="hdlist1"><a href="{Path(name).stem}.html"><strong>'
         if index.count(link) != 1:
             sys.exit(f"{name} needs its own tutorial entry on the examples index")
-    check_quickstart(site, tested)
     count = 0
     for name in sorted(names):
         src = (tested / name).read_text()

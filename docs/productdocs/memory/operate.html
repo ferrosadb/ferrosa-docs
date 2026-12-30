@@ -380,14 +380,13 @@ agent did not find what it had stored in an earlier session. Newer versions keep
 The old entries are still in the database, but under ids that no agent uses any more.</p>
 </div>
 <div class="paragraph">
-<p>You can save them in a file. This needs <code>cqlsh</code>, which the first two lines install into a
-folder of its own. Debian and Ubuntu need the package <code>python3-venv</code> for that.</p>
+<p>You can save them in a file with <code>cqlsh</code>, the shell of the database. The first line installs
+<a href="https://docs.astral.sh/uv/">uv</a>, which runs <code>cqlsh</code> with a Python of its own.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">python3 -m venv ~/ferrosa-clients
-~/ferrosa-clients/bin/pip install -q cqlsh
-~/ferrosa-clients/bin/cqlsh -u ferrosa_admin -p ferrosa_admin 127.0.0.1 -e "
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -LsSf https://astral.sh/uv/install.sh | sh
+~/.local/bin/uvx --quiet --python 3.14 cqlsh -u ferrosa_admin -p ferrosa_admin 127.0.0.1 -e "
   SELECT tenant_id, entity_type, entity_name, context_snippet FROM agent_memory.entity_store" &gt; ~/old-memories.txt</code></pre>
 </div>
 </div>
@@ -428,8 +427,13 @@ database, so that its files do not change while you copy them.</p>
 <div class="listingblock only">
 <div class="title">macOS only</div>
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">database=$(launchctl print "gui/$(id -u)/com.ferrosadb.ferrosa" | awk '$1 == "pid" {print $3}')
+launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"
+caffeinate -w "${database:?the database was not running}"</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The last line waits until the database has stopped, because <code>launchctl</code> returns earlier.</p>
 </div>
 <div class="paragraph">
 <p>While the database is stopped, memory does not work, and <code>fmem doctor</code> says so after 45
@@ -535,7 +539,9 @@ cafeec32-3407-4870-a80f-df92db3eef8f | staging database port
 <div class="listingblock only">
 <div class="title">macOS only</div>
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">database=$(launchctl print "gui/$(id -u)/com.ferrosadb.ferrosa" | awk '$1 == "pid" {print $3}')
+launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"
+caffeinate -w "${database:?the database was not running}"</code></pre>
 </div>
 </div>
 <div class="paragraph">

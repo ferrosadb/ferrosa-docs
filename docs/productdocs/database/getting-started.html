@@ -316,7 +316,7 @@ Ferrosa is a developer preview. Interfaces and settings may change between relea
 <p>Free local ports: 9042, 5432, 7474, 7687, 8080, 8815, 9090 and 17000. If you already run PostgreSQL on 5432, stop it first or change the port in the <a href="reference.html">configuration</a>.</p>
 </li>
 <li>
-<p>Python 3.9 or later and <code>psql</code>, for the examples on this page. The database itself needs neither.</p>
+<p><code>psql</code>, for the examples on this page. The database itself does not need it.</p>
 </li>
 </ul>
 </div>
@@ -327,7 +327,7 @@ Ferrosa is a developer preview. Interfaces and settings may change between relea
 <div class="title">Ubuntu and Debian</div>
 <div class="content">
 <pre class="highlight"><code class="language-bash" data-lang="bash">sudo apt-get update
-sudo apt-get install -y curl python3-venv postgresql-client</code></pre>
+sudo apt-get install -y curl postgresql-client</code></pre>
 </div>
 </div>
 <div class="listingblock only">
@@ -440,11 +440,12 @@ The default password is public. The database accepts connections only from your 
 <h2 id="connect">Create a table with CQL</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><code>cqlsh</code> is the standard CQL shell. Install it in its own Python environment, so it does not touch the rest of your system.</p>
+<p><code>cqlsh</code> is the standard CQL shell. It is written in Python. <a href="https://docs.astral.sh/uv/">uv</a> sets up a separate Python 3.14 for it, so it does not touch the rest of your system. With Python 3.15, the driver of <code>cqlsh</code> needs a C compiler and more.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">python3 -m venv ~/ferrosa-clients
+<pre class="highlight"><code class="language-bash" data-lang="bash">curl -LsSf https://astral.sh/uv/install.sh | sh
+~/.local/bin/uv venv --quiet --seed --python 3.14 ~/ferrosa-clients
 source ~/ferrosa-clients/bin/activate
 pip install --quiet --disable-pip-version-check cqlsh</code></pre>
 </div>
@@ -742,8 +743,13 @@ CQL</code></pre>
 <div class="listingblock only">
 <div class="title">macOS</div>
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">database=$(launchctl print "gui/$(id -u)/com.ferrosadb.ferrosa" | awk '$1 == "pid" {print $3}')
+launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"
+caffeinate -w "${database:?the database was not running}"</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The last line waits until the database has stopped, because <code>launchctl</code> returns earlier.</p>
 </div>
 <div class="paragraph">
 <p>Open a second terminal and start the server there. <code>FERROSA_CONFIG</code> names its settings file. The server keeps running and prints its log.</p>

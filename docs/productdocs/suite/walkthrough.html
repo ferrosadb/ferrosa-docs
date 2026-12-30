@@ -729,8 +729,13 @@ The task board answers.</pre>
 <div class="listingblock only">
 <div class="title">macOS</div>
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">launchctl bootout --wait "gui/$(id -u)/com.ferrosadb.ferrosa"</code></pre>
+<pre class="highlight"><code class="language-bash" data-lang="bash">database=$(launchctl print "gui/$(id -u)/com.ferrosadb.ferrosa" | awk '$1 == "pid" {print $3}')
+launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"
+caffeinate -w "${database:?the database was not running}"</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The last line waits until the database has stopped, because <code>launchctl</code> returns earlier.</p>
 </div>
 <div class="paragraph">
 <p>Copy everything into one file. It contains passwords, so <code>umask 077</code> makes it readable only by you.</p>
@@ -902,7 +907,9 @@ systemctl --user daemon-reload</code></pre>
 <div class="listingblock only">
 <div class="title">macOS</div>
 <div class="content">
-<pre class="highlight"><code class="language-bash" data-lang="bash">launchctl bootout --wait "gui/$(id -u)/com.ferrosadb.ferrosa"
+<pre class="highlight"><code class="language-bash" data-lang="bash">database=$(launchctl print "gui/$(id -u)/com.ferrosadb.ferrosa" | awk '$1 == "pid" {print $3}')
+launchctl bootout "gui/$(id -u)/com.ferrosadb.ferrosa"
+caffeinate -w "${database:?the database was not running}"
 rm ~/Library/LaunchAgents/com.ferrosadb.ferrosa.plist</code></pre>
 </div>
 </div>

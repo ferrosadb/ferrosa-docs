@@ -333,6 +333,8 @@ include::steps.sh[tag=stop-linux]
 include::steps.sh[tag=stop-macos]
 ----
 
+The last line waits until the database has stopped, because `launchctl` returns earlier.
+
 Copy everything into one file. It contains passwords, so `umask 077` makes it readable only by you.
 
 [source,bash]
